@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, type Settings } from '@/types/settings';
+import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
 
@@ -24,6 +25,8 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         language: LANGUAGES.find((id) => id === stored.get('language')) ?? DEFAULT_SETTINGS.language,
         iranianOccasions: stored.get('iranianOccasions') === 'true',
         internationalOccasions: stored.get('internationalOccasions') === 'true',
+        clockColor: readColor(stored.get('clockColor') ?? '') ?? DEFAULT_SETTINGS.clockColor,
+        clockDotColor: readColor(stored.get('clockDotColor') ?? '') ?? DEFAULT_SETTINGS.clockDotColor,
       };
     },
     save(settings) {

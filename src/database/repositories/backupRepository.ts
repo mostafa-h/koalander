@@ -46,6 +46,13 @@ export function createBackupRepository(driver: SqlDriver): BackupRepository {
           await tx.run('INSERT OR REPLACE INTO occasions (id, name, calendar, month, day, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [o.id, o.name, o.calendar, o.month, o.day, o.createdAt, o.updatedAt]);
           changed += 1;
         }
+        for (const s of backup.occasionSources) {
+          // A service added on both devices has the same address but not the same id.
+          const existing = await tx.first<{ id: string }>('SELECT id FROM occasion_sources WHERE id = ? OR (url IS NOT NULL AND url = ?)', [s.id, s.url]);
+          if (existing) continue;
+          await tx.run('INSERT INTO occasion_sources (id, url, content, is_shown, created_at, synced_at) VALUES (?, ?, ?, ?, ?, ?)', [s.id, s.url, JSON.stringify(s.content), s.isShown ? 1 : 0, s.createdAt, s.syncedAt]);
+          changed += 1;
+        }
         return changed;
       });
     },

@@ -1,6 +1,8 @@
 // Drives the built app like a person would. Usage: node e2e/run.js <web|windows>
 const assert = require('assert');
+const { Buffer } = require('buffer');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 const { createTarget } = require('./targets');
@@ -16,7 +18,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
   let app;
   let step = 'start';
   const pass = (text) => console.log(`PASS ${text}`);
-  const button = (label) => app.page.getByRole('button', { name: label });
+  const button = (label, options) => app.page.getByRole('button', { name: label, ...options });
   const row = (label) => app.page.getByRole('button', { name: label });
   const closed = () => app.page.getByRole('dialog').waitFor({ state: 'detached' });
   const openDay = async () => {
@@ -246,6 +248,62 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel(/Koala day/).first().waitFor();
     await app.page.getByText('Koala day', { exact: true }).waitFor();
     pass('add a yearly occasion, still there after a restart');
+
+    step = 'occasions from a file and a service';
+    const list = (title, occasion) => JSON.stringify({ format: 'koalander-occasions', version: 1, name: title, updateEveryHours: 1, occasions: [{ name: occasion, date: `${pad(today.getMonth() + 1)}-${pad(today.getDate())}` }] });
+    let answer = list('Office', 'Team lunch');
+    const service = http.createServer((_, res) => res.writeHead(answer ? 200 : 500, { 'access-control-allow-origin': '*' }).end(answer));
+    await new Promise((resolve) => service.listen(0, '127.0.0.1', resolve));
+    await app.page.getByLabel('Profile', { exact: true }).click();
+    await app.page.getByLabel('Edit occasions').click();
+    const dialog = app.page.getByRole('dialog');
+    const choosing = app.page.waitForEvent('filechooser');
+    await button('Import file').click();
+    await (await choosing).setFiles({ name: 'days.json', mimeType: 'application/json', buffer: Buffer.from(list('Club', 'Club meeting')) });
+    await dialog.getByText('Club', { exact: true }).waitFor();
+    await button('Connect service').click();
+    await app.page.getByLabel('Service address').fill('http://example.org');
+    await button('Connect', { exact: true }).last().click();
+    await dialog.getByText(/starts with https/).waitFor();
+    await app.page.getByLabel('Service address').fill(`http://localhost:${service.address().port}/days`);
+    await button('Connect', { exact: true }).last().click();
+    await dialog.getByText('Office', { exact: true }).waitFor();
+    answer = list('Office', 'Team dinner');
+    await button('Update Office').click();
+    await app.page.getByText('Up to date').waitFor();
+    answer = '';
+    await button('Update Office').click();
+    await dialog.getByText(/^Could not update/).waitFor();
+    await app.page.keyboard.press('Escape');
+    await closed();
+    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await app.page.getByText('Club meeting', { exact: true }).waitFor();
+    await app.page.getByText('Team dinner', { exact: true }).waitFor();
+    assert.equal(await app.page.getByText('Team lunch', { exact: true }).count(), 0);
+    service.close();
+    pass('occasions from a file and a service, updated, and kept when the service fails');
+
+    step = 'clock';
+    await app.page.getByLabel('Profile', { exact: true }).click();
+    await app.page.getByLabel('Open clock and date').click();
+    await dialog.getByRole('radiogroup', { name: 'Digits' }).getByRole('radio', { name: 'Pink' }).click();
+    await app.page.getByLabel('Color code').last().fill('#08f');
+    const colors = async () => {
+      const clock = app.page.getByRole('img', { name: /^\d{1,2}:\d{2}/ });
+      await clock.waitFor();
+      return clock.locator('div').evaluateAll((parts) => parts.map((part) => getComputedStyle(part).color));
+    };
+    assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    await app.page.getByLabel('Profile', { exact: true }).click();
+    await app.page.getByLabel('Open clock and date').click();
+    assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
+    await app.page.keyboard.press('Escape');
+    await closed();
+    await app.page.getByLabel('Calendar', { exact: true }).click();
+    pass('choose the colors of the clock, remembered after a restart');
 
     if (name === 'web') {
       step = 'second tab';

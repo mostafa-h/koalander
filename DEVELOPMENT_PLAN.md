@@ -10,7 +10,7 @@ One stage at a time. A stage starts only after the owner approves it.
 | 4 | Habits | Not started |
 | 5 | Notes and journal | Not started |
 | 6a | Accounts and sync | Not started |
-| 6b | Google Calendar, widgets, reports, natural language, suggestions, sharing | Not started |
+| 6b | Google Calendar, more widgets, reports, natural language, suggestions, sharing | Not started |
 
 Platforms, in priority order: Android, Windows, iOS, web.
 
@@ -27,6 +27,8 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - **Search uses plain text matching.** The web build of SQLite has no full-text search.
 - **Tauri may not rewrite the style policy** (`dangerousDisableAssetCspModification`). Its nonces switch off inline styles, which left animated content invisible on Windows. Script protection is unchanged.
 - **Occasions are not events.** They are a month and day in one calendar and return every year. A date missing in a shorter year moves to the end of its month. Ready-made sets live in code (`readyMade.ts`) and hold fixed dates only; lunar religious days need published dates and are left out.
+- **Lists from files and services** follow `docs/occasions-format.md`. Each is kept whole in one row and replaced as a whole, so a failed update can never leave half a list. The app only asks while it is open.
+- **Android widgets live in `modules/home-widgets`** as plain Android code, because the ready-made widget libraries have no live clock. The clock is Android's own `TextClock` with a font that places the four digits, so nothing runs each minute. The app writes language, calendar and colors into the widgets' settings; they never read the database. They need Android 8.
 - **Each event stores the time zone it was planned in**, because Stage 2 cannot recover it later.
 
 ## Stage 1 checklist
@@ -41,7 +43,9 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - [x] Day agenda with empty and loading states
 - [x] Create, edit, delete, undo, validation
 - [x] Categories, search, settings, backup
-- [x] Occasions in both calendars
+- [x] Occasions in both calendars, with import and service sync
+- [x] Big clock and day dial, as a screen and as Android widgets (moved forward from Stage 6 on request)
+- [ ] Try the widgets on an Android phone or emulator
 - [x] Keyboard use, reduced motion, screen reader labels
 - [ ] Android opens reliably the first time: sometimes stayed closed to the tests after a fresh install; fonts are now built in, to be confirmed with repeated runs
 - [ ] Try it with TalkBack, VoiceOver and Narrator on real devices

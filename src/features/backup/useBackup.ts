@@ -31,9 +31,9 @@ export function useBackup() {
     busy,
     exportBackup: () =>
       run('export', async () => {
-        const [categories, events, occasions] = await Promise.all([repositories.categories.list(), repositories.events.listAll(), repositories.occasions.list()]);
+        const [categories, events, occasions, occasionSources] = await Promise.all([repositories.categories.list(), repositories.events.listAll(), repositories.occasions.list(), repositories.occasionSources.list()]);
         const now = new Date();
-        await saveTextFile(`koalander-${toDayKey(now)}.json`, serializeBackup({ categories, events, occasions }, now), t.saveBackup);
+        await saveTextFile(`koalander-${toDayKey(now)}.json`, serializeBackup({ categories, events, occasions, occasionSources }, now), t.saveBackup);
       }),
     importBackup: () =>
       run('import', async () => {

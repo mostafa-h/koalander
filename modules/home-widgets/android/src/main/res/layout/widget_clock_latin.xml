@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The font places the digits. See scripts/make-fonts.py. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <TextView android:id="@+id/dots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+    android:fontFamily="@font/clock_latin" android:includeFontPadding="false" android:maxLines="1" android:text=":" android:importantForAccessibility="no" />
+  <TextClock android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+    android:fontFamily="@font/clock_latin" android:includeFontPadding="false" android:maxLines="1" android:format12Hour="hhmm" android:format24Hour="HHmm" />
+</FrameLayout>

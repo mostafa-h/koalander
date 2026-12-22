@@ -11,7 +11,7 @@ const texts = (value: unknown): string[] => {
 
 describe('Persian', () => {
   it('has no untranslated words or Latin digits', () => {
-    expect(texts(persian.t).filter((text) => /[A-Za-z0-9]/.test(text.replaceAll('Koalander', '')))).toEqual([]);
+    expect(texts(persian.t).filter((text) => /[A-Za-z0-9]/.test(text.replaceAll('Koalander', '').replaceAll('https://', '')))).toEqual([]);
   });
 
   it('uses the letters of the Persian keyboard, not the Arabic one', () => {

@@ -11,7 +11,8 @@ import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
 import { useCategories } from '@/features/categories/useCategories';
-import { useOwnOccasions } from '@/features/occasions/useOccasions';
+import { nameIn } from '@/features/occasions/occasionFile';
+import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
@@ -26,7 +27,7 @@ interface Option<T> {
 
 export default function ProfileScreen() {
   const styles = useStyles();
-  const { t, digits, listSeparator } = useLanguage();
+  const { id: language, t, digits, listSeparator } = useLanguage();
   const { Forward } = useDirectionIcons();
   const themes: Option<ThemePreference>[] = [{ value: 'system', label: t.automatic }, { value: 'light', label: t.light }, { value: 'dark', label: t.dark }];
   // Each language is written in itself, so it can be found from any other.
@@ -39,7 +40,8 @@ export default function ProfileScreen() {
   const { settings, updateSettings } = useApp();
   const categories = useCategories();
   const own = useOwnOccasions();
-  const occasionSummary = [settings.iranianOccasions && t.iranianOccasions, settings.internationalOccasions && t.internationalOccasions, ...own.map((o) => o.name)].filter(Boolean).join(listSeparator);
+  const sources = useOccasionSources();
+  const occasionSummary = [settings.iranianOccasions && t.iranianOccasions, settings.internationalOccasions && t.internationalOccasions, ...sources.filter((s) => s.isShown).map((s) => nameIn(s.content.name, language)), ...own.map((o) => o.name)].filter(Boolean).join(listSeparator);
   const { busy, exportBackup, importBackup } = useBackup();
 
   return (
@@ -72,6 +74,15 @@ export default function ProfileScreen() {
           <Forward size={18} color={colors.muted} strokeWidth={1.6} />
         </Pressable>
       </Section>
+      <Section title={t.clock}>
+        <Pressable accessibilityRole="link" accessibilityLabel={t.openClock} onPress={() => router.push('/clock')} style={styles.row}>
+          <View style={styles.dots}>
+            {[settings.clockColor, settings.clockDotColor].map((color, index) => <View key={index} style={[styles.dot, styles.edge, { backgroundColor: color }]} />)}
+          </View>
+          <AppText style={styles.grow} numberOfLines={1}>{t.clockSummary}</AppText>
+          <Forward size={18} color={colors.muted} strokeWidth={1.6} />
+        </Pressable>
+      </Section>
       <Section title={t.backup} note={t.backupHelp}>
         <View style={styles.buttons}>
           <Button kind="outline" icon={Download} label={t.export} busy={busy === 'export'} disabled={busy !== null} onPress={exportBackup} />
@@ -101,5 +112,6 @@ const useStyles = themedStyles((c) => ({
   grow: { flex: 1 },
   dots: { flexDirection: 'row', gap: 4 },
   dot: { width: 9, height: 9, borderRadius: 9 },
+  edge: { borderWidth: 1, borderColor: c.muted },
   buttons: { flexDirection: 'row', gap: space.md },
 }));

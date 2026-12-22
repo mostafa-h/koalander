@@ -4,6 +4,7 @@ import { migrate } from '@/database/migrations';
 import { createBackupRepository, type BackupRepository } from '@/database/repositories/backupRepository';
 import { createCategoryRepository, type CategoryRepository } from '@/database/repositories/categoryRepository';
 import { createEventRepository, type EventRepository } from '@/database/repositories/eventRepository';
+import { createOccasionSourceRepository, type OccasionSourceRepository } from '@/database/repositories/occasionSourceRepository';
 import { createOccasionRepository, type OccasionRepository } from '@/database/repositories/occasionRepository';
 import { createSettingsRepository, type SettingsRepository } from '@/database/repositories/settingsRepository';
 import { prepareBrowser } from '@/services/browserSetup';
@@ -14,6 +15,7 @@ export interface Repositories {
   events: EventRepository;
   categories: CategoryRepository;
   occasions: OccasionRepository;
+  occasionSources: OccasionSourceRepository;
   settings: SettingsRepository;
   backup: BackupRepository;
 }
@@ -29,6 +31,7 @@ export async function openRepositories(onWaiting: () => void): Promise<{ reposit
     events: createEventRepository(driver, newId),
     categories: createCategoryRepository(driver, newId),
     occasions: createOccasionRepository(driver, newId),
+    occasionSources: createOccasionSourceRepository(driver, newId),
     settings: createSettingsRepository(driver),
     backup: createBackupRepository(driver),
   };

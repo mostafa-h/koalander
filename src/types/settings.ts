@@ -14,6 +14,9 @@ export interface Settings {
   /** Show ready-made occasions of each calendar. */
   iranianOccasions: boolean;
   internationalOccasions: boolean;
+  /** Colors of the big clock, as `#RRGGBB`. */
+  clockColor: string;
+  clockDotColor: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockColor: '#FAF9E0', clockDotColor: '#95C13D' };

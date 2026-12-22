@@ -1,6 +1,7 @@
 import type { SqlDriver } from '../driver';
 import { initial } from './001_initial';
 import { occasions } from './002_occasions';
+import { occasionSources } from './003_occasion_sources';
 
 export interface Migration {
   version: number;
@@ -14,7 +15,7 @@ export class NewerDatabaseError extends Error {
 }
 
 /** Append only. Never edit a migration that has shipped. */
-export const migrations: Migration[] = [initial, occasions];
+export const migrations: Migration[] = [initial, occasions, occasionSources];
 
 export async function migrate(driver: SqlDriver, list: Migration[] = migrations): Promise<void> {
   const row = await driver.first<{ user_version: number }>('PRAGMA user_version');

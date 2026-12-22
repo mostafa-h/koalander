@@ -1,0 +1,20 @@
+appId: app.koalander
+---
+# Places the clock on the home screen the way a person would, then opens the app from it.
+- launchApp
+- extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
+- tapOn: 'Profile'
+- scrollUntilVisible: { element: 'Open clock and date', direction: DOWN }
+- tapOn: 'Open clock and date'
+- scrollUntilVisible: { element: 'Add clock to home screen', direction: DOWN }
+- takeScreenshot: maestro-debug/clock-screen
+- tapOn: 'Add clock to home screen'
+- tapOn: '(?i)add( to home screen| automatically)?'
+- scrollUntilVisible: { element: 'Add day to home screen', direction: DOWN }
+- tapOn: 'Add day to home screen'
+- tapOn: '(?i)add( to home screen| automatically)?'
+- pressKey: Home
+- extendedWaitUntil: { visible: '\d{4}', timeout: 15000 }
+- takeScreenshot: maestro-debug/widgets
+- tapOn: '\d{4}'
+- extendedWaitUntil: { visible: 'Clock and date', timeout: 15000 }

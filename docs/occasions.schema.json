@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Koalander occasions, version 1",
+  "type": "object",
+  "required": ["format", "version", "name", "occasions"],
+  "properties": {
+    "format": { "const": "koalander-occasions" },
+    "version": { "const": 1 },
+    "name": { "$ref": "#/$defs/name" },
+    "calendar": { "$ref": "#/$defs/calendar", "default": "gregorian" },
+    "updateEveryHours": { "type": "integer", "minimum": 1, "maximum": 720, "default": 24 },
+    "occasions": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "required": ["name", "date"],
+        "properties": {
+          "name": { "$ref": "#/$defs/name" },
+          "date": { "type": "string", "pattern": "^([0-9]{4}-)?(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+          "calendar": { "$ref": "#/$defs/calendar" },
+          "holiday": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "name": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/text" } }] },
+    "calendar": { "enum": ["gregorian", "shamsi"] }
+  }
+}

@@ -52,7 +52,8 @@ export function ModalFrame({ title, actions, banner, children }: Props) {
           <View style={styles.actions}>{actions}</View>
         </View>
         {banner}
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={isWide ? styles.shrink : styles.fill}>
+        {/* Android draws edge to edge, so its window no longer shrinks for the keyboard by itself. */}
+        <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={isWide ? styles.shrink : styles.fill}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxl }]}>
             {children}
           </ScrollView>

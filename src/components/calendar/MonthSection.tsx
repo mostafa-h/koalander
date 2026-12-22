@@ -5,6 +5,7 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } 
 import type { CalendarEvent, Category, DayKey } from '@/types/event';
 import type { WeekStart } from '@/types/settings';
 import { monthFromIndex, monthGrid, monthIndexOf, weekFromIndex, weekIndexOf } from '@/utils/calendar';
+import type { CalendarSystem } from '@/utils/calendarSystem';
 import { shiftDay } from '@/utils/days';
 
 import { DayGrid } from './DayGrid';
@@ -16,6 +17,7 @@ interface Props {
   selectedDay: DayKey;
   today: DayKey;
   weekStart: WeekStart;
+  calendar: CalendarSystem;
   rowHeight: number;
   events: Map<DayKey, CalendarEvent[]>;
   categories: Category[];
@@ -25,7 +27,7 @@ interface Props {
 }
 
 /** Swipeable months that fold down to swipeable weeks. */
-export function MonthSection({ isCollapsed, selectedDay, today, weekStart, rowHeight, events, categories, onSelect, onShowMonth, onCreateOn }: Props) {
+export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calendar, rowHeight, events, categories, onSelect, onShowMonth, onCreateOn }: Props) {
   const fullHeight = isCollapsed ? rowHeight : rowHeight * 6;
   const height = useSharedValue(fullHeight);
   useEffect(() => {
@@ -33,7 +35,7 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, rowHe
   }, [fullHeight, height]);
   const clip = useAnimatedStyle(() => ({ height: height.get(), overflow: 'hidden' }));
 
-  const shared = { selectedDay, today, rowHeight, events, categories, onPressDay: onSelect, onLongPressDay: onCreateOn };
+  const shared = { calendar, selectedDay, today, rowHeight, events, categories, onPressDay: onSelect, onLongPressDay: onCreateOn };
   const week = weekIndexOf(selectedDay, weekStart);
 
   return (
@@ -50,13 +52,13 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, rowHe
           />
         ) : (
           <Pager
-            key="months"
-            index={monthIndexOf(selectedDay)}
+            key={`months-${calendar.id}`}
+            index={monthIndexOf(selectedDay, calendar)}
             height={rowHeight * 6}
-            onIndexChange={(next) => onShowMonth(monthFromIndex(next))}
+            onIndexChange={(next) => onShowMonth(monthFromIndex(next, calendar))}
             renderPage={(page) => {
-              const month = monthFromIndex(page);
-              return <DayGrid days={monthGrid(month, weekStart)} month={month} {...shared} />;
+              const month = monthFromIndex(page, calendar);
+              return <DayGrid days={monthGrid(month, weekStart, calendar)} month={month} {...shared} />;
             }}
           />
         )}

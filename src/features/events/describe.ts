@@ -1,8 +1,7 @@
-import { format } from 'date-fns';
-
 import type { CalendarEvent, DayKey } from '@/types/event';
 import { eventSpan } from '@/utils/calendar';
-import { fromDayKey, toDayKey } from '@/utils/days';
+import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
+import { toDayKey } from '@/utils/days';
 import { formatTime } from '@/utils/time';
 
 /** The time column in the agenda, as seen from one particular day. */
@@ -17,10 +16,9 @@ export function timeOnDay(event: CalendarEvent, day: DayKey, hour24: boolean): {
   return { start: 'All day', end: null };
 }
 
-const longDay = (day: DayKey) => format(fromDayKey(day), 'EEEE, d MMMM yyyy');
-
 /** One or two lines describing when an event happens. */
-export function describeWhen(event: CalendarEvent, hour24: boolean): string[] {
+export function describeWhen(event: CalendarEvent, hour24: boolean, calendar: CalendarSystem): string[] {
+  const longDay = (day: DayKey) => formatDay(day, calendar, { weekday: 'long', year: true });
   if (event.isAllDay) {
     return event.startDate === event.endDate
       ? [longDay(event.startDate), 'All day']

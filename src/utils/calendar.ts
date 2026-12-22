@@ -1,18 +1,23 @@
-import { addMonths, differenceInCalendarDays, differenceInCalendarMonths, startOfMonth, startOfWeek } from 'date-fns';
+import { differenceInCalendarDays, startOfWeek } from 'date-fns';
 
 import type { CalendarEvent, DayKey } from '@/types/event';
 import type { WeekStart } from '@/types/settings';
 
+import type { CalendarSystem } from './calendarSystem';
 import { fromDayKey, shiftDay, toDayKey } from './days';
 
-const EPOCH_MONTH = new Date(2000, 0, 1);
+/** Any fixed date works: weeks are counted from here. */
+const EPOCH = new Date(2000, 0, 1);
 
-/** Months counted from January 2000, so any month has a stable page number. */
-export const monthIndexOf = (day: DayKey): number => differenceInCalendarMonths(fromDayKey(day), EPOCH_MONTH);
-export const monthFromIndex = (index: number): DayKey => toDayKey(addMonths(EPOCH_MONTH, index));
+/** Months counted from year zero, so any month has a stable page number. */
+export const monthIndexOf = (day: DayKey, calendar: CalendarSystem): number => {
+  const { year, month } = calendar.partsOf(day);
+  return year * 12 + month - 1;
+};
+export const monthFromIndex = (index: number, calendar: CalendarSystem): DayKey => calendar.toDay(Math.floor(index / 12), (index % 12) + 1, 1);
 
 const weekStartOf = (day: DayKey, weekStartsOn: WeekStart): DayKey => toDayKey(startOfWeek(fromDayKey(day), { weekStartsOn }));
-const epochWeek = (weekStartsOn: WeekStart) => startOfWeek(EPOCH_MONTH, { weekStartsOn });
+const epochWeek = (weekStartsOn: WeekStart) => startOfWeek(EPOCH, { weekStartsOn });
 
 export const weekIndexOf = (day: DayKey, weekStartsOn: WeekStart): number =>
   Math.floor(differenceInCalendarDays(fromDayKey(day), epochWeek(weekStartsOn)) / 7);
@@ -22,15 +27,20 @@ export const weekFromIndex = (index: number, weekStartsOn: WeekStart): DayKey[] 
 };
 
 /** Always six full weeks, so the grid never changes height between months. */
-export function monthGrid(month: DayKey, weekStartsOn: WeekStart): DayKey[] {
-  const first = weekStartOf(toDayKey(startOfMonth(fromDayKey(month))), weekStartsOn);
+export function monthGrid(month: DayKey, weekStartsOn: WeekStart, calendar: CalendarSystem): DayKey[] {
+  const first = weekStartOf(monthFromIndex(monthIndexOf(month, calendar), calendar), weekStartsOn);
   return Array.from({ length: 42 }, (_, i) => shiftDay(first, i));
 }
 
-export const isSameMonth = (a: DayKey, b: DayKey): boolean => a.slice(0, 7) === b.slice(0, 7);
+export const isSameMonth = (a: DayKey, b: DayKey, calendar: CalendarSystem): boolean => monthIndexOf(a, calendar) === monthIndexOf(b, calendar);
 
 /** Moves by months while keeping the day where possible: 31 January becomes 28 February. */
-export const shiftMonth = (day: DayKey, amount: number): DayKey => toDayKey(addMonths(fromDayKey(day), amount));
+export function shiftMonth(day: DayKey, amount: number, calendar: CalendarSystem): DayKey {
+  const target = monthIndexOf(day, calendar) + amount;
+  const year = Math.floor(target / 12);
+  const month = (target % 12) + 1;
+  return calendar.toDay(year, month, Math.min(calendar.partsOf(day).day, calendar.daysInMonth(year, month)));
+}
 
 /** First and last day an event occupies. Ending exactly at midnight does not count as the next day. */
 export function eventSpan(event: CalendarEvent): { first: DayKey; last: DayKey } {

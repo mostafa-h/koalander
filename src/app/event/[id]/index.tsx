@@ -20,7 +20,7 @@ export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const close = useCloseScreen();
-  const { hour24 } = usePreferences();
+  const { hour24, calendar } = usePreferences();
   const { data: event, isCurrent } = useEvent(id);
   const category = useCategories().find((c) => c.id === event?.categoryId);
   const { remove } = useEventActions();
@@ -49,7 +49,7 @@ export default function EventScreen() {
       <View style={styles.main}>
         <AppText variant="display" selectable>{event.title}</AppText>
         <View>
-          {describeWhen(event, hour24).map((line) => <AppText key={line} variant="light" color="muted">{line}</AppText>)}
+          {describeWhen(event, hour24, calendar).map((line) => <AppText key={line} variant="light" color="muted">{line}</AppText>)}
         </View>
       </View>
       {category && (

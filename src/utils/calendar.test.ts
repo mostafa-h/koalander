@@ -1,6 +1,7 @@
 import type { CalendarEvent } from '@/types/event';
 
 import { eventSpan, groupByDay, monthFromIndex, monthGrid, monthIndexOf, shiftMonth, weekFromIndex, weekIndexOf } from './calendar';
+import { formatDay, formatMonth, gregorian, shamsi } from './calendarSystem';
 import { fromDayKey, shiftDay } from './days';
 import { atMinutes, formatMinutes, parseTime } from './time';
 
@@ -9,16 +10,16 @@ const timed = (id: string, start: string, end: string): CalendarEvent => ({ ...b
 
 describe('monthGrid', () => {
   it('starts on the chosen weekday and covers the month', () => {
-    const monday = monthGrid('2026-03-01', 1);
+    const monday = monthGrid('2026-03-01', 1, gregorian);
     expect(monday).toHaveLength(42);
     expect(monday[0]).toBe('2026-02-23');
-    expect(monthGrid('2026-03-15', 0)[0]).toBe('2026-03-01');
-    expect(monthGrid('2026-03-01', 6)[0]).toBe('2026-02-28');
+    expect(monthGrid('2026-03-15', 0, gregorian)[0]).toBe('2026-03-01');
+    expect(monthGrid('2026-03-01', 6, gregorian)[0]).toBe('2026-02-28');
   });
 
   it('has no repeated or missing day in any month of a leap year, including clock changes', () => {
     for (let month = 0; month < 12; month++) {
-      const grid = monthGrid(shiftMonth('2028-01-01', month), 1);
+      const grid = monthGrid(shiftMonth('2028-01-01', month, gregorian), 1, gregorian);
       expect(new Set(grid).size).toBe(42);
       grid.slice(1).forEach((day, i) => expect(Math.round((fromDayKey(day).getTime() - fromDayKey(grid[i]!).getTime()) / 36e5 / 24)).toBe(1));
     }
@@ -27,7 +28,7 @@ describe('monthGrid', () => {
 
 it('numbers months and weeks consistently, before and after 2000', () => {
   for (const day of ['1987-06-14', '1999-12-31', '2000-01-01', '2026-03-29', '2026-11-01', '2100-02-28']) {
-    expect(monthFromIndex(monthIndexOf(day))).toBe(`${day.slice(0, 7)}-01`);
+    expect(monthFromIndex(monthIndexOf(day, gregorian), gregorian)).toBe(`${day.slice(0, 7)}-01`);
     for (const start of [0, 1, 6] as const) {
       const week = weekFromIndex(weekIndexOf(day, start), start);
       expect(week).toContain(day);
@@ -38,8 +39,8 @@ it('numbers months and weeks consistently, before and after 2000', () => {
 
 it('shifts days and months across awkward boundaries', () => {
   expect(shiftDay('2028-02-28', 1)).toBe('2028-02-29');
-  expect(shiftMonth('2026-01-31', 1)).toBe('2026-02-28');
-  expect(shiftMonth('2026-01-15', -1)).toBe('2025-12-15');
+  expect(shiftMonth('2026-01-31', 1, gregorian)).toBe('2026-02-28');
+  expect(shiftMonth('2026-01-15', -1, gregorian)).toBe('2025-12-15');
 });
 
 describe('spans', () => {
@@ -73,5 +74,46 @@ describe('time', () => {
       const date = new Date(atMinutes(day, 15 * 60));
       expect([date.getHours(), date.getMinutes()]).toEqual([15, 0]);
     }
+  });
+});
+
+describe('shamsi', () => {
+  it('agrees with the platform for every day from 1950 to 2090', () => {
+    const reference = new Intl.DateTimeFormat('en-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+    const wrong: string[] = [];
+    for (let time = Date.UTC(1950, 0, 1); time < Date.UTC(2090, 0, 1); time += 864e5) {
+      const day = new Date(time).toISOString().slice(0, 10);
+      const part = Object.fromEntries(reference.formatToParts(time).map((p) => [p.type, p.value]));
+      const mine = shamsi.partsOf(day);
+      if (formatDay(day, shamsi, { year: true }) !== `${part.day} ${part.month} ${part.year}` || shamsi.toDay(mine.year, mine.month, mine.day) !== day) wrong.push(day);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('starts the year at Nowruz and knows leap years', () => {
+    expect(shamsi.toDay(1405, 1, 1)).toBe('2026-03-21');
+    expect(shamsi.daysInMonth(1403, 12)).toBe(30);
+    expect(shamsi.daysInMonth(1404, 12)).toBe(29);
+  });
+
+  it('builds a month grid that covers the month', () => {
+    const grid = monthGrid('2026-12-25', 6, shamsi);
+    expect(grid).toHaveLength(42);
+    expect(grid[0]).toBe('2026-12-19');
+    expect(grid.filter((day) => monthIndexOf(day, shamsi) === monthIndexOf('2026-12-22', shamsi))).toHaveLength(30);
+  });
+
+  it('moves between months, shortening the day when needed', () => {
+    const lastOfShahrivar = shamsi.toDay(1404, 6, 31);
+    expect(formatDay(shiftMonth(lastOfShahrivar, 1, shamsi), shamsi)).toBe('30 Mehr');
+    expect(formatDay(shiftMonth(lastOfShahrivar, 6, shamsi), shamsi, { year: true })).toBe('29 Esfand 1404');
+    expect(formatDay(shiftMonth(shamsi.toDay(1405, 1, 5), -1, shamsi), shamsi, { year: true })).toBe('5 Esfand 1404');
+    for (let index = 1390 * 12; index < 1420 * 12; index++) expect(monthIndexOf(monthFromIndex(index, shamsi), shamsi)).toBe(index);
+  });
+
+  it('writes dates in both calendars', () => {
+    expect(formatDay('2026-12-22', shamsi, { weekday: 'long', year: true })).toBe('Tuesday, 1 Dey 1405');
+    expect(formatDay('2026-12-22', gregorian, { weekday: 'short', month: 'short' })).toBe('Tue, 22 Dec');
+    expect(formatMonth('2026-12-22', shamsi)).toBe('Dey 1405');
   });
 });

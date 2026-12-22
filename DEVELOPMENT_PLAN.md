@@ -20,6 +20,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - **No Next.js.** A private offline calendar gains nothing from server rendering.
 - **StyleSheet with typed tokens**, not NativeWind, whose next major version is still a release candidate.
 - **Look: big date, dots for days**, from the owner's reference image. Black days are past, orange is chosen, taupe is ahead, outlined is outside the month. This replaced the original green and serif direction. Day numbers stay inside the dots so dates can be tapped. A test enforces text contrast; the orange numeral is exempt, and the chosen day is also marked in the grid.
+- **Shamsi is a display choice.** `calendarSystem.ts` handles months and names; storage stays Gregorian, so switching never changes data. Conversion uses `jalaali-js` and is tested against the platform's calendar for 1950 to 2090. Stage 2 recurrence must repeat by the calendar the event was planned in.
 - **The chosen day is always in the month shown**, so the big number never disagrees with the grid.
 - **Dates and times are chosen inline** with our own pickers, so all platforms behave the same.
 - **Search uses plain text matching.** The web build of SQLite has no full-text search.

@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { format, isThisYear } from 'date-fns';
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -15,8 +14,9 @@ import { useCalendarStore } from '@/store/calendarStore';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { radius, space, TOUCH, typography } from '@/theme/tokens';
 import type { DayKey } from '@/types/event';
-import { fromDayKey } from '@/utils/days';
+import { formatDay } from '@/utils/calendarSystem';
 import { formatMinutes } from '@/utils/time';
+import { useToday } from '@/utils/useToday';
 
 import { AppText } from '../common/AppText';
 import { Button } from '../common/Button';
@@ -37,7 +37,8 @@ type Picker = 'startDay' | 'startMinutes' | 'endDay' | 'endMinutes';
 export function EventForm({ eventId, initialValues }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const { hour24, weekStart } = usePreferences();
+  const { hour24, weekStart, calendar } = usePreferences();
+  const today = useToday();
   const categories = useCategories();
   const { save } = useEventActions();
   const close = useCloseScreen();
@@ -88,6 +89,7 @@ export function EventForm({ eventId, initialValues }: Props) {
           <DayPicker
             value={isStart ? startDay : endDay}
             weekStart={weekStart}
+            calendar={calendar}
             onChange={(day) => {
               if (isStart) changeStart(day, startMinutes);
               else setValue('endDay', day, revalidate);
@@ -122,7 +124,7 @@ export function EventForm({ eventId, initialValues }: Props) {
     <View>
       <View style={styles.moment}>
         <AppText color="muted" style={styles.momentLabel}>{label}</AppText>
-        <PickerButton text={format(fromDayKey(day), isThisYear(fromDayKey(day)) ? 'EEE, d MMM' : 'EEE, d MMM yyyy')} label={`${label} date`} active={openPicker === dayField} onPress={() => toggle(dayField)} />
+        <PickerButton text={formatDay(day, calendar, { weekday: 'short', month: 'short', year: calendar.partsOf(day).year !== calendar.partsOf(today).year })} label={`${label} date`} active={openPicker === dayField} onPress={() => toggle(dayField)} />
         {!isAllDay && <PickerButton text={formatMinutes(minutes, hour24)} label={`${label} time`} active={openPicker === timeField} onPress={() => toggle(timeField)} />}
       </View>
       {pickerFor(dayField, timeField)}

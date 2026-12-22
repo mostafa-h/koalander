@@ -12,7 +12,7 @@ import { useBackup } from '@/features/backup/useBackup';
 import { useCategories } from '@/features/categories/useCategories';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import type { ThemePreference, WeekStart } from '@/types/settings';
+import type { CalendarId, ThemePreference, WeekStart } from '@/types/settings';
 
 import { version } from '../../../package.json';
 
@@ -20,6 +20,11 @@ const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Automatic' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
+];
+const CALENDARS: { value: CalendarId | null; label: string }[] = [
+  { value: null, label: 'Automatic' },
+  { value: 'gregorian', label: 'Gregorian' },
+  { value: 'shamsi', label: 'Shamsi' },
 ];
 const WEEK_STARTS: { value: WeekStart | null; label: string }[] = [
   { value: null, label: 'Auto' },
@@ -42,6 +47,9 @@ export default function ProfileScreen() {
       <AppText variant="display" accessibilityRole="header">Profile</AppText>
       <Section title="Appearance">
         <Segmented label="Theme" options={THEMES} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+      </Section>
+      <Section title="Calendar system">
+        <Segmented label="Calendar system" options={CALENDARS} value={settings.calendar} onChange={(calendar) => updateSettings({ calendar })} />
       </Section>
       <Section title="Week starts on">
         <Segmented label="Week starts on" options={WEEK_STARTS} value={settings.weekStart} onChange={(weekStart) => updateSettings({ weekStart })} />

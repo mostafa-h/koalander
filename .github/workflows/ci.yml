@@ -112,7 +112,7 @@ jobs:
           disable-animations: true
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
-            maestro test e2e/android --debug-output maestro-debug
+            maestro test e2e/android --debug-output maestro-debug || (maestro hierarchy | grep -E '"(text|accessibilityText|bounds)" : "[^"]' ; exit 1)
             adb logcat -d -t 400 '*:E' > maestro-debug/logcat.txt
       - uses: actions/upload-artifact@v4
         if: always()

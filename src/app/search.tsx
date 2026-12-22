@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
@@ -14,11 +13,11 @@ import { usePreferences } from '@/features/settings/usePreferences';
 import { space } from '@/theme/tokens';
 import type { CalendarEvent, DayKey } from '@/types/event';
 import { eventSpan } from '@/utils/calendar';
-import { fromDayKey } from '@/utils/days';
+import { formatDay } from '@/utils/calendarSystem';
 
 export default function SearchScreen() {
   const router = useRouter();
-  const { hour24 } = usePreferences();
+  const { hour24, calendar } = usePreferences();
   const categories = useCategories();
   const [text, setText] = useState('');
   const term = useDeferredValue(text.trim());
@@ -40,7 +39,7 @@ export default function SearchScreen() {
       ) : (
         [...days].map(([day, events]) => (
           <View key={day}>
-            <AppText variant="label" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{format(fromDayKey(day), 'EEEE, d MMMM yyyy')}</AppText>
+            <AppText variant="label" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{formatDay(day, calendar, { weekday: 'long', year: true })}</AppText>
             {events.map((event) => (
               <EventRow key={event.id} event={event} day={day} hour24={hour24} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
             ))}

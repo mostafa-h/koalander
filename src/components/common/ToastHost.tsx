@@ -9,7 +9,9 @@ import { font, radius, space, TOUCH } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 
-const VISIBLE_MS = 6000;
+const VISIBLE_MS = 5000;
+/** Longer when there is something to press, so it can be reached with a screen reader too. */
+const WITH_ACTION_MS = 10000;
 
 export function ToastHost() {
   const styles = useStyles();
@@ -19,7 +21,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(dismiss, VISIBLE_MS);
+    const timer = setTimeout(dismiss, toast.action ? WITH_ACTION_MS : VISIBLE_MS);
     return () => clearTimeout(timer);
   }, [toast, dismiss]);
 

@@ -10,7 +10,7 @@ def texts(node):
     return own + [text for child in node.get('children', []) for text in texts(child)]
 
 
-for path in sorted(pathlib.Path(sys.argv[1]).rglob('commands-*.json')):
+for path in sorted(pathlib.Path(sys.argv[1]).rglob('commands*.json')):
     steps = json.loads(path.read_text())
     if not any(step['metadata'].get('status') == 'FAILED' for step in steps):
         continue

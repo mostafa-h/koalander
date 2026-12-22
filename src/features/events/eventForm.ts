@@ -1,14 +1,19 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { z } from 'zod';
 
+import type { Messages } from '@/i18n/en';
 import type { CalendarEvent, DayKey, EventDraft } from '@/types/event';
 import { fromDayKey, shiftDay, toDayKey } from '@/utils/days';
 import { atMinutes, minutesOf, MINUTES_PER_DAY } from '@/utils/time';
 
+export type FormProblem = keyof Messages['problems'];
+// Messages are keys, so they can be shown in any language.
+const problem = (key: FormProblem) => key;
+
 export const eventFormSchema = z
   .object({
-    title: z.string().trim().min(1, 'Give your event a title').max(200, 'Keep the title under 200 characters'),
-    description: z.string().trim().max(10000, 'Keep the description under 10,000 characters'),
+    title: z.string().trim().min(1, problem('titleMissing')).max(200, problem('titleLong')),
+    description: z.string().trim().max(10000, problem('descriptionLong')),
     isAllDay: z.boolean(),
     startDay: z.string(),
     startMinutes: z.number(),
@@ -18,7 +23,7 @@ export const eventFormSchema = z
   })
   .refine(
     (v) => (v.isAllDay ? v.endDay >= v.startDay : atMinutes(v.endDay, v.endMinutes) >= atMinutes(v.startDay, v.startMinutes)),
-    { path: ['endDay'], message: 'The end is before the start' },
+    { path: ['endDay'], message: problem('endBeforeStart') },
   );
 
 export type EventFormValues = z.infer<typeof eventFormSchema>;

@@ -1,3 +1,4 @@
+import { toLatinDigits, type Language } from '@/i18n/language';
 import type { DayKey } from '@/types/event';
 
 import { fromDayKey } from './days';
@@ -16,18 +17,19 @@ export const minutesOf = (time: number): number => {
   return date.getHours() * 60 + date.getMinutes();
 };
 
-export function formatMinutes(minutes: number, hour24: boolean): string {
+export function formatMinutes(minutes: number, hour24: boolean, language: Language): string {
   const hour = Math.floor(minutes / 60) % 24;
   const minute = String(minutes % 60).padStart(2, '0');
-  if (hour24) return `${String(hour).padStart(2, '0')}:${minute}`;
-  return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+  if (hour24) return language.digits(`${String(hour).padStart(2, '0')}:${minute}`);
+  return `${language.digits(`${hour % 12 || 12}:${minute}`)} ${hour < 12 ? language.am : language.pm}`;
 }
 
-export const formatTime = (time: number, hour24: boolean): string => formatMinutes(minutesOf(time), hour24);
+export const formatTime = (time: number, hour24: boolean, language: Language): string => formatMinutes(minutesOf(time), hour24, language);
 
-/** Reads what people type: `9`, `930`, `9:30`, `9.30pm`, `21:15`. Returns null when it is not a time. */
+/** Reads what people type: `9`, `930`, `9:30`, `9.30pm`, `21:15`, `۲:۳۰ ب.ظ`. Returns null when it is not a time. */
 export function parseTime(text: string): number | null {
-  const match = /^(\d{1,2})(?:[:. ]?(\d{2}))?\s*([ap])?\.?m?\.?$/i.exec(text.trim());
+  const plain = toLatinDigits(text).trim().replace(/\s*(ق|ب)\.?\s?ظ\.?$/, (_, half) => (half === 'ب' ? 'pm' : 'am'));
+  const match = /^(\d{1,2})(?:[:. ]?(\d{2}))?\s*([ap])?\.?m?\.?$/i.exec(plain);
   if (!match) return null;
   let hour = Number(match[1]);
   const minute = Number(match[2] ?? 0);

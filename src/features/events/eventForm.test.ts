@@ -1,6 +1,7 @@
 import type { CalendarEvent } from '@/types/event';
 
-import { gregorian } from '@/utils/calendarSystem';
+import { english, persian } from '@/i18n/language';
+import { gregorian, shamsi } from '@/utils/calendarSystem';
 
 import { describeWhen, timeOnDay } from './describe';
 import { eventFormSchema, eventToValues, moveStart, newEventValues, suggestStart, valuesToDraft } from './eventForm';
@@ -47,11 +48,14 @@ describe('form values', () => {
 describe('descriptions', () => {
   it('describes each day of an overnight event', () => {
     const event = timed('2026-03-05T22:00', '2026-03-07T01:30');
-    expect(timeOnDay(event, '2026-03-05', true)).toEqual({ start: '22:00', end: null });
-    expect(timeOnDay(event, '2026-03-06', true)).toEqual({ start: 'All day', end: null });
-    expect(timeOnDay(event, '2026-03-07', true)).toEqual({ start: 'Until', end: '01:30' });
+    expect(timeOnDay(event, '2026-03-05', true, english)).toEqual({ start: '22:00', end: null });
+    expect(timeOnDay(event, '2026-03-06', true, english)).toEqual({ start: 'All day', end: null });
+    expect(timeOnDay(event, '2026-03-07', true, english)).toEqual({ start: 'Until', end: '01:30' });
   });
   it('describes an evening that ends at midnight as one day', () => {
-    expect(describeWhen(timed('2026-03-05T22:00', '2026-03-06T00:00'), true, gregorian)).toEqual(['Thursday, 5 March 2026', '22:00 – 00:00']);
+    expect(describeWhen(timed('2026-03-05T22:00', '2026-03-06T00:00'), true, gregorian, english)).toEqual(['Thursday, 5 March 2026', '22:00 – 00:00']);
+  });
+  it('describes an event in Persian', () => {
+    expect(describeWhen(timed('2026-12-22T14:30', '2026-12-22T16:00'), true, shamsi, persian)).toEqual(['سه‌شنبه ۱ دی ۱۴۰۵', '۱۴:۳۰ تا ۱۶:۰۰']);
   });
 });

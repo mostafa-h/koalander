@@ -1,0 +1,21 @@
+appId: app.koalander
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
+- tapOn: 'Profile'
+- tapOn: 'فارسی'
+- extendedWaitUntil: { visible: 'نوع تقویم', timeout: 10000 }
+- tapOn: 'تقویم'
+- extendedWaitUntil: { visible: 'امروز، .*', timeout: 10000 }
+- takeScreenshot: maestro-debug/persian
+# Right to left: the profile link is now on the left, and swiping right shows the next month
+- tapOn: { point: '15%, 93%' }
+- extendedWaitUntil: { visible: 'نوع تقویم', timeout: 10000 }
+- tapOn: 'تقویم'
+- swipe: { start: '15%, 40%', end: '85%, 40%', duration: 250 }
+- extendedWaitUntil: { visible: 'امروز', timeout: 5000 }
+# Remembered after a restart
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'برنامه‌ای ندارید', timeout: 30000 }

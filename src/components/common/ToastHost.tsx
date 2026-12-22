@@ -48,8 +48,8 @@ export function ToastHost() {
 
 const useStyles = themedStyles((c) => ({
   host: { position: 'absolute', left: space.lg, right: space.lg, alignItems: 'center' },
-  toast: { flexDirection: 'row', alignItems: 'center', maxWidth: 440, minHeight: TOUCH + 4, borderRadius: radius.md, backgroundColor: c.text, paddingLeft: space.lg, paddingRight: space.sm },
-  message: { color: c.background, flexShrink: 1, paddingVertical: space.md, paddingRight: space.sm },
+  toast: { flexDirection: 'row', alignItems: 'center', maxWidth: 440, minHeight: TOUCH + 4, borderRadius: radius.md, backgroundColor: c.text, paddingStart: space.lg, paddingEnd: space.sm },
+  message: { color: c.background, flexShrink: 1, paddingVertical: space.md, paddingEnd: space.sm },
   action: { minHeight: TOUCH, minWidth: TOUCH, justifyContent: 'center', paddingHorizontal: space.md },
   actionText: { color: c.background, fontFamily: font.semibold, textDecorationLine: 'underline' },
 }));

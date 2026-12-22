@@ -6,6 +6,12 @@ export interface Migration {
   up(tx: SqlDriver): Promise<void>;
 }
 
+export class NewerDatabaseError extends Error {
+  constructor() {
+    super('The database was written by a newer version of the app');
+  }
+}
+
 /** Append only. Never edit a migration that has shipped. */
 export const migrations: Migration[] = [initial];
 
@@ -14,7 +20,7 @@ export async function migrate(driver: SqlDriver, list: Migration[] = migrations)
   const current = row?.user_version ?? 0;
   const latest = list.at(-1)?.version ?? 0;
   if (current > latest) {
-    throw new Error('This calendar was saved by a newer version of the app. Please update to open it.');
+    throw new NewerDatabaseError();
   }
   for (const migration of list) {
     if (migration.version <= current) continue;

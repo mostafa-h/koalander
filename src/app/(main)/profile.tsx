@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, Download, Upload } from 'lucide-react-native';
+import { Download, Upload } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,34 +7,31 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { Button } from '@/components/common/Button';
 import { Segmented } from '@/components/common/Segmented';
+import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
 import { useCategories } from '@/features/categories/useCategories';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import type { CalendarId, ThemePreference, WeekStart } from '@/types/settings';
+import type { CalendarId, LanguageId, ThemePreference, WeekStart } from '@/types/settings';
 
 import { version } from '../../../package.json';
 
-const THEMES: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'Automatic' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-];
-const CALENDARS: { value: CalendarId | null; label: string }[] = [
-  { value: null, label: 'Automatic' },
-  { value: 'gregorian', label: 'Gregorian' },
-  { value: 'shamsi', label: 'Shamsi' },
-];
-const WEEK_STARTS: { value: WeekStart | null; label: string }[] = [
-  { value: null, label: 'Auto' },
-  { value: 6, label: 'Sat' },
-  { value: 0, label: 'Sun' },
-  { value: 1, label: 'Mon' },
-];
+interface Option<T> {
+  value: T;
+  label: string;
+}
 
 export default function ProfileScreen() {
   const styles = useStyles();
+  const { t, digits, listSeparator } = useLanguage();
+  const { Forward } = useDirectionIcons();
+  const themes: Option<ThemePreference>[] = [{ value: 'system', label: t.automatic }, { value: 'light', label: t.light }, { value: 'dark', label: t.dark }];
+  // Each language is written in itself, so it can be found from any other.
+  const languageOptions: Option<LanguageId | null>[] = [{ value: null, label: t.automatic }, { value: 'en', label: 'English' }, { value: 'fa', label: 'فارسی' }];
+  const calendars: Option<CalendarId | null>[] = [{ value: null, label: t.automatic }, { value: 'gregorian', label: t.gregorian }, { value: 'shamsi', label: t.shamsi }];
+  const weekStarts: Option<WeekStart | null>[] = [{ value: null, label: t.auto }, { value: 6, label: t.saturday }, { value: 0, label: t.sunday }, { value: 1, label: t.monday }];
   const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -44,32 +41,35 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl }]}>
-      <AppText variant="display" accessibilityRole="header">Profile</AppText>
-      <Section title="Appearance">
-        <Segmented label="Theme" options={THEMES} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+      <AppText variant="display" accessibilityRole="header">{t.profile}</AppText>
+      <Section title={t.language}>
+        <Segmented label={t.language} options={languageOptions} value={settings.language} onChange={(language) => updateSettings({ language })} />
       </Section>
-      <Section title="Calendar system">
-        <Segmented label="Calendar system" options={CALENDARS} value={settings.calendar} onChange={(calendar) => updateSettings({ calendar })} />
+      <Section title={t.appearance}>
+        <Segmented label={t.appearance} options={themes} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
       </Section>
-      <Section title="Week starts on">
-        <Segmented label="Week starts on" options={WEEK_STARTS} value={settings.weekStart} onChange={(weekStart) => updateSettings({ weekStart })} />
+      <Section title={t.calendarSystem}>
+        <Segmented label={t.calendarSystem} options={calendars} value={settings.calendar} onChange={(calendar) => updateSettings({ calendar })} />
       </Section>
-      <Section title="Categories">
-        <Pressable accessibilityRole="link" accessibilityLabel="Edit categories" onPress={() => router.push('/categories')} style={styles.row}>
+      <Section title={t.weekStart}>
+        <Segmented label={t.weekStart} options={weekStarts} value={settings.weekStart} onChange={(weekStart) => updateSettings({ weekStart })} />
+      </Section>
+      <Section title={t.categories}>
+        <Pressable accessibilityRole="link" accessibilityLabel={t.editCategories} onPress={() => router.push('/categories')} style={styles.row}>
           <View style={styles.dots}>
             {categories.slice(0, 8).map((c) => <View key={c.id} style={[styles.dot, { backgroundColor: colors.category[c.color] }]} />)}
           </View>
-          <AppText style={styles.grow} numberOfLines={1}>{categories.map((c) => c.name).join(', ') || 'None yet'}</AppText>
-          <ChevronRight size={18} color={colors.muted} strokeWidth={1.6} />
+          <AppText style={styles.grow} numberOfLines={1}>{categories.map((c) => c.name).join(listSeparator) || t.noneYet}</AppText>
+          <Forward size={18} color={colors.muted} strokeWidth={1.6} />
         </Pressable>
       </Section>
-      <Section title="Backup" note="Your calendar is stored only on this device. Export a copy now and then, or to move to another device. Importing adds to what is here and never removes events.">
+      <Section title={t.backup} note={t.backupHelp}>
         <View style={styles.buttons}>
-          <Button kind="outline" icon={Download} label="Export" busy={busy === 'export'} disabled={busy !== null} onPress={exportBackup} />
-          <Button kind="outline" icon={Upload} label="Import" busy={busy === 'import'} disabled={busy !== null} onPress={importBackup} />
+          <Button kind="outline" icon={Download} label={t.export} busy={busy === 'export'} disabled={busy !== null} onPress={exportBackup} />
+          <Button kind="outline" icon={Upload} label={t.import} busy={busy === 'import'} disabled={busy !== null} onPress={importBackup} />
         </View>
       </Section>
-      <AppText variant="small" color="muted">Koalander {version}</AppText>
+      <AppText variant="small" color="muted">Koalander {digits(version)}</AppText>
     </ScrollView>
   );
 }

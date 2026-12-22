@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useApp } from '@/features/app/AppProvider';
 import { useQuery } from '@/features/app/useQuery';
+import { useStrings } from '@/i18n/LanguageProvider';
 import { useDataRevision } from '@/store/dataRevision';
 import { useToastStore } from '@/store/toastStore';
 import type { CalendarEvent, DayKey, EventDraft } from '@/types/event';
@@ -27,6 +28,7 @@ export function useEventActions() {
   const { events } = useApp().repositories;
   const changed = useDataRevision((s) => s.changed);
   const showToast = useToastStore((s) => s.show);
+  const t = useStrings();
 
   return useMemo(
     () => ({
@@ -38,14 +40,14 @@ export function useEventActions() {
       remove: async (event: CalendarEvent) => {
         await events.remove(event.id);
         changed();
-        showToast(`Deleted “${event.title.length > 40 ? `${event.title.slice(0, 40)}…` : event.title}”`, {
-          label: 'Undo',
+        showToast(t.deleted(event.title.length > 40 ? `${event.title.slice(0, 40)}…` : event.title), {
+          label: t.undo,
           run: () => {
-            events.restore(event.id).then(changed, () => showToast('The event could not be restored'));
+            events.restore(event.id).then(changed, () => showToast(t.restoreFailed));
           },
         });
       },
     }),
-    [events, changed, showToast],
+    [events, changed, showToast, t],
   );
 }

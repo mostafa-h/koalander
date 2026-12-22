@@ -5,6 +5,7 @@
 ### Added
 - Bold look built around one large date and a grid of dots showing days gone and days ahead.
 - Month calendar with swiping, event marks, Today, and folding to a single week.
+- English and Persian, switchable at any time, with right-to-left layout and Persian digits.
 - Gregorian and Shamsi (Jalali) calendars, switchable at any time.
 - Day agenda with all-day, timed and multi-day events.
 - Create, edit and delete events, with undo, and a warning before losing changes.

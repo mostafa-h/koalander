@@ -5,7 +5,7 @@ import { createSettingsRepository } from '@/database/repositories/settingsReposi
 import { openMigratedTestDriver } from '@/database/testDriver';
 import type { EventDraft } from '@/types/event';
 
-import { parseBackup, serializeBackup } from './backupFormat';
+import { BackupFormatError, parseBackup, serializeBackup } from './backupFormat';
 
 const draft: EventDraft = { title: 'Trip', description: '', categoryId: 'c1', timeZone: 'UTC', isAllDay: true, startDate: '2026-03-01', endDate: '2026-03-02' };
 
@@ -53,7 +53,7 @@ it('drops links to categories that no longer exist', async () => {
 });
 
 it.each(['nonsense', '{}', '{"format":"koalander-backup","version":1,"exportedAt":"","categories":[],"events":[{"id":"a"}]}'])('rejects %s', (text) => {
-  expect(() => parseBackup(text)).toThrow('not a Koalander backup');
+  expect(() => parseBackup(text)).toThrow(BackupFormatError);
 });
 
 it('keeps events when their category is deleted', async () => {
@@ -66,9 +66,9 @@ it('keeps events when their category is deleted', async () => {
 
 it('stores settings and ignores unknown values', async () => {
   const a = await device();
-  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null });
-  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi' });
-  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi' });
-  await a.settings.save({ theme: 'light', weekStart: null, calendar: null });
-  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null });
+  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null, language: null });
+  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa' });
+  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa' });
+  await a.settings.save({ theme: 'light', weekStart: null, calendar: null, language: null });
+  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null, language: null });
 });

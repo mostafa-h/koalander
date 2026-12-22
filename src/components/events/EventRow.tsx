@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { timeOnDay } from '@/features/events/describe';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import type { CalendarEvent, Category, DayKey } from '@/types/event';
@@ -18,8 +19,9 @@ interface Props {
 export function EventRow({ event, day, category, hour24, onPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const time = timeOnDay(event, day, hour24);
-  const spoken = [event.title, time.start + (time.end ? ` to ${time.end}` : ''), category?.name].filter(Boolean).join(', ');
+  const language = useLanguage();
+  const time = timeOnDay(event, day, hour24, language);
+  const spoken = [event.title, time.start + (time.end ? ` ${language.t.to} ${time.end}` : ''), category?.name].filter(Boolean).join(language.listSeparator);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.time}>

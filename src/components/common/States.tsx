@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { useStrings } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
@@ -39,11 +40,12 @@ export function EmptyState({ title, message, children }: { title: string; messag
   );
 }
 
-export function LoadingState({ label = 'Loading' }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const t = useStrings();
   return (
-    <View style={styles.center} accessibilityLabel={label} accessibilityRole="progressbar">
+    <View style={styles.center} accessibilityLabel={label ?? t.loading} accessibilityRole="progressbar">
       <ActivityIndicator color={colors.primary} />
     </View>
   );

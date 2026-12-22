@@ -3,6 +3,7 @@ import { CalendarDays, CircleUserRound, Plus, type LucideIcon } from 'lucide-rea
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useStrings } from '@/i18n/LanguageProvider';
 import { useCalendarStore } from '@/store/calendarStore';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { radius, space, TOUCH } from '@/theme/tokens';
@@ -16,6 +17,7 @@ export function MainNav({ current, isWide }: { current: string; isWide: boolean 
   const styles = useStyles();
   const { colors } = useTheme();
   const router = useRouter();
+  const t = useStrings();
   const insets = useSafeAreaInsets();
   const create = () => router.push({ pathname: '/event/new', params: { day: useCalendarStore.getState().selectedDay } });
 
@@ -36,21 +38,21 @@ export function MainNav({ current, isWide }: { current: string; isWide: boolean 
           <Koala size={34} />
           <AppText variant="heading">Koalander</AppText>
         </View>
-        <Button label="New event" icon={Plus} onPress={create} />
+        <Button label={t.newEvent} icon={Plus} onPress={create} />
         <View style={styles.sideLinks}>
-          {link('index', 'Calendar', '/', CalendarDays)}
-          {link('profile', 'Profile', '/profile', CircleUserRound)}
+          {link('index', t.calendar, '/', CalendarDays)}
+          {link('profile', t.profile, '/profile', CircleUserRound)}
         </View>
       </View>
     );
   }
   return (
     <View role="navigation" style={[styles.bottom, { paddingBottom: insets.bottom }]}>
-      {link('index', 'Calendar', '/', CalendarDays)}
-      <Pressable accessibilityRole="button" accessibilityLabel="New event" onPress={create} style={({ pressed }) => [styles.create, pressed && styles.pressed]}>
+      {link('index', t.calendar, '/', CalendarDays)}
+      <Pressable accessibilityRole="button" accessibilityLabel={t.newEvent} onPress={create} style={({ pressed }) => [styles.create, pressed && styles.pressed]}>
         <Plus size={25} color={colors.onAccent} strokeWidth={2.25} />
       </Pressable>
-      {link('profile', 'Profile', '/profile', CircleUserRound)}
+      {link('profile', t.profile, '/profile', CircleUserRound)}
     </View>
   );
 }
@@ -60,7 +62,7 @@ const useStyles = themedStyles((c) => ({
   bottomItem: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 3 },
   create: { width: 50, height: 50, borderRadius: radius.pill, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
-  side: { width: 216, paddingHorizontal: space.lg, gap: space.xl, borderRightWidth: 1, borderColor: c.border },
+  side: { width: 216, paddingHorizontal: space.lg, gap: space.xl, borderEndWidth: 1, borderColor: c.border },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
   sideLinks: { gap: space.xs },
   sideItem: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent' },

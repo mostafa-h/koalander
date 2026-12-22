@@ -1,4 +1,4 @@
-export async function saveTextFile(name: string, text: string): Promise<void> {
+export async function saveTextFile(name: string, text: string, _dialogTitle: string): Promise<void> {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react-native';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,11 +8,13 @@ import { MonthSection } from '@/components/calendar/MonthSection';
 import { AppText } from '@/components/common/AppText';
 import { Button, IconButton } from '@/components/common/Button';
 import { EmptyState, LoadingState } from '@/components/common/States';
+import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { EventRow } from '@/components/events/EventRow';
 import { useCalendarKeys } from '@/features/calendar/useCalendarKeys';
 import { useCategories } from '@/features/categories/useCategories';
 import { useDayEvents, useEventsByDay } from '@/features/events/useEvents';
 import { usePreferences } from '@/features/settings/usePreferences';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { useCalendarStore } from '@/store/calendarStore';
 import { themedStyles, useIsWide } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -24,6 +26,8 @@ import { useToday } from '@/utils/useToday';
 export default function CalendarScreen() {
   const styles = useStyles();
   const router = useRouter();
+  const { t, digits } = useLanguage();
+  const { Back, Forward } = useDirectionIcons();
   const isWide = useIsWide();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -59,10 +63,10 @@ export default function CalendarScreen() {
           numeralSize={isWide ? 168 : isShort ? 92 : 116}
           actions={
             <>
-              {selectedDay !== today && <Button kind="outline" label="Today" onPress={goToToday} />}
-              <IconButton icon={ChevronLeft} label="Previous month" onPress={() => moveMonth(-1, calendar)} />
-              <IconButton icon={ChevronRight} label="Next month" onPress={() => moveMonth(1, calendar)} />
-              <IconButton icon={Search} label="Search events" onPress={search} />
+              {selectedDay !== today && <Button kind="outline" label={t.today} onPress={goToToday} />}
+              <IconButton icon={Back} label={t.previousMonth} onPress={() => moveMonth(-1, calendar)} />
+              <IconButton icon={Forward} label={t.nextMonth} onPress={() => moveMonth(1, calendar)} />
+              <IconButton icon={Search} label={t.searchEvents} onPress={search} />
             </>
           }
         />
@@ -80,7 +84,7 @@ export default function CalendarScreen() {
           onCreateOn={createOn}
         />
         {!isWide && (
-          <Pressable accessibilityRole="button" accessibilityLabel={collapsed ? 'Show whole month' : 'Show one week'} aria-expanded={!collapsed} onPress={toggleCollapsed} hitSlop={{ top: 6, bottom: 6 }} style={styles.fold}>
+          <Pressable accessibilityRole="button" accessibilityLabel={collapsed ? t.showMonth : t.showWeek} aria-expanded={!collapsed} onPress={toggleCollapsed} hitSlop={{ top: 6, bottom: 6 }} style={styles.fold}>
             {collapsed ? <ChevronDown size={18} color={styles.foldIcon.color} strokeWidth={1.6} /> : <ChevronUp size={18} color={styles.foldIcon.color} strokeWidth={1.6} />}
           </Pressable>
         )}
@@ -88,15 +92,15 @@ export default function CalendarScreen() {
 
       <ScrollView style={styles.agenda} contentContainerStyle={[styles.agendaContent, isWide && styles.agendaWide]}>
         {isWide && agenda.events.length > 0 && (
-          <AppText variant="heading" style={styles.count}>{agenda.events.length === 1 ? '1 event' : `${agenda.events.length} events`}</AppText>
+          <AppText variant="heading" style={styles.count}>{t.events(digits(agenda.events.length), agenda.events.length === 1)}</AppText>
         )}
         {agenda.failed ? (
-          <EmptyState title="This day could not be loaded" message="Close and reopen the app to try again." />
+          <EmptyState title={t.dayFailed} message={t.reopen} />
         ) : !agenda.isCurrent ? (
           agenda.data === undefined ? <LoadingState /> : null
         ) : agenda.events.length === 0 ? (
-          <EmptyState title="Nothing planned" message={selectedDay < today ? 'This day was left open.' : 'A quiet day, so far.'}>
-            <Button kind="outline" label="Add an event" onPress={() => create()} />
+          <EmptyState title={t.nothingPlanned} message={selectedDay < today ? t.pastDay : t.quietDay}>
+            <Button kind="outline" label={t.addEvent} onPress={() => create()} />
           </EmptyState>
         ) : (
           agenda.events.map((event) => (
@@ -112,7 +116,7 @@ const useStyles = themedStyles((c) => ({
   screen: { flex: 1 },
   wide: { flexDirection: 'row' },
   calendar: { paddingHorizontal: space.lg, paddingTop: space.sm },
-  calendarWide: { width: '50%', maxWidth: 540, padding: space.xxl, borderRightWidth: 1, borderColor: c.border },
+  calendarWide: { width: '50%', maxWidth: 540, padding: space.xxl, borderEndWidth: 1, borderColor: c.border },
   fold: { height: 28, alignItems: 'center', justifyContent: 'center' },
   foldIcon: { color: c.muted },
   agenda: { flex: 1 },

@@ -10,6 +10,7 @@ import { EventRow } from '@/components/events/EventRow';
 import { useCategories } from '@/features/categories/useCategories';
 import { useEventSearch } from '@/features/events/useEvents';
 import { usePreferences } from '@/features/settings/usePreferences';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { space } from '@/theme/tokens';
 import type { CalendarEvent, DayKey } from '@/types/event';
 import { eventSpan } from '@/utils/calendar';
@@ -17,6 +18,8 @@ import { formatDay } from '@/utils/calendarSystem';
 
 export default function SearchScreen() {
   const router = useRouter();
+  const language = useLanguage();
+  const { t } = language;
   const { hour24, calendar } = usePreferences();
   const categories = useCategories();
   const [text, setText] = useState('');
@@ -30,16 +33,16 @@ export default function SearchScreen() {
   }
 
   return (
-    <ModalFrame title="Search">
-      <TextField label="Search events" hideLabel placeholder="Title or description" value={text} onChangeText={setText} autoFocus autoCorrect={false} returnKeyType="search" />
+    <ModalFrame title={t.search}>
+      <TextField label={t.searchEvents} hideLabel placeholder={t.searchHint} value={text} onChangeText={setText} autoFocus autoCorrect={false} returnKeyType="search" />
       {term === '' ? null : failed ? (
-        <EmptyState title="Search is not working" message="Close and reopen the app to try again." />
+        <EmptyState title={t.searchFailed} message={t.reopen} />
       ) : isCurrent && found.length === 0 ? (
-        <EmptyState title="No matching events" message="Try a shorter word." />
+        <EmptyState title={t.noMatches} message={t.noMatchesHelp} />
       ) : (
         [...days].map(([day, events]) => (
           <View key={day}>
-            <AppText variant="label" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{formatDay(day, calendar, { weekday: 'long', year: true })}</AppText>
+            <AppText variant="label" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{formatDay(day, calendar, language, { weekday: 'long', year: true })}</AppText>
             {events.map((event) => (
               <EventRow key={event.id} event={event} day={day} hour24={hour24} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
             ))}

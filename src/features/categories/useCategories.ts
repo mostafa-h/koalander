@@ -1,11 +1,20 @@
+import { useMemo } from 'react';
+
 import { useApp } from '@/features/app/AppProvider';
 import { useQuery } from '@/features/app/useQuery';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { useDataRevision } from '@/store/dataRevision';
 import type { Category, CategoryDraft } from '@/types/event';
 
+import { translateStarter } from './starterNames';
+
 const NONE: Category[] = [];
 
-export const useCategories = (): Category[] => useQuery('categories', (r) => r.categories.list()).data ?? NONE;
+export function useCategories(): Category[] {
+  const language = useLanguage();
+  const stored = useQuery('categories', (r) => r.categories.list()).data ?? NONE;
+  return useMemo(() => stored.map((category) => translateStarter(category, language)), [stored, language]);
+}
 
 export function useCategoryActions() {
   const { categories } = useApp().repositories;

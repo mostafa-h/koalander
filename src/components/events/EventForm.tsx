@@ -6,9 +6,10 @@ import { Platform, Pressable, Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useCategories } from '@/features/categories/useCategories';
-import { eventFormSchema, moveStart, valuesToDraft, type EventFormValues } from '@/features/events/eventForm';
+import { eventFormSchema, moveStart, valuesToDraft, type EventFormValues, type FormProblem } from '@/features/events/eventForm';
 import { useEventActions } from '@/features/events/useEvents';
 import { usePreferences } from '@/features/settings/usePreferences';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { deviceTimeZone } from '@/services/deviceLocale';
 import { useCalendarStore } from '@/store/calendarStore';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -37,6 +38,8 @@ type Picker = 'startDay' | 'startMinutes' | 'endDay' | 'endMinutes';
 export function EventForm({ eventId, initialValues }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const language = useLanguage();
+  const { t } = language;
   const { hour24, weekStart, calendar } = usePreferences();
   const today = useToday();
   const categories = useCategories();
@@ -120,26 +123,31 @@ export function EventForm({ eventId, initialValues }: Props) {
     return null;
   };
 
-  const moment = (label: string, dayField: 'startDay' | 'endDay', timeField: 'startMinutes' | 'endMinutes', day: DayKey, minutes: number) => (
+  const moment = (isStart: boolean, day: DayKey, minutes: number) => {
+    const dayField = isStart ? 'startDay' : 'endDay';
+    const timeField = isStart ? 'startMinutes' : 'endMinutes';
+    return (
     <View>
       <View style={styles.moment}>
-        <AppText color="muted" style={styles.momentLabel}>{label}</AppText>
-        <PickerButton text={formatDay(day, calendar, { weekday: 'short', month: 'short', year: calendar.partsOf(day).year !== calendar.partsOf(today).year })} label={`${label} date`} active={openPicker === dayField} onPress={() => toggle(dayField)} />
-        {!isAllDay && <PickerButton text={formatMinutes(minutes, hour24)} label={`${label} time`} active={openPicker === timeField} onPress={() => toggle(timeField)} />}
+        <AppText color="muted" style={styles.momentLabel}>{isStart ? t.starts : t.ends}</AppText>
+        <PickerButton text={formatDay(day, calendar, language, { weekday: 'short', month: 'short', year: calendar.partsOf(day).year !== calendar.partsOf(today).year })} label={isStart ? t.startDate : t.endDate} active={openPicker === dayField} onPress={() => toggle(dayField)} />
+        {!isAllDay && <PickerButton text={formatMinutes(minutes, hour24, language)} label={isStart ? t.startTime : t.endTime} active={openPicker === timeField} onPress={() => toggle(timeField)} />}
       </View>
       {pickerFor(dayField, timeField)}
     </View>
-  );
+    );
+  };
+  const problem = (key: string | undefined) => (key === undefined ? undefined : t.problems[key as FormProblem]);
 
   return (
     <ModalFrame
-      title={eventId ? 'Edit event' : 'New event'}
-      actions={<Button label="Save" busy={formState.isSubmitting} onPress={() => void submit()} />}
+      title={eventId ? t.editEvent : t.newEvent}
+      actions={<Button label={t.save} busy={formState.isSubmitting} onPress={() => void submit()} />}
       banner={askDiscard && (
         <View style={styles.discard} role="alert">
-          <AppText style={styles.grow}>Discard your changes?</AppText>
-          <Button kind="plain" label="Keep editing" onPress={() => setAskDiscard(false)} />
-          <Button kind="danger" label="Discard" onPress={() => setLeaving(true)} />
+          <AppText style={styles.grow}>{t.discardQuestion}</AppText>
+          <Button kind="plain" label={t.keepEditing} onPress={() => setAskDiscard(false)} />
+          <Button kind="danger" label={t.discard} onPress={() => setLeaving(true)} />
         </View>
       )}
     >
@@ -147,14 +155,14 @@ export function EventForm({ eventId, initialValues }: Props) {
         control={control}
         name="title"
         render={({ field, fieldState }) => (
-          <TextField label="Title" hideLabel placeholder="What’s happening?" autoFocus={!eventId} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} ref={field.ref} error={fieldState.error?.message} returnKeyType="done" onSubmitEditing={() => void submit()} maxLength={201} style={styles.title} />
+          <TextField label={t.title} hideLabel placeholder={t.titleHint} autoFocus={!eventId} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} ref={field.ref} error={problem(fieldState.error?.message)} returnKeyType="done" onSubmitEditing={() => void submit()} maxLength={201} style={styles.title} />
         )}
       />
       <View style={styles.card}>
         <View style={styles.moment}>
-          <AppText style={styles.grow}>All day</AppText>
+          <AppText style={styles.grow}>{t.allDay}</AppText>
           <Switch
-            accessibilityLabel="All day"
+            accessibilityLabel={t.allDay}
             value={isAllDay}
             onValueChange={(value) => {
               setValue('isAllDay', value, { shouldDirty: true });
@@ -167,33 +175,34 @@ export function EventForm({ eventId, initialValues }: Props) {
           />
         </View>
         <View style={styles.line} />
-        {moment('Starts', 'startDay', 'startMinutes', startDay, startMinutes)}
+        {moment(true, startDay, startMinutes)}
         <View style={styles.line} />
-        {moment('Ends', 'endDay', 'endMinutes', endDay, endMinutes)}
+        {moment(false, endDay, endMinutes)}
       </View>
-      {formState.errors.endDay?.message !== undefined && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">{formState.errors.endDay.message}</AppText>}
+      {formState.errors.endDay?.message !== undefined && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">{problem(formState.errors.endDay.message)}</AppText>}
       <Controller control={control} name="categoryId" render={({ field }) => <CategoryPicker categories={categories} value={field.value} onChange={field.onChange} />} />
       <Controller
         control={control}
         name="description"
-        render={({ field, fieldState }) => <TextField label="Description" multiline placeholder="Anything to remember" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message} />}
+        render={({ field, fieldState }) => <TextField label={t.description} multiline placeholder={t.descriptionHint} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={problem(fieldState.error?.message)} />}
       />
-      {saveFailed && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">The event could not be saved. Please try again.</AppText>}
+      {saveFailed && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">{t.saveFailed}</AppText>}
     </ModalFrame>
   );
 }
 
 function PickerButton({ text, label, active, onPress }: { text: string; label: string; active: boolean; onPress: () => void }) {
   const styles = useStyles();
+  const { listSeparator } = useLanguage();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${text}`} aria-expanded={active} onPress={onPress} style={[styles.pickerButton, active && styles.pickerActive]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}${listSeparator}${text}`} aria-expanded={active} onPress={onPress} style={[styles.pickerButton, active && styles.pickerActive]}>
       <AppText variant="label" >{text}</AppText>
     </Pressable>
   );
 }
 
 const useStyles = themedStyles((c) => ({
-  discard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', paddingHorizontal: space.sm, paddingVertical: space.xs, paddingLeft: space.xl, borderBottomWidth: 1, borderColor: c.danger, backgroundColor: c.surface },
+  discard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', paddingEnd: space.sm, paddingVertical: space.xs, paddingStart: space.xl, borderBottomWidth: 1, borderColor: c.danger, backgroundColor: c.surface },
   title: { fontFamily: typography.title.fontFamily, fontSize: 22, minHeight: 56, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, backgroundColor: 'transparent', paddingHorizontal: 0 },
   card: { borderWidth: 1, borderColor: c.border, borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: space.md },
   moment: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'flex-end', minHeight: 56, gap: space.xs },

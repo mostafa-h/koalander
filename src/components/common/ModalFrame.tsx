@@ -13,6 +13,8 @@ import { IconButton } from './Button';
 interface Props {
   title: string;
   actions?: ReactNode;
+  /** Stays in view above the scrolling content. */
+  banner?: ReactNode;
   children: ReactNode;
 }
 
@@ -23,7 +25,7 @@ export function useCloseScreen(): () => void {
 }
 
 /** Full screen on phones, a centered dialog on wide windows. */
-export function ModalFrame({ title, actions, children }: Props) {
+export function ModalFrame({ title, actions, banner, children }: Props) {
   const styles = useStyles();
   const isWide = useIsWide();
   const insets = useSafeAreaInsets();
@@ -49,6 +51,7 @@ export function ModalFrame({ title, actions, children }: Props) {
           <AppText variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</AppText>
           <View style={styles.actions}>{actions}</View>
         </View>
+        {banner}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={isWide ? styles.shrink : styles.fill}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxl }]}>
             {children}

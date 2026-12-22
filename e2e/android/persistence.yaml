@@ -9,6 +9,12 @@ appId: app.koalander
 - inputText: 'Dentist'
 - hideKeyboard
 - tapOn: 'Health'
+# The keyboard must not cover the field being typed in
+- tapOn: 'Description'
+- inputText: 'Bring the forms'
+- takeScreenshot: maestro-debug/keyboard
+- assertVisible: 'Bring the forms'
+- hideKeyboard
 - tapOn: 'Save'
 - extendedWaitUntil: { visible: 'Dentist.*Health', timeout: 10000 }
 - takeScreenshot: maestro-debug/agenda

@@ -1,0 +1,19 @@
+appId: app.koalander
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: 'Nothing planned', timeout: 90000 }
+- tapOn: 'New event'
+- extendedWaitUntil: { visible: 'All day', timeout: 15000 }
+- inputText: 'Dentist'
+- tapOn: 'Save'
+- extendedWaitUntil: { visible: 'Dentist.*', timeout: 15000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Dentist.*', timeout: 60000 }
+- takeScreenshot: maestro-debug/ios-agenda
+- tapOn: 'Dentist.*'
+- tapOn: 'Delete event'
+- extendedWaitUntil: { visible: 'Nothing planned', timeout: 15000 }
+- tapOn: 'Undo'
+- extendedWaitUntil: { visible: 'Dentist.*', timeout: 15000 }

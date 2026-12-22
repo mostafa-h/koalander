@@ -180,6 +180,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.stop();
   } catch (error) {
     console.error(`FAILED at: ${step}`);
+    console.error(await app?.page.locator('body').ariaSnapshot().catch(String));
     fs.mkdirSync('test-results', { recursive: true });
     await app?.page.screenshot({ path: `test-results/${name}.png` }).catch(() => undefined);
     throw error;

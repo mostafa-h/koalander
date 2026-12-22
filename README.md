@@ -1,0 +1,54 @@
+# Koalander
+
+A quiet personal calendar for Android, Windows, iOS and the web. Everything is stored on your device.
+
+One Expo codebase serves every platform. The Windows app is the web build inside a small [Tauri](https://tauri.app) window.
+
+## Run it
+
+Needs Node 22.
+
+| Goal | Command |
+|---|---|
+| Install | `npm install` |
+| Web, while developing | `npm run web` |
+| Android (needs Android Studio) | `npm run android` |
+| iOS (needs a Mac with Xcode) | `npm run ios` |
+| Windows, while developing (needs Rust and the C++ build tools) | `npm run desktop` |
+| Windows installer | `npm run build:desktop` |
+
+CI also builds a Windows installer and an Android APK on every push: open the run on GitHub and look under Artifacts.
+The APK is signed with a debug key, so it is for testing only.
+
+## Check it
+
+| What | Command |
+|---|---|
+| Types, lint, unit tests | `npm run typecheck`, `npm run lint`, `npm test` |
+| The built web app, used like a person would | `npm run build:web`, then `node e2e/run.js web` |
+| Speed with 5,000 events | `node e2e/performance.js` |
+| The Windows app | see the `windows` job in `.github/workflows/ci.yml` |
+| The Android app | `maestro test e2e/android` |
+
+## How it is organised
+
+```text
+src/app/         screens (Expo Router)
+src/components/  what you see
+src/features/    logic and hooks for each area
+src/database/    SQLite driver, migrations, repositories
+src/services/    everything that differs between platforms (`*.web.ts` for browsers)
+src/store/       screen state (Zustand)
+src/theme/       colors, type, spacing
+src-tauri/       the Windows window
+```
+
+Rules worth knowing:
+
+- Data flows screen → feature hook → repository → SQLite. Screens never touch SQL.
+- Days are `yyyy-MM-dd` text and moments are UTC milliseconds. Move between days with `shiftDay`, never by adding 24 hours.
+- Migrations are only ever added, never edited.
+- The browser database allows one open connection, so a second tab waits its turn (`databaseLock.web.ts`).
+- Hosting the web app needs no special headers, but unknown paths must serve `index.html`.
+
+Progress is in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md); changes are in [CHANGELOG.md](CHANGELOG.md).

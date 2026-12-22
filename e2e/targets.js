@@ -66,7 +66,7 @@ async function windowsTarget() {
   const exe = path.join(root, 'src-tauri', 'target', 'release', 'koalander.exe');
   return {
     async start() {
-      const app = spawn(exe, [], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' }, stdio: 'inherit' });
+      const app = spawn(exe, [], { stdio: 'inherit' });
       let browser;
       for (let attempt = 0; !browser; attempt++) {
         try {

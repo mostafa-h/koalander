@@ -1,0 +1,10 @@
+appId: app.koalander
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: 'saved events: 0', timeout: 60000 }
+- tapOn: { id: add }
+- extendedWaitUntil: { visible: 'saved events: 1', timeout: 10000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'saved events: 1', timeout: 30000 }

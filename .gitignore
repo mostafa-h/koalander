@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+/android/
+/ios/
+src-tauri/target/
+src-tauri/gen/
+expo-env.d.ts
+*.log
+.DS_Store
+.env*
+*.keystore
+*.jks
+/test-results/

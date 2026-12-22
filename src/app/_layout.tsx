@@ -10,7 +10,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -26,9 +26,19 @@ export const unstable_settings = { initialRouteName: '(main)' };
 
 void SplashScreen.preventAutoHideAsync();
 
+/** Android has the fonts built in (see app.json); other platforms load them at launch. */
+const FONT_WAIT_MS = 4000;
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold });
-  const ready = fontsLoaded || fontError !== null;
+  const [waited, setWaited] = useState(false);
+  // Plain system letters are better than an app that never opens.
+  const ready = fontsLoaded || fontError !== null || waited;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), FONT_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

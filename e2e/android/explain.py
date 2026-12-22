@@ -5,9 +5,13 @@ import sys
 
 
 def texts(node):
-    values = node.get('attributes', {})
-    own = [values[key] for key in ('text', 'accessibilityText') if values.get(key)]
-    return own + [text for child in node.get('children', []) for text in texts(child)]
+    """Every readable text in a saved screen, whatever the nesting."""
+    if isinstance(node, list):
+        return [text for child in node for text in texts(child)]
+    if not isinstance(node, dict):
+        return []
+    own = [node[key] for key in ('text', 'accessibilityText') if isinstance(node.get(key), str) and node[key]]
+    return own + [text for value in node.values() for text in texts(value)]
 
 
 for path in sorted(pathlib.Path(sys.argv[1]).rglob('commands*.json')):
@@ -19,6 +23,6 @@ for path in sorted(pathlib.Path(sys.argv[1]).rglob('commands*.json')):
         meta = step['metadata']
         command = json.dumps({k: v for k, v in step['command'].items() if v}, ensure_ascii=False)
         print(meta.get('timestamp'), meta.get('duration'), meta.get('status'), command[:150])
-        root = (meta.get('error') or {}).get('hierarchyRoot')
-        if root:
-            print('  on screen:', ' | '.join(texts(root)) or '(nothing)')
+
+for path in sorted(pathlib.Path(sys.argv[1]).rglob('screen-hierarchy/*.json')):
+    print(path.name, 'on screen:', ' | '.join(texts(json.loads(path.read_text()))) or '(nothing)')

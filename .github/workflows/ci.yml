@@ -8,6 +8,11 @@ on:
         type: choice
         options: [web, windows, android, ios, all]
         default: web
+      rounds:
+        description: How many times to repeat the Android tests
+        type: choice
+        options: ['1', '5', '10']
+        default: '1'
 permissions:
   contents: read
 env:
@@ -121,10 +126,10 @@ jobs:
           disable-animations: true
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
-            sh e2e/android/run.sh
+            REPEAT=${{ inputs.rounds }} sh e2e/android/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: android-test-results, path: maestro-debug }
+        with: { name: android-test-results, path: maestro-debug, include-hidden-files: true }
 
   ios:
     if: inputs.platform == 'ios' || inputs.platform == 'all'
@@ -169,6 +174,7 @@ jobs:
         if: always()
         with:
           name: ios-test-results
+          include-hidden-files: true
           path: |
             maestro-debug
             xcodebuild.log

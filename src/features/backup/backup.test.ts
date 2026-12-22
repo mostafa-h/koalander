@@ -1,0 +1,74 @@
+import { createBackupRepository } from '@/database/repositories/backupRepository';
+import { createCategoryRepository } from '@/database/repositories/categoryRepository';
+import { createEventRepository } from '@/database/repositories/eventRepository';
+import { createSettingsRepository } from '@/database/repositories/settingsRepository';
+import { openMigratedTestDriver } from '@/database/testDriver';
+import type { EventDraft } from '@/types/event';
+
+import { parseBackup, serializeBackup } from './backupFormat';
+
+const draft: EventDraft = { title: 'Trip', description: '', categoryId: 'c1', timeZone: 'UTC', isAllDay: true, startDate: '2026-03-01', endDate: '2026-03-02' };
+
+async function device() {
+  const driver = await openMigratedTestDriver();
+  let clock = 0;
+  let id = 0;
+  const now = () => ++clock;
+  return {
+    events: createEventRepository(driver, () => `e${++id}`, now),
+    categories: createCategoryRepository(driver, () => 'c1', now),
+    settings: createSettingsRepository(driver),
+    backup: createBackupRepository(driver),
+  };
+}
+
+it('moves everything to a fresh device, and importing twice changes nothing', async () => {
+  const a = await device();
+  await a.categories.create({ name: 'Travel', color: 'plum' });
+  await a.events.create(draft);
+  const text = serializeBackup({ categories: await a.categories.list(), events: await a.events.listAll() }, new Date(0));
+  const b = await device();
+  expect(await b.backup.merge(parseBackup(text))).toBe(1);
+  expect(await b.events.listAll()).toEqual(await a.events.listAll());
+  expect(await b.categories.list()).toEqual(await a.categories.list());
+  expect(await b.backup.merge(parseBackup(text))).toBe(0);
+});
+
+it('keeps newer edits but brings back deleted events', async () => {
+  const a = await device();
+  await a.categories.create({ name: 'Travel', color: 'plum' });
+  const kept = await a.events.create(draft);
+  const lost = await a.events.create(draft);
+  const saved = { categories: await a.categories.list(), events: await a.events.listAll() };
+  await a.events.update(kept.id, { ...draft, title: 'Edited' });
+  await a.events.remove(lost.id);
+  expect(await a.backup.merge(saved)).toBe(1);
+  expect((await a.events.listAll()).map((e) => e.title).sort()).toEqual(['Edited', 'Trip']);
+});
+
+it('drops links to categories that no longer exist', async () => {
+  const a = await device();
+  await a.backup.merge({ categories: [], events: [{ ...draft, id: 'z', createdAt: 1, updatedAt: 1 }] });
+  expect((await a.events.get('z'))?.categoryId).toBeNull();
+});
+
+it.each(['nonsense', '{}', '{"format":"koalander-backup","version":1,"exportedAt":"","categories":[],"events":[{"id":"a"}]}'])('rejects %s', (text) => {
+  expect(() => parseBackup(text)).toThrow('not a Koalander backup');
+});
+
+it('keeps events when their category is deleted', async () => {
+  const a = await device();
+  await a.categories.create({ name: 'Travel', color: 'plum' });
+  await a.events.create(draft);
+  await a.categories.remove('c1');
+  expect(await a.events.listAll()).toMatchObject([{ categoryId: null }]);
+});
+
+it('stores settings and ignores unknown values', async () => {
+  const a = await device();
+  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null });
+  await a.settings.save({ theme: 'dark', weekStart: 6 });
+  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6 });
+  await a.settings.save({ theme: 'light', weekStart: null });
+  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null });
+});

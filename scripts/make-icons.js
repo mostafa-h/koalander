@@ -19,6 +19,8 @@ const targets = [
   ['splash.png', svg(koala('#A6AD96', '#292B27'), 1), 480],
   ['favicon.png', rounded, 64],
   ['desktop-icon.png', rounded, 1024],
+  ['../public/icon-192.png', onGreen, 192],
+  ['../public/icon-512.png', onGreen, 512],
 ];
 
 (async () => {

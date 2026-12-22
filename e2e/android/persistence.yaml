@@ -2,9 +2,41 @@ appId: app.koalander
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil: { visible: 'saved events: 0', timeout: 60000 }
-- tapOn: { id: add }
-- extendedWaitUntil: { visible: 'saved events: 1', timeout: 10000 }
+- extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
+# Create
+- tapOn: 'New event'
+- extendedWaitUntil: { visible: 'All day', timeout: 10000 }
+- inputText: 'Dentist'
+- hideKeyboard
+- tapOn: 'Health'
+- tapOn: 'Save'
+- extendedWaitUntil: { visible: 'Dentist.*Health', timeout: 10000 }
+- takeScreenshot: maestro-debug/agenda
+# The event survives a full restart
 - stopApp
 - launchApp
-- extendedWaitUntil: { visible: 'saved events: 1', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Dentist.*', timeout: 30000 }
+# Fold the month, and swipe between months
+- tapOn: 'Show one week'
+- assertVisible: 'Show whole month'
+- tapOn: 'Show whole month'
+- swipe: { start: '85%, 30%', end: '15%, 30%', duration: 250 }
+- extendedWaitUntil: { visible: 'Today', timeout: 5000 }
+- tapOn: { text: 'Today', index: 0 }
+# Leaving with changes asks first, also for the system back button
+- tapOn: 'Dentist.*'
+- tapOn: 'Edit event'
+- tapOn: 'All day'
+- back
+- assertVisible: 'Discard your changes\?'
+- tapOn: 'Discard'
+- extendedWaitUntil: { visible: 'Dentist.*', timeout: 10000 }
+- tapOn: 'Dentist.*'
+- tapOn: 'Delete event'
+- extendedWaitUntil: { visible: 'Nothing planned', timeout: 10000 }
+- tapOn: 'Undo'
+- extendedWaitUntil: { visible: 'Dentist.*', timeout: 10000 }
+# Settings
+- tapOn: 'Profile'
+- tapOn: 'Dark'
+- takeScreenshot: maestro-debug/profile

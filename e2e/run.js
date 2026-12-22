@@ -1,30 +1,188 @@
-// Usage: node e2e/run.js <web|windows>
+// Drives the built app like a person would. Usage: node e2e/run.js <web|windows>
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { createTarget } = require('./targets');
+
+const pad = (n) => String(n).padStart(2, '0');
+const today = new Date();
+const next = new Date(today.getFullYear(), today.getMonth() + 1, 15);
+const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
 
 (async () => {
   const name = process.argv[2] ?? 'web';
   const target = await createTarget(name);
-  const status = (page, text) => page.getByText(text, { exact: true }).waitFor({ timeout: 20000 });
+  let app;
+  let step = 'start';
+  const pass = (text) => console.log(`PASS ${text}`);
+  const button = (label) => app.page.getByRole('button', { name: label });
+  const row = (label) => app.page.getByRole('button', { name: label });
+  const closed = () => app.page.getByRole('dialog').waitFor({ state: 'detached' });
+  const openDay = async () => {
+    await button('Next month').click();
+    await app.page.getByTestId(`day-${DAY}`).click();
+  };
+  const launch = async () => {
+    app = await target.start();
+    app.page.setDefaultTimeout(10000);
+    app.page.on('pageerror', (error) => console.log('page error:', error.message));
+    await app.page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+  };
+
   try {
-    let app = await target.start();
-    console.log('address', app.page.url(), await app.page.evaluate(() => navigator.userAgent));
-    await status(app.page, 'saved events: 0');
-    await app.page.getByTestId('add').click();
-    await app.page.getByTestId('add').click();
-    await status(app.page, 'saved events: 2');
+    await launch();
+    console.log('address', app.page.url());
+    await app.page.getByText('Nothing planned').waitFor();
+
+    step = 'create';
+    await openDay();
+    await button('New event').click();
+    await app.page.getByLabel('Title', { exact: true }).fill('Dentist');
+    await app.page.getByLabel(/^Starts time/).click();
+    await app.page.getByLabel('Type a time').fill('14:30');
+    await app.page.getByLabel('Type a time').press('Enter');
+    await app.page.getByRole('radio', { name: 'Health' }).click();
+    await button('Save').click();
+    await closed();
+    await row(/^Dentist, (14:30 to 15:30|2:30 PM to 3:30 PM), Health/).waitFor();
+    await app.page.getByTestId(`day-${DAY}`).and(app.page.getByLabel(/, 1 event$/)).waitFor();
+    pass('create an event on a chosen day, with a typed time and a category');
+
+    step = 'restart';
+    await app.stop();
+    await launch();
+    await openDay();
+    await row(/^Dentist/).waitFor();
+    pass('events survive a full restart');
+
+    step = 'edit';
+    await row(/^Dentist/).click();
+    await button('Edit event').click();
+    await app.page.getByLabel('Title', { exact: true }).fill('Dentist check-up');
+    await app.page.getByRole('switch', { name: 'All day' }).click();
+    await button('Save').click();
+    await closed();
+    await row(/^Dentist check-up, All day/).waitFor();
+    pass('edit an event and make it all-day');
+
+    step = 'discard';
+    await button('New event').click();
+    await app.page.getByLabel('Title', { exact: true }).fill('Half-written');
+    await app.page.keyboard.press('Escape');
+    await app.page.getByText('Discard your changes?').waitFor();
+    await button('Keep editing').click();
+    assert.equal(await app.page.getByLabel('Title', { exact: true }).inputValue(), 'Half-written');
+    await app.page.getByLabel(/^Ends date/).click();
+    await button('Earlier month').click();
+    await app.page.getByRole('dialog').getByRole('button', { name: /^\w+, 10 / }).click();
+    await button('Save').click();
+    await app.page.getByText('The end is before the start').waitFor();
+    await button('Close').last().click();
+    await button('Discard').click();
+    await closed();
+    assert.equal(await row(/^Half-written/).count(), 0);
+    pass('warn before losing changes, and refuse an end before the start');
+
+    step = 'search';
+    await button('Search events').click();
+    await app.page.getByRole('textbox', { name: 'Search events' }).fill('CHECK dent');
+    await app.page.getByRole('dialog').getByRole('button', { name: /^Dentist check-up/ }).click();
+    await app.page.getByRole('dialog', { name: 'Event' }).waitFor();
+    await app.page.keyboard.press('Escape');
+    await app.page.getByRole('dialog', { name: 'Event' }).waitFor({ state: 'detached' });
+    await app.page.getByRole('textbox', { name: 'Search events' }).fill('zebra');
+    await app.page.getByText('No matching events').waitFor();
+    await app.page.keyboard.press('Escape');
+    await closed();
+    pass('search by any words');
+
+    step = 'delete and undo';
+    await row(/^Dentist check-up/).click();
+    await button('Delete event').click();
+    await closed();
+    await app.page.getByText('Nothing planned').waitFor();
+    await button('Undo').click();
+    await row(/^Dentist check-up/).waitFor();
+    pass('delete and undo');
+
+    step = 'keyboard';
+    await app.page.keyboard.press('t');
+    await app.page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+    await app.page.keyboard.press('ArrowRight');
+    await app.page.getByRole('heading', { name: 'Today', exact: true }).waitFor({ state: 'detached' });
+    await app.page.keyboard.press('t');
+    pass('keyboard shortcuts');
+
+    step = 'categories';
+    await app.page.getByLabel('Profile').click();
+    await app.page.getByLabel('Edit categories').click();
+    await button('New category').click();
+    await app.page.getByLabel('Name', { exact: true }).fill('Travel');
+    await button('Save').click();
+    await button('Edit Travel').waitFor();
+    await button('Delete Health').click();
+    await app.page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await button('Edit Health').waitFor({ state: 'detached' });
+    await app.page.keyboard.press('Escape');
+    await closed();
+    pass('add and delete categories');
+
+    step = 'export';
+    const file = path.join(os.tmpdir(), `koalander-e2e-${process.pid}.json`);
+    const [download] = await Promise.all([app.page.waitForEvent('download'), button('Export').click()]);
+    await download.saveAs(file);
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.deepEqual(saved.events.map((e) => [e.title, e.categoryId]), [['Dentist check-up', null]]);
+    assert.ok(saved.categories.some((c) => c.name === 'Travel'));
+    await app.page.getByLabel('Calendar').click();
+    await openDay();
+    await row(/^Dentist check-up/).click();
+    await button('Delete event').click();
+    await app.page.getByText('Nothing planned').waitFor();
+    await app.page.getByLabel('Profile').click();
+    step = 'import';
+    const [chooser] = await Promise.all([app.page.waitForEvent('filechooser'), button('Import').click()]);
+    await chooser.setFiles(file);
+    await app.page.getByText('Added 1 event').waitFor();
+    fs.rmSync(file);
+    pass('export a backup and restore a deleted event from it');
+
+    step = 'theme';
+    await app.page.getByRole('radio', { name: 'Dark' }).click();
+    await app.stop();
+    await launch();
+    await app.page.waitForFunction(() => document.documentElement.style.colorScheme === 'dark');
+    await openDay();
+    await row(/^Dentist check-up/).waitFor();
+    pass('theme and restored event survive a restart');
+
     if (name === 'web') {
+      step = 'second tab';
       const second = await app.context.newPage();
       await second.goto(target.url);
-      await status(second, 'open in another tab');
+      await second.getByText('Already open in another tab').waitFor();
       await app.page.close();
-      await status(second, 'saved events: 2');
-      console.log('PASS second tab waits, then takes over');
+      await second.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+      pass('a second tab waits, then takes over');
+
+      step = 'offline';
+      await second.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+      await second.reload();
+      await second.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+      await app.context.setOffline(true);
+      await second.reload();
+      await second.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+      await second.getByRole('button', { name: 'New event' }).click();
+      await second.getByLabel('Title', { exact: true }).waitFor();
+      pass('works offline after the first visit');
     }
     await app.stop();
-    app = await target.start();
-    await status(app.page, 'saved events: 2');
-    await app.stop();
-    console.log(`PASS ${name}: events survive a full restart`);
+  } catch (error) {
+    console.error(`FAILED at: ${step}`);
+    fs.mkdirSync('test-results', { recursive: true });
+    await app?.page.screenshot({ path: `test-results/${name}.png` }).catch(() => undefined);
+    throw error;
   } finally {
     target.dispose();
   }

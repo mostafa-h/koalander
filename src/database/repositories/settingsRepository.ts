@@ -1,0 +1,31 @@
+import { DEFAULT_SETTINGS, type Settings } from '@/types/settings';
+
+import type { SqlDriver } from '../driver';
+
+export interface SettingsRepository {
+  load(): Promise<Settings>;
+  save(settings: Settings): Promise<void>;
+}
+
+const THEMES = ['system', 'light', 'dark'] as const;
+const WEEK_STARTS = [0, 1, 6] as const;
+
+export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
+  return {
+    async load() {
+      const rows = await driver.all<{ key: string; value: string }>('SELECT key, value FROM settings');
+      const stored = new Map(rows.map((row) => [row.key, row.value]));
+      return {
+        theme: THEMES.find((theme) => theme === stored.get('theme')) ?? DEFAULT_SETTINGS.theme,
+        weekStart: WEEK_STARTS.find((day) => String(day) === stored.get('weekStart')) ?? DEFAULT_SETTINGS.weekStart,
+      };
+    },
+    save(settings) {
+      return driver.transaction(async (tx) => {
+        for (const [key, value] of Object.entries(settings)) {
+          await tx.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, String(value)]);
+        }
+      });
+    },
+  };
+}

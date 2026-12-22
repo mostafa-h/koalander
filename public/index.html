@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="theme-color" content="#F5F1E8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1B1D19" media="(prefers-color-scheme: dark)" />
+    <style>
+      html, body { height: 100%; background: #F5F1E8; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      :focus-visible { outline: 2px solid #7D8F72; outline-offset: 2px; }
+      input:focus, textarea:focus { outline: none; }
+      @media (prefers-color-scheme: dark) { html, body { background: #1B1D19; } }
+    </style>
+  </head>
+  <body>
+    <noscript>Koalander needs JavaScript to run.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

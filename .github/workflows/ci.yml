@@ -112,7 +112,7 @@ jobs:
           disable-animations: true
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
-            sh e2e/android/run.sh
+            REPEAT=4 sh e2e/android/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-test-results, path: maestro-debug }
@@ -139,14 +139,22 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Test in a simulator
+        shell: bash # with pipefail
         env:
-          # The first start on a shared Mac can take several minutes.
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: 600000
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" ios/build/Build/Products/Release-iphonesimulator/Koalander.app
-          maestro --device "$DEVICE" test e2e/ios --debug-output maestro-debug
+          # Shared Macs sometimes fail to start the test driver. Only that is retried, never a failed test.
+          for attempt in 1 2 3; do
+            maestro --device "$DEVICE" test e2e/ios --debug-output maestro-debug 2>&1 | tee maestro.log && exit 0
+            grep -q 'driver not ready in time' maestro.log || exit 1
+            echo "The test driver did not start (attempt $attempt)"
+            xcrun simctl shutdown "$DEVICE"
+            xcrun simctl bootstatus "$DEVICE" -b
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

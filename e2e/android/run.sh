@@ -3,22 +3,21 @@
 # understand it from the job log alone.
 failed=0
 for round in $(seq "${REPEAT:-1}"); do
-  out="maestro-debug/round-$round"
-  mkdir -p "$out"
-  adb logcat -c
-  echo "=== round $round"
-  if ! maestro test e2e/android --debug-output "$out"; then
+  for flow in e2e/android/*.yaml; do
+    out="maestro-debug/$round-$(basename "$flow" .yaml)"
+    mkdir -p "$out"
+    adb shell pm clear app.koalander > /dev/null
+    adb logcat -c
+    echo "=== round $round: $flow"
+    maestro test "$flow" --debug-output "$out" && continue
     failed=1
     adb logcat -d -v time > "$out/logcat.txt"
-    echo '--- windows'
-    adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mImeShowing' | sort -u
-    echo '--- app log'
-    grep -E 'AndroidRuntime|ReactNative|app\.koalander|ANR in|maestro|UiAutomation|Accessibility' "$out/logcat.txt" | tail -90
+    echo '--- app started and stopped'
+    grep -E 'START u0|Start proc.*koalander|Killing.*koalander|Force stopping app\.koalander|Displayed app\.koalander|ANR in|AndroidRuntime.*(FATAL|Exception)|ReactNativeJS' "$out/logcat.txt"
     echo '--- what the test saw'
     python3 e2e/android/explain.py "$out"
-    echo '--- screen now'
-    maestro hierarchy | grep -E '"(text|accessibilityText)" : "[^"]' | cut -c1-120 | tr -s ' ' | tr '\n' ';'
-    echo
-  fi
+    echo '--- files'
+    find "$out" -type f
+  done
 done
 exit $failed

@@ -42,6 +42,26 @@ async function webTarget(options = {}) {
   };
 }
 
+/** Records what the desktop looks like when the app cannot be reached. */
+function diagnoseWindows() {
+  const powershell = (script) => {
+    try {
+      return execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' });
+    } catch (error) {
+      return String(error);
+    }
+  };
+  fs.mkdirSync('test-results', { recursive: true });
+  console.error(powershell("Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'koalander|msedgewebview2' } | Format-List Name,ProcessId,CommandLine | Out-String -Width 4000"));
+  console.error(powershell('Get-NetTCPConnection -State Listen | Select-Object LocalAddress,LocalPort,OwningProcess | Out-String'));
+  console.error(powershell("Get-WinEvent -FilterHashtable @{LogName='Application';Level=2} -MaxEvents 5 | Format-List TimeCreated,ProviderName,Message | Out-String"));
+  console.error(
+    powershell(
+      `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save("$PWD/test-results/desktop.png")`,
+    ),
+  );
+}
+
 async function windowsTarget() {
   const exe = path.join(root, 'src-tauri', 'target', 'release', 'koalander.exe');
   return {
@@ -52,7 +72,12 @@ async function windowsTarget() {
         try {
           browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
         } catch (error) {
-          if (attempt >= 30) throw error;
+          if (attempt >= 30) {
+            console.error('app exit code:', app.exitCode);
+            diagnoseWindows();
+            app.kill();
+            throw error;
+          }
           await new Promise((resolve) => setTimeout(resolve, 1000));
         }
       }

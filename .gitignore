@@ -12,3 +12,4 @@ expo-env.d.ts
 *.keystore
 *.jks
 /test-results/
+maestro-debug/

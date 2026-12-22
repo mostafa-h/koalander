@@ -1,0 +1,71 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Pencil, Trash2 } from 'lucide-react-native';
+import { View } from 'react-native';
+
+import { AppText } from '@/components/common/AppText';
+import { IconButton } from '@/components/common/Button';
+import { ModalFrame, useCloseScreen } from '@/components/common/ModalFrame';
+import { EmptyState, LoadingState } from '@/components/common/States';
+import { useCategories } from '@/features/categories/useCategories';
+import { describeWhen } from '@/features/events/describe';
+import { useEvent, useEventActions } from '@/features/events/useEvents';
+import { usePreferences } from '@/features/settings/usePreferences';
+import { useToastStore } from '@/store/toastStore';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
+
+export default function EventScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const close = useCloseScreen();
+  const { hour24 } = usePreferences();
+  const { data: event, isCurrent } = useEvent(id);
+  const category = useCategories().find((c) => c.id === event?.categoryId);
+  const { remove } = useEventActions();
+  const showToast = useToastStore((s) => s.show);
+
+  if (!event) return <ModalFrame title="Event">{isCurrent ? <EmptyState title="This event no longer exists" /> : <LoadingState />}</ModalFrame>;
+
+  return (
+    <ModalFrame
+      title="Event"
+      actions={
+        <>
+          <IconButton icon={Pencil} label="Edit event" onPress={() => router.replace({ pathname: '/event/[id]/edit', params: { id } })} />
+          <IconButton
+            icon={Trash2}
+            label="Delete event"
+            tone="danger"
+            onPress={() => {
+              close();
+              remove(event).catch(() => showToast('The event could not be deleted'));
+            }}
+          />
+        </>
+      }
+    >
+      <View style={styles.main}>
+        <AppText variant="display" selectable>{event.title}</AppText>
+        <View>
+          {describeWhen(event, hour24).map((line) => <AppText key={line} variant="italic" color="muted">{line}</AppText>)}
+        </View>
+      </View>
+      {category && (
+        <View style={styles.category}>
+          <View style={[styles.dot, { backgroundColor: colors.category[category.color] }]} />
+          <AppText variant="label">{category.name}</AppText>
+        </View>
+      )}
+      {event.description !== '' && <AppText selectable style={styles.description}>{event.description}</AppText>}
+    </ModalFrame>
+  );
+}
+
+const useStyles = themedStyles((c) => ({
+  main: { gap: space.sm },
+  category: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  dot: { width: 10, height: 10, borderRadius: radius.pill },
+  description: { borderTopWidth: 1, borderColor: c.border, paddingTop: space.xl },
+}));

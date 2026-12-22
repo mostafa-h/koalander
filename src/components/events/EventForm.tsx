@@ -1,0 +1,201 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
+import { usePreventRemove } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Platform, Pressable, Switch, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+
+import { useCategories } from '@/features/categories/useCategories';
+import { eventFormSchema, moveStart, valuesToDraft, type EventFormValues } from '@/features/events/eventForm';
+import { useEventActions } from '@/features/events/useEvents';
+import { usePreferences } from '@/features/settings/usePreferences';
+import { deviceTimeZone } from '@/services/deviceLocale';
+import { useCalendarStore } from '@/store/calendarStore';
+import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { radius, space, TOUCH, typography } from '@/theme/tokens';
+import type { DayKey } from '@/types/event';
+import { fromDayKey } from '@/utils/days';
+import { formatMinutes } from '@/utils/time';
+
+import { AppText } from '../common/AppText';
+import { Button } from '../common/Button';
+import { ModalFrame, useCloseScreen } from '../common/ModalFrame';
+import { TextField } from '../common/TextField';
+import { CategoryPicker } from './CategoryPicker';
+import { DayPicker } from './DayPicker';
+import { TimePicker } from './TimePicker';
+
+interface Props {
+  /** Null for a new event. */
+  eventId: string | null;
+  initialValues: EventFormValues;
+}
+
+type Picker = 'startDay' | 'startMinutes' | 'endDay' | 'endMinutes';
+
+export function EventForm({ eventId, initialValues }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const { hour24, weekStart } = usePreferences();
+  const categories = useCategories();
+  const { save } = useEventActions();
+  const close = useCloseScreen();
+  const selectDay = useCalendarStore((s) => s.select);
+  const [openPicker, setOpenPicker] = useState<Picker | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { control, handleSubmit, setValue, getValues, formState } = useForm<EventFormValues>({ resolver: zodResolver(eventFormSchema), defaultValues: initialValues });
+  const [isAllDay, startDay, startMinutes, endDay, endMinutes] = useWatch({ control, name: ['isAllDay', 'startDay', 'startMinutes', 'endDay', 'endMinutes'] });
+
+  const [leaving, setLeaving] = useState(false);
+  const [askDiscard, setAskDiscard] = useState(false);
+
+  // Closing with unsaved changes asks first, whether by button, backdrop, Escape or the system back gesture.
+  usePreventRemove(formState.isDirty && !leaving, () => setAskDiscard(true));
+  useEffect(() => {
+    if (leaving) close();
+    // Runs once, after the guard above has been lifted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
+
+  const revalidate = { shouldValidate: formState.isSubmitted, shouldDirty: true };
+  const changeStart = (day: DayKey, minutes: number) => {
+    const span = moveStart(getValues(), day, minutes);
+    setValue('startDay', span.startDay, { shouldDirty: true });
+    setValue('startMinutes', span.startMinutes, { shouldDirty: true });
+    setValue('endMinutes', span.endMinutes, { shouldDirty: true });
+    setValue('endDay', span.endDay, revalidate);
+  };
+
+  const submit = handleSubmit(async (values) => {
+    setSaveFailed(false);
+    try {
+      await save(eventId, valuesToDraft(values, deviceTimeZone()));
+    } catch {
+      setSaveFailed(true);
+      return;
+    }
+    selectDay(values.startDay);
+    setLeaving(true);
+  });
+
+  const toggle = (picker: Picker) => setOpenPicker((open) => (open === picker ? null : picker));
+  const pickerFor = (dayField: 'startDay' | 'endDay', timeField: 'startMinutes' | 'endMinutes') => {
+    const isStart = dayField === 'startDay';
+    if (openPicker === dayField) {
+      return (
+        <Animated.View entering={FadeIn.duration(150)} style={styles.picker}>
+          <DayPicker
+            value={isStart ? startDay : endDay}
+            weekStart={weekStart}
+            onChange={(day) => {
+              if (isStart) changeStart(day, startMinutes);
+              else setValue('endDay', day, revalidate);
+              setOpenPicker(null);
+            }}
+          />
+        </Animated.View>
+      );
+    }
+    if (openPicker === timeField && !isAllDay) {
+      return (
+        <Animated.View entering={FadeIn.duration(150)} style={styles.picker}>
+          <TimePicker
+            value={isStart ? startMinutes : endMinutes}
+            hour24={hour24}
+            onDone={() => setOpenPicker(null)}
+            onChange={(minutes) => {
+              if (isStart) changeStart(startDay, minutes);
+              else {
+                setValue('endMinutes', minutes, { shouldDirty: true });
+                setValue('endDay', getValues('endDay'), revalidate);
+              }
+            }}
+          />
+        </Animated.View>
+      );
+    }
+    return null;
+  };
+
+  const moment = (label: string, dayField: 'startDay' | 'endDay', timeField: 'startMinutes' | 'endMinutes', day: DayKey, minutes: number) => (
+    <View>
+      <View style={styles.moment}>
+        <AppText color="muted" style={styles.momentLabel}>{label}</AppText>
+        <PickerButton text={format(fromDayKey(day), 'EEE, d MMM yyyy')} label={`${label} date`} active={openPicker === dayField} onPress={() => toggle(dayField)} />
+        {!isAllDay && <PickerButton text={formatMinutes(minutes, hour24)} label={`${label} time`} active={openPicker === timeField} onPress={() => toggle(timeField)} />}
+      </View>
+      {pickerFor(dayField, timeField)}
+    </View>
+  );
+
+  return (
+    <ModalFrame title={eventId ? 'Edit event' : 'New event'} actions={<Button label="Save" busy={formState.isSubmitting} onPress={() => void submit()} />}>
+      {askDiscard && (
+        <View style={styles.discard} role="alert">
+          <AppText style={styles.grow}>Discard your changes?</AppText>
+          <Button kind="plain" label="Keep editing" onPress={() => setAskDiscard(false)} />
+          <Button kind="danger" label="Discard" onPress={() => setLeaving(true)} />
+        </View>
+      )}
+      <Controller
+        control={control}
+        name="title"
+        render={({ field, fieldState }) => (
+          <TextField label="Title" hideLabel placeholder="What’s happening?" autoFocus={!eventId} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} ref={field.ref} error={fieldState.error?.message} returnKeyType="done" onSubmitEditing={() => void submit()} maxLength={201} style={styles.title} />
+        )}
+      />
+      <View style={styles.card}>
+        <View style={styles.moment}>
+          <AppText style={styles.grow}>All day</AppText>
+          <Switch
+            accessibilityLabel="All day"
+            value={isAllDay}
+            onValueChange={(value) => {
+              setValue('isAllDay', value, { shouldDirty: true });
+              setValue('endDay', getValues('endDay'), revalidate);
+              setOpenPicker(null);
+            }}
+            trackColor={{ false: colors.border, true: colors.primary }}
+            thumbColor={colors.surface}
+            {...(Platform.OS === 'web' ? { activeThumbColor: colors.surface } : null)}
+          />
+        </View>
+        <View style={styles.line} />
+        {moment('Starts', 'startDay', 'startMinutes', startDay, startMinutes)}
+        <View style={styles.line} />
+        {moment('Ends', 'endDay', 'endMinutes', endDay, endMinutes)}
+      </View>
+      {formState.errors.endDay?.message !== undefined && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">{formState.errors.endDay.message}</AppText>}
+      <Controller control={control} name="categoryId" render={({ field }) => <CategoryPicker categories={categories} value={field.value} onChange={field.onChange} />} />
+      <Controller
+        control={control}
+        name="description"
+        render={({ field, fieldState }) => <TextField label="Description" multiline placeholder="Anything to remember" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message} />}
+      />
+      {saveFailed && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">The event could not be saved. Please try again.</AppText>}
+    </ModalFrame>
+  );
+}
+
+function PickerButton({ text, label, active, onPress }: { text: string; label: string; active: boolean; onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${text}`} aria-expanded={active} onPress={onPress} style={[styles.pickerButton, active && styles.pickerActive]}>
+      <AppText variant="label" color={active ? 'primary' : 'text'}>{text}</AppText>
+    </Pressable>
+  );
+}
+
+const useStyles = themedStyles((c) => ({
+  discard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', padding: space.sm, paddingLeft: space.lg, borderWidth: 1, borderColor: c.danger, borderRadius: radius.md },
+  title: { fontFamily: typography.title.fontFamily, fontSize: 22, minHeight: 56, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, backgroundColor: 'transparent', paddingHorizontal: 0 },
+  card: { borderWidth: 1, borderColor: c.border, borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: space.md },
+  moment: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', minHeight: 56, gap: space.xs },
+  momentLabel: { flexGrow: 1, minWidth: 56 },
+  grow: { flex: 1 },
+  line: { height: 1, backgroundColor: c.border },
+  picker: { paddingBottom: space.lg, paddingTop: space.xs },
+  pickerButton: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent' },
+  pickerActive: { borderColor: c.primary },
+}));

@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+
+import { Directed, useLanguage } from '@/i18n/LanguageProvider';
 
 interface Props {
   index: number;
@@ -22,6 +23,9 @@ export function Pager({ index, onIndexChange, renderPage, height }: Props) {
   const [width, setWidth] = useState(0);
   const offset = useSharedValue(0);
   const settled = index - origin;
+  const { isRTL } = useLanguage();
+  // Later pages are to the left when reading right to left.
+  const side = isRTL ? -1 : 1;
 
   useEffect(() => {
     offset.set(withTiming(settled, TIMING));
@@ -32,39 +36,40 @@ export function Pager({ index, onIndexChange, renderPage, height }: Props) {
     .activeOffsetX([-14, 14])
     .failOffsetY([-12, 12])
     .onUpdate((event) => {
-      offset.set(settled - Math.max(-1, Math.min(1, event.translationX / width)));
+      offset.set(settled - Math.max(-1, Math.min(1, (side * event.translationX) / width)));
     })
     .onEnd((event) => {
-      const pull = -event.translationX / width;
-      const fling = Math.abs(event.velocityX) > 500 && Math.sign(-event.velocityX) === Math.sign(pull);
+      const pull = (-side * event.translationX) / width;
+      const fling = Math.abs(event.velocityX) > 500 && Math.sign(-side * event.velocityX) === Math.sign(pull);
       const step = Math.abs(pull) > 0.35 || fling ? Math.sign(pull) : 0;
       offset.set(withTiming(settled + step, TIMING));
       if (step !== 0) scheduleOnRN(onIndexChange, index + step);
     });
 
-  const track = useAnimatedStyle(() => ({ transform: [{ translateX: -offset.get() * width }] }));
+  const track = useAnimatedStyle(() => ({ transform: [{ translateX: -side * offset.get() * width }] }));
 
   return (
     <GestureDetector gesture={pan}>
-      <View style={{ height, overflow: 'hidden' }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <Directed isRTL={false} style={{ height, overflow: 'hidden' }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {width > 0 && (
           <Animated.View style={[{ flex: 1 }, track]}>
             {[index - 1, index, index + 1].map((page) => {
               const hidden = page !== index;
               return (
-                <View
+                <Directed
                   key={page}
+                  isRTL={isRTL}
                   aria-hidden={hidden}
                   importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
-                  style={{ position: 'absolute', top: 0, bottom: 0, width, left: (page - origin) * width }}
+                  style={{ position: 'absolute', top: 0, bottom: 0, width, left: side * (page - origin) * width }}
                 >
                   {renderPage(page)}
-                </View>
+                </Directed>
               );
             })}
           </Animated.View>
         )}
-      </View>
+      </Directed>
     </GestureDetector>
   );
 }

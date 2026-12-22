@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { useStrings } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { radius, space, TOUCH } from '@/theme/tokens';
 import type { Category } from '@/types/event';
@@ -15,11 +16,12 @@ interface Props {
 export function CategoryPicker({ categories, value, onChange }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const options = [{ id: null, name: 'None', dot: colors.muted }, ...categories.map((c) => ({ id: c.id, name: c.name, dot: colors.category[c.color] }))];
+  const t = useStrings();
+  const options = [{ id: null, name: t.noCategory, dot: colors.muted }, ...categories.map((c) => ({ id: c.id, name: c.name, dot: colors.category[c.color] }))];
   return (
     <View style={styles.wrap}>
-      <AppText variant="caption" color="muted">Category</AppText>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel="Category">
+      <AppText variant="caption" color="muted">{t.category}</AppText>
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.category}>
         {options.map((option) => {
           const selected = option.id === value;
           return (

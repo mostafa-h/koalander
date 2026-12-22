@@ -17,7 +17,7 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-localization",
+      ["expo-localization", { "supportedLocales": ["en", "fa"] }],
       ["expo-splash-screen", {
         "backgroundColor": "#DCD9D4",
         "image": "./assets/splash.png",

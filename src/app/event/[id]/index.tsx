@@ -10,6 +10,7 @@ import { useCategories } from '@/features/categories/useCategories';
 import { describeWhen } from '@/features/events/describe';
 import { useEvent, useEventActions } from '@/features/events/useEvents';
 import { usePreferences } from '@/features/settings/usePreferences';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { useToastStore } from '@/store/toastStore';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -17,6 +18,8 @@ import { radius, space } from '@/theme/tokens';
 export default function EventScreen() {
   const styles = useStyles();
   const { colors } = useTheme();
+  const language = useLanguage();
+  const { t } = language;
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const close = useCloseScreen();
@@ -26,21 +29,21 @@ export default function EventScreen() {
   const { remove } = useEventActions();
   const showToast = useToastStore((s) => s.show);
 
-  if (!event) return <ModalFrame title="Event">{isCurrent ? <EmptyState title="This event no longer exists" /> : <LoadingState />}</ModalFrame>;
+  if (!event) return <ModalFrame title={t.event}>{isCurrent ? <EmptyState title={t.eventGone} /> : <LoadingState />}</ModalFrame>;
 
   return (
     <ModalFrame
-      title="Event"
+      title={t.event}
       actions={
         <>
-          <IconButton icon={Pencil} label="Edit event" onPress={() => router.replace({ pathname: '/event/[id]/edit', params: { id } })} />
+          <IconButton icon={Pencil} label={t.editEvent} onPress={() => router.replace({ pathname: '/event/[id]/edit', params: { id } })} />
           <IconButton
             icon={Trash2}
-            label="Delete event"
+            label={t.deleteEvent}
             tone="danger"
             onPress={() => {
               close();
-              remove(event).catch(() => showToast('The event could not be deleted'));
+              remove(event).catch(() => showToast(t.deleteFailed));
             }}
           />
         </>
@@ -49,7 +52,7 @@ export default function EventScreen() {
       <View style={styles.main}>
         <AppText variant="display" selectable>{event.title}</AppText>
         <View>
-          {describeWhen(event, hour24, calendar).map((line) => <AppText key={line} variant="light" color="muted">{line}</AppText>)}
+          {describeWhen(event, hour24, calendar, language).map((line) => <AppText key={line} variant="light" color="muted">{line}</AppText>)}
         </View>
       </View>
       {category && (

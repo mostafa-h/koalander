@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 
+import { resolveLanguage } from '@/i18n/LanguageProvider';
 import { useToastStore } from '@/store/toastStore';
 import type { Settings } from '@/types/settings';
 
@@ -7,8 +8,11 @@ import { openRepositories, type Repositories } from './openRepositories';
 
 type AppState =
   | { status: 'loading' | 'waiting' }
-  | { status: 'error'; message: string }
+  | { status: 'error'; error: unknown }
   | { status: 'ready'; repositories: Repositories; settings: Settings };
+
+/** Everything before the calendar is open. */
+export type PendingState = Exclude<AppState, { status: 'ready' }>;
 
 interface AppContextValue {
   repositories: Repositories;
@@ -23,7 +27,7 @@ let opening: ReturnType<typeof openRepositories> | null = null;
 let notifyWaiting: () => void = () => undefined;
 
 interface Props {
-  fallback: (state: Exclude<AppState, { status: 'ready' }>) => React.ReactNode;
+  fallback: (state: PendingState) => React.ReactNode;
 }
 
 export function AppProvider({ fallback, children }: PropsWithChildren<Props>) {
@@ -36,7 +40,7 @@ export function AppProvider({ fallback, children }: PropsWithChildren<Props>) {
     opening ??= openRepositories(() => notifyWaiting());
     opening.then(
       (opened) => active && setState({ status: 'ready', ...opened }),
-      (error: unknown) => active && setState({ status: 'error', message: error instanceof Error ? error.message : String(error) }),
+      (error: unknown) => active && setState({ status: 'error', error }),
     );
     return () => {
       active = false;
@@ -48,7 +52,7 @@ export function AppProvider({ fallback, children }: PropsWithChildren<Props>) {
   const updateSettings = (change: Partial<Settings>) => {
     const settings = { ...state.settings, ...change };
     setState({ ...state, settings });
-    state.repositories.settings.save(settings).catch(() => showToast('That setting could not be saved'));
+    state.repositories.settings.save(settings).catch(() => showToast(resolveLanguage(settings.language).t.settingFailed));
   };
 
   return <AppContext.Provider value={{ repositories: state.repositories, settings: state.settings, updateSettings }}>{children}</AppContext.Provider>;

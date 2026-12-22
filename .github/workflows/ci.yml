@@ -140,6 +140,9 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Test in a simulator
+        env:
+          # The first start on a shared Mac can take several minutes.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 600000
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
           xcrun simctl bootstatus "$DEVICE" -b

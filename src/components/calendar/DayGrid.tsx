@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { useLanguage } from '@/i18n/LanguageProvider';
 import type { CalendarEvent, Category, CategoryColor, DayKey } from '@/types/event';
 import { isSameMonth } from '@/utils/calendar';
 import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
@@ -23,6 +24,7 @@ interface Props {
 const NO_MARKS: (CategoryColor | null)[] = [];
 
 export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, events, categories = [], onPressDay, onLongPressDay }: Props) {
+  const language = useLanguage();
   const colorOf = new Map(categories.map((c) => [c.id, c.color]));
   const marksFor = (day: DayKey) => events?.get(day)?.map((e) => (e.categoryId ? (colorOf.get(e.categoryId) ?? null) : null)) ?? NO_MARKS;
   // Tab stops once per grid; arrow keys move between days.
@@ -37,7 +39,7 @@ export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, 
               key={day}
               day={day}
               number={calendar.partsOf(day).day}
-              name={formatDay(day, calendar, { weekday: 'long' })}
+              name={formatDay(day, calendar, language, { weekday: 'long' })}
               height={rowHeight}
               isSelected={day === selectedDay}
               isToday={day === today}

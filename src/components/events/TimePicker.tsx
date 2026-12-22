@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { radius, space, TOUCH } from '@/theme/tokens';
 import { formatMinutes, MINUTES_PER_DAY, parseTime } from '@/utils/time';
@@ -22,18 +23,20 @@ const VISIBLE_ROWS = 4;
 /** Type any time, or choose one from the list. */
 export function TimePicker({ value, hour24, onChange, onDone }: Props) {
   const styles = useStyles();
-  const [text, setText] = useState(() => formatMinutes(value, hour24));
+  const language = useLanguage();
+  const { t } = language;
+  const [text, setText] = useState(() => formatMinutes(value, hour24, language));
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const valid = parseTime(text) !== null;
 
   return (
     <View style={styles.wrap}>
       <TextField
-        label="Type a time"
+        label={t.typeTime}
         value={text}
         autoFocus={Platform.OS === 'web'}
         selectTextOnFocus
-        error={valid ? undefined : hour24 ? 'Try something like 14:30' : 'Try something like 2:30 pm'}
+        error={valid ? undefined : hour24 ? t.timeHint24 : t.timeHint12}
         onChangeText={(next) => {
           setText(next);
           const minutes = parseTime(next);
@@ -55,7 +58,7 @@ export function TimePicker({ value, hour24, onChange, onDone }: Props) {
               }}
               style={[styles.option, selected && styles.selected]}
             >
-              <AppText variant="label" color={selected ? 'onPrimary' : 'text'}>{formatMinutes(minutes, hour24)}</AppText>
+              <AppText variant="label" color={selected ? 'onPrimary' : 'text'}>{formatMinutes(minutes, hour24, language)}</AppText>
             </Pressable>
           );
         })}

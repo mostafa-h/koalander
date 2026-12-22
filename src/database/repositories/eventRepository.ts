@@ -66,6 +66,11 @@ export function draftValues(draft: EventDraft): SqlValue[] {
 
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
+// Arabic and Persian keyboards type two letters differently, and the invisible joiner is often left out.
+const LETTERS = [['ي', 'ی'], ['ك', 'ک'], ['\u200c', '']] as const;
+const unifyLetters = (text: string) => LETTERS.reduce((result, [from, to]) => result.replaceAll(from, to), text);
+const searchable = (column: string) => LETTERS.reduce((sql, [from, to]) => `REPLACE(${sql}, '${from}', '${to}')`, column);
+
 export function createEventRepository(
   driver: SqlDriver,
   newId: () => string,
@@ -94,9 +99,15 @@ export function createEventRepository(
     },
 
     async search(text, limit = 100) {
-      const words = text.trim().split(/\s+/).filter(Boolean);
+      const words = unifyLetters(text).trim().split(/\s+/).filter(Boolean);
       if (words.length === 0) return [];
-      const where = words.map(() => `(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')`).join(' AND ');
+      const where = words
+        .map((word) => {
+          // Unifying letters doubles the time, so other scripts go without.
+          const column = /[\u0600-\u06ff]/.test(word) ? searchable : String;
+          return `(${column('title')} LIKE ? ESCAPE '\\' OR ${column('description')} LIKE ? ESCAPE '\\')`;
+        })
+        .join(' AND ');
       const params = words.flatMap((word) => [`%${escapeLike(word)}%`, `%${escapeLike(word)}%`]);
       return toEvents(
         await driver.all<EventRow>(

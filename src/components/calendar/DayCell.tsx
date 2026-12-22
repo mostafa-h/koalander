@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { font, radius } from '@/theme/tokens';
 import type { CategoryColor, DayKey } from '@/types/event';
@@ -31,13 +32,14 @@ const MARK_SPACE = 10;
 export const DayCell = memo(function DayCell({ day, number, name, height, isSelected, isToday, isPast, isOutside, isFocusable, marks, onPress, onLongPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const { t, digits, listSeparator } = useLanguage();
   const size = height - MARK_SPACE;
-  const count = marks.length === 0 ? 'no events' : `${marks.length} ${marks.length === 1 ? 'event' : 'events'}`;
+  const count = marks.length === 0 ? t.noEvents : t.events(digits(marks.length), marks.length === 1);
   return (
     <Pressable
       testID={isOutside ? undefined : `day-${day}`}
       accessibilityRole="button"
-      accessibilityLabel={`${name}${isToday ? ', today' : ''}, ${count}`}
+      accessibilityLabel={[name, isToday && t.todayInList, count].filter(Boolean).join(listSeparator)}
       aria-selected={isSelected}
       tabIndex={isFocusable ? 0 : -1}
       onPress={() => onPress(day)}
@@ -51,7 +53,7 @@ export const DayCell = memo(function DayCell({ day, number, name, height, isSele
           color={isSelected ? 'onAccent' : isOutside ? 'muted' : isPast ? 'onPrimary' : 'text'}
           style={(isToday || isSelected) && styles.strong}
         >
-          {number}
+          {digits(number)}
         </AppText>
       </View>
       <View style={styles.dots}>

@@ -1,6 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 
+import { textStyleFor, useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { radius, space, TOUCH, typography } from '@/theme/tokens';
 
@@ -17,6 +18,7 @@ interface Props extends Omit<TextInputProps, 'ref'> {
 export function TextField({ label, hideLabel = false, error, style, multiline, ...props }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const language = useLanguage();
   return (
     <View style={styles.wrap}>
       {!hideLabel && <AppText variant="caption" color="muted">{label}</AppText>}
@@ -27,7 +29,7 @@ export function TextField({ label, hideLabel = false, error, style, multiline, .
         maxFontSizeMultiplier={1.6}
         multiline={multiline}
         {...props}
-        style={[styles.input, multiline && styles.multiline, error !== undefined && styles.invalid, style]}
+        style={textStyleFor(language, styles.input, [multiline && styles.multiline, error !== undefined && styles.invalid, style])}
       />
       {error !== undefined && <AppText variant="small" color="danger" accessibilityLiveRegion="polite">{error}</AppText>}
     </View>

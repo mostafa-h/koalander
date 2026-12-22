@@ -1,6 +1,7 @@
-import { format, getDaysInMonth } from 'date-fns';
+import { getDaysInMonth } from 'date-fns';
 import { jalaaliMonthLength, toGregorian, toJalaali } from 'jalaali-js';
 
+import type { Language } from '@/i18n/language';
 import type { DayKey } from '@/types/event';
 import type { CalendarId } from '@/types/settings';
 
@@ -16,8 +17,6 @@ export interface CalendarSystem {
   partsOf(day: DayKey): { year: number; month: number; day: number };
   toDay(year: number, month: number, day: number): DayKey;
   daysInMonth(year: number, month: number): number;
-  monthNames: readonly string[];
-  shortMonthNames: readonly string[];
 }
 
 const toKey = (year: number, month: number, day: number): DayKey =>
@@ -33,8 +32,6 @@ export const gregorian: CalendarSystem = {
   partsOf: splitKey,
   toDay: toKey,
   daysInMonth: (year, month) => getDaysInMonth(new Date(year, month - 1, 1)),
-  monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-  shortMonthNames: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 
 /** The solar Hijri calendar used in Iran, also called Jalali. */
@@ -50,8 +47,6 @@ export const shamsi: CalendarSystem = {
     return toKey(gy, gm, gd);
   },
   daysInMonth: jalaaliMonthLength,
-  monthNames: ['Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand'],
-  shortMonthNames: ['Far', 'Ord', 'Kho', 'Tir', 'Mor', 'Sha', 'Meh', 'Aba', 'Aza', 'Dey', 'Bah', 'Esf'],
 };
 
 export const calendarSystems: Record<CalendarId, CalendarSystem> = { gregorian, shamsi };
@@ -63,14 +58,16 @@ interface DayFormat {
 }
 
 /** For example `Tuesday, 1 Dey 1405`. */
-export function formatDay(day: DayKey, calendar: CalendarSystem, { weekday, month = 'long', year = false }: DayFormat = {}): string {
+export function formatDay(day: DayKey, calendar: CalendarSystem, language: Language, { weekday, month = 'long', year = false }: DayFormat = {}): string {
   const parts = calendar.partsOf(day);
-  const names = month === 'long' ? calendar.monthNames : calendar.shortMonthNames;
-  const date = [parts.day, names[parts.month - 1], year ? parts.year : null].filter((part) => part !== null).join(' ');
-  return weekday ? `${format(fromDayKey(day), weekday === 'long' ? 'EEEE' : 'EEE')}, ${date}` : date;
+  const names = month === 'long' ? language.months : language.shortMonths;
+  const date = language.digits([parts.day, names[calendar.id][parts.month - 1], year ? parts.year : null].filter((part) => part !== null).join(' '));
+  if (!weekday) return date;
+  const weekdays = weekday === 'long' ? language.weekdays : language.shortWeekdays;
+  return `${weekdays[fromDayKey(day).getDay()]}${language.weekdaySeparator}${date}`;
 }
 
-export function formatMonth(day: DayKey, calendar: CalendarSystem): string {
+export function formatMonth(day: DayKey, calendar: CalendarSystem, language: Language): string {
   const { year, month } = calendar.partsOf(day);
-  return `${calendar.monthNames[month - 1]} ${year}`;
+  return `${language.months[calendar.id][month - 1]} ${language.digits(year)}`;
 }

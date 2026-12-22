@@ -110,6 +110,12 @@ describe('events', () => {
     expect(await driver.all('SELECT * FROM events')).toEqual([]);
   });
 
+  it('finds Persian text typed on an Arabic keyboard or without the joiner', async () => {
+    const { events } = await setup();
+    await events.create(allDay('می‌روم کتابخانه', '2026-03-05', '2026-03-05'));
+    for (const text of ['ميروم', 'كتاب', 'می‌روم']) expect(await events.search(text)).toHaveLength(1);
+  });
+
   it('searches every word, and treats % and _ literally', async () => {
     const { events } = await setup();
     await events.create({ ...allDay('Coffee with Sam', '2026-03-05', '2026-03-05'), description: 'at the harbour' });

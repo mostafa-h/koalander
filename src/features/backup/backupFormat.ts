@@ -46,15 +46,21 @@ export interface Backup {
 export const serializeBackup = (backup: Backup, exportedAt: Date): string =>
   JSON.stringify({ format: FORMAT, version: 1, exportedAt: exportedAt.toISOString(), ...backup }, null, 2);
 
-/** Throws an error with a message fit to show when the text is not a usable backup. */
+export class BackupFormatError extends Error {
+  constructor() {
+    super('The text is not a Koalander backup');
+  }
+}
+
+/** Throws `BackupFormatError` when the text is not a usable backup. */
 export function parseBackup(text: string): Backup {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('That file is not a Koalander backup.');
+    throw new BackupFormatError();
   }
   const result = backupSchema.safeParse(json);
-  if (!result.success) throw new Error('That file is not a Koalander backup, or it is damaged.');
+  if (!result.success) throw new BackupFormatError();
   return { categories: result.data.categories, events: result.data.events };
 }

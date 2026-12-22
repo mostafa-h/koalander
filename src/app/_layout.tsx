@@ -2,6 +2,10 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { InterTight_700Bold } from '@expo-google-fonts/inter-tight/700Bold';
+import { Vazirmatn_400Regular } from '@expo-google-fonts/vazirmatn/400Regular';
+import { Vazirmatn_500Medium } from '@expo-google-fonts/vazirmatn/500Medium';
+import { Vazirmatn_600SemiBold } from '@expo-google-fonts/vazirmatn/600SemiBold';
+import { Vazirmatn_700Bold } from '@expo-google-fonts/vazirmatn/700Bold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -13,7 +17,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { EmptyState, LoadingState } from '@/components/common/States';
 import { ToastHost } from '@/components/common/ToastHost';
-import { AppProvider, useApp } from '@/features/app/AppProvider';
+import { NewerDatabaseError } from '@/database/migrations';
+import { AppProvider, useApp, type PendingState } from '@/features/app/AppProvider';
+import { LanguageProvider, useStrings } from '@/i18n/LanguageProvider';
 import { ThemeProvider, useIsWide, useTheme } from '@/theme/ThemeProvider';
 
 export const unstable_settings = { initialRouteName: '(main)' };
@@ -21,7 +27,7 @@ export const unstable_settings = { initialRouteName: '(main)' };
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold });
   const ready = fontsLoaded || fontError !== null;
 
   useEffect(() => {
@@ -34,13 +40,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AppProvider
           fallback={(state) => (
-            <ThemeProvider preference="system">
-              <Backdrop>
-                {state.status === 'loading' && <LoadingState label="Opening your calendar" />}
-                {state.status === 'waiting' && <EmptyState title="Already open in another tab" message="Koalander works in one tab at a time to keep your data safe. Close the other tab and this one will take over." />}
-                {state.status === 'error' && <EmptyState title="Your calendar could not be opened" message={state.message} />}
-              </Backdrop>
-            </ThemeProvider>
+            <LanguageProvider preference={null}>
+              <ThemeProvider preference="system">
+                <Opening state={state} />
+              </ThemeProvider>
+            </LanguageProvider>
           )}
         >
           <Themed />
@@ -50,18 +54,28 @@ export default function RootLayout() {
   );
 }
 
-function Backdrop({ children }: { children: React.ReactNode }) {
+function Opening({ state }: { state: PendingState }) {
   const { colors } = useTheme();
-  return <View style={{ flex: 1, backgroundColor: colors.background }}>{children}</View>;
+  const t = useStrings();
+  const detail = state.status !== 'error' ? undefined : state.error instanceof NewerDatabaseError ? t.newerVersion : state.error instanceof Error ? state.error.message : String(state.error);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      {state.status === 'loading' && <LoadingState label={t.opening} />}
+      {state.status === 'waiting' && <EmptyState title={t.otherTab} message={t.otherTabHelp} />}
+      {state.status === 'error' && <EmptyState title={t.openFailed} message={detail} />}
+    </View>
+  );
 }
 
 function Themed() {
   const { settings } = useApp();
   return (
-    <ThemeProvider preference={settings.theme}>
-      <Navigation />
-      <ToastHost />
-    </ThemeProvider>
+    <LanguageProvider preference={settings.language}>
+      <ThemeProvider preference={settings.theme}>
+        <Navigation />
+        <ToastHost />
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }
 

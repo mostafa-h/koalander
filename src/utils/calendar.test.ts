@@ -1,6 +1,8 @@
 import type { CalendarEvent } from '@/types/event';
 
 import { eventSpan, groupByDay, monthFromIndex, monthGrid, monthIndexOf, shiftMonth, weekFromIndex, weekIndexOf } from './calendar';
+import { english } from '@/i18n/language';
+
 import { formatDay, formatMonth, gregorian, shamsi } from './calendarSystem';
 import { fromDayKey, shiftDay } from './days';
 import { atMinutes, formatMinutes, parseTime } from './time';
@@ -65,8 +67,8 @@ describe('time', () => {
   ])('reads %p as %p', (text, minutes) => expect(parseTime(text)).toBe(minutes));
 
   it('formats both clocks', () => {
-    expect([0, 720, 1290].map((m) => formatMinutes(m, false))).toEqual(['12:00 AM', '12:00 PM', '9:30 PM']);
-    expect([0, 1290].map((m) => formatMinutes(m, true))).toEqual(['00:00', '21:30']);
+    expect([0, 720, 1290].map((m) => formatMinutes(m, false, english))).toEqual(['12:00 AM', '12:00 PM', '9:30 PM']);
+    expect([0, 1290].map((m) => formatMinutes(m, true, english))).toEqual(['00:00', '21:30']);
   });
 
   it('keeps the wall-clock time on days when clocks change', () => {
@@ -85,7 +87,7 @@ describe('shamsi', () => {
       const day = new Date(time).toISOString().slice(0, 10);
       const part = Object.fromEntries(reference.formatToParts(time).map((p) => [p.type, p.value]));
       const mine = shamsi.partsOf(day);
-      if (formatDay(day, shamsi, { year: true }) !== `${part.day} ${part.month} ${part.year}` || shamsi.toDay(mine.year, mine.month, mine.day) !== day) wrong.push(day);
+      if (formatDay(day, shamsi, english, { year: true }) !== `${part.day} ${part.month} ${part.year}` || shamsi.toDay(mine.year, mine.month, mine.day) !== day) wrong.push(day);
     }
     expect(wrong).toEqual([]);
   });
@@ -105,15 +107,15 @@ describe('shamsi', () => {
 
   it('moves between months, shortening the day when needed', () => {
     const lastOfShahrivar = shamsi.toDay(1404, 6, 31);
-    expect(formatDay(shiftMonth(lastOfShahrivar, 1, shamsi), shamsi)).toBe('30 Mehr');
-    expect(formatDay(shiftMonth(lastOfShahrivar, 6, shamsi), shamsi, { year: true })).toBe('29 Esfand 1404');
-    expect(formatDay(shiftMonth(shamsi.toDay(1405, 1, 5), -1, shamsi), shamsi, { year: true })).toBe('5 Esfand 1404');
+    expect(formatDay(shiftMonth(lastOfShahrivar, 1, shamsi), shamsi, english)).toBe('30 Mehr');
+    expect(formatDay(shiftMonth(lastOfShahrivar, 6, shamsi), shamsi, english, { year: true })).toBe('29 Esfand 1404');
+    expect(formatDay(shiftMonth(shamsi.toDay(1405, 1, 5), -1, shamsi), shamsi, english, { year: true })).toBe('5 Esfand 1404');
     for (let index = 1390 * 12; index < 1420 * 12; index++) expect(monthIndexOf(monthFromIndex(index, shamsi), shamsi)).toBe(index);
   });
 
   it('writes dates in both calendars', () => {
-    expect(formatDay('2026-12-22', shamsi, { weekday: 'long', year: true })).toBe('Tuesday, 1 Dey 1405');
-    expect(formatDay('2026-12-22', gregorian, { weekday: 'short', month: 'short' })).toBe('Tue, 22 Dec');
-    expect(formatMonth('2026-12-22', shamsi)).toBe('Dey 1405');
+    expect(formatDay('2026-12-22', shamsi, english, { weekday: 'long', year: true })).toBe('Tuesday, 1 Dey 1405');
+    expect(formatDay('2026-12-22', gregorian, english, { weekday: 'short', month: 'short' })).toBe('Tue, 22 Dec');
+    expect(formatMonth('2026-12-22', shamsi, english)).toBe('Dey 1405');
   });
 });

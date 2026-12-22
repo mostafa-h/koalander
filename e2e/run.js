@@ -186,6 +186,50 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByRole('heading', { name: inShamsi(today) }).waitFor();
     pass('show the same events in the Shamsi calendar, remembered after a restart');
 
+    step = 'persian';
+    const tehran = (options, date) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date);
+    const inPersian = (date) => `${tehran({ day: 'numeric' }, date)} ${tehran({ month: 'long' }, date)}`;
+    await app.page.getByLabel('Profile').click();
+    await app.page.getByRole('radio', { name: 'فارسی' }).click();
+    await app.page.waitForFunction(() => document.documentElement.dir === 'rtl' && document.documentElement.lang === 'fa');
+    await app.page.getByLabel('تقویم', { exact: true }).click();
+    await app.page.getByRole('heading', { name: `امروز، ${tehran({ weekday: 'long' }, today)} ${inPersian(today)}` }).waitFor();
+    // The week runs from right to left, and so do the arrow keys.
+    const cell = (date) => app.page.getByTestId(`day-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`);
+    const dayOne = new Date(today);
+    while (dayOne.getDay() !== 6) dayOne.setDate(dayOne.getDate() + 1);
+    const dayTwo = new Date(dayOne.getFullYear(), dayOne.getMonth(), dayOne.getDate() + 1);
+    if ((await cell(dayOne).count()) && (await cell(dayTwo).count())) {
+      assert.ok((await cell(dayOne).boundingBox()).x > (await cell(dayTwo).boundingBox()).x, 'Saturday is right of Sunday');
+    }
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    await app.page.keyboard.press('ArrowLeft');
+    await app.page.getByRole('heading', { name: inPersian(tomorrow) }).waitFor();
+    await button('رویداد جدید').click();
+    await app.page.getByLabel('عنوان', { exact: true }).fill('می‌روم کتابخانه');
+    await app.page.getByLabel(/^ساعت شروع/).click();
+    await app.page.getByLabel('ساعت را بنویسید').fill('۱۸:۴۵');
+    await app.page.getByLabel('ساعت را بنویسید').press('Enter');
+    await app.page.getByRole('radio', { name: 'شخصی' }).click();
+    await button('ذخیره').click();
+    await closed();
+    await row(/^می‌روم کتابخانه، (۱۸:۴۵ تا ۱۹:۴۵|۶:۴۵ ب\.ظ تا ۷:۴۵ ب\.ظ)، شخصی/).waitFor();
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    app = await target.start();
+    app.page.setDefaultTimeout(10000);
+    await app.page.getByRole('heading', { name: /^امروز،/ }).waitFor();
+    await button('جستجوی رویدادها').click();
+    await app.page.getByRole('textbox', { name: 'جستجوی رویدادها' }).fill('كتاب');
+    await app.page.getByRole('dialog').getByRole('button', { name: /کتابخانه/ }).waitFor();
+    await app.page.keyboard.press('Escape');
+    await closed();
+    await app.page.getByLabel('پروفایل').click();
+    await app.page.getByRole('radio', { name: 'English' }).click();
+    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
+    pass('use the app in Persian, right to left, remembered after a restart');
+
     if (name === 'web') {
       step = 'second tab';
       const second = await app.context.newPage();

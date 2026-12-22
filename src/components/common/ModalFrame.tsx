@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useStrings } from '@/i18n/LanguageProvider';
 import { themedStyles, useIsWide } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -27,6 +28,7 @@ export function useCloseScreen(): () => void {
 /** Full screen on phones, a centered dialog on wide windows. */
 export function ModalFrame({ title, actions, banner, children }: Props) {
   const styles = useStyles();
+  const t = useStrings();
   const isWide = useIsWide();
   const insets = useSafeAreaInsets();
   const close = useCloseScreen();
@@ -44,10 +46,10 @@ export function ModalFrame({ title, actions, banner, children }: Props) {
 
   return (
     <View style={[styles.backdrop, isWide && styles.scrim]}>
-      {isWide && <Pressable accessibilityLabel="Close" tabIndex={-1} onPress={close} style={styles.outside} />}
+      {isWide && <Pressable accessibilityLabel={t.close} tabIndex={-1} onPress={close} style={styles.outside} />}
       <View role="dialog" aria-modal aria-label={title} style={[styles.panel, isWide ? styles.dialog : { paddingTop: insets.top }]}>
         <View style={styles.header}>
-          <IconButton icon={X} label="Close" onPress={close} />
+          <IconButton icon={X} label={t.close} onPress={close} />
           <AppText variant="heading" accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</AppText>
           <View style={styles.actions}>{actions}</View>
         </View>
@@ -71,7 +73,7 @@ const useStyles = themedStyles((c) => ({
   dialog: { flex: 0, flexGrow: 0, flexShrink: 1, flexBasis: 'auto', maxWidth: 560, maxHeight: '100%', borderRadius: radius.md, borderWidth: 1, borderColor: c.border, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, minHeight: 60, borderBottomWidth: 1, borderColor: c.border },
   title: { flex: 1 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingRight: space.sm },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingEnd: space.sm },
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
   content: { padding: space.xl, gap: space.xl },

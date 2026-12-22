@@ -1,8 +1,7 @@
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Lora_400Regular_Italic } from '@expo-google-fonts/lora/400Regular_Italic';
-import { Lora_500Medium } from '@expo-google-fonts/lora/500Medium';
+import { InterTight_700Bold } from '@expo-google-fonts/inter-tight/700Bold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -22,7 +21,7 @@ export const unstable_settings = { initialRouteName: '(main)' };
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Lora_400Regular_Italic, Lora_500Medium });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold });
   const ready = fontsLoaded || fontError !== null;
 
   useEffect(() => {

@@ -19,7 +19,8 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - **One Expo codebase, with Tauri for Windows.** React Native Windows trails Expo's React Native version, and Expo's SQLite and notification packages do not support it.
 - **No Next.js.** A private offline calendar gains nothing from server rendering.
 - **StyleSheet with typed tokens**, not NativeWind, whose next major version is still a release candidate.
-- **Muted text is `#6B6860`**, not the original `#8C8980`, which is too faint to read comfortably. A test enforces contrast.
+- **Look: big date, dots for days**, from the owner's reference image. Black days are past, orange is chosen, taupe is ahead, outlined is outside the month. This replaced the original green and serif direction. Day numbers stay inside the dots so dates can be tapped. A test enforces text contrast; the orange numeral is exempt, and the chosen day is also marked in the grid.
+- **The chosen day is always in the month shown**, so the big number never disagrees with the grid.
 - **Dates and times are chosen inline** with our own pickers, so all platforms behave the same.
 - **Search uses plain text matching.** The web build of SQLite has no full-text search.
 - **Tauri may not rewrite the style policy** (`dangerousDisableAssetCspModification`). Its nonces switch off inline styles, which left animated content invisible on Windows. Script protection is unchanged.
@@ -27,7 +28,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 
 ## Stage 1 checklist
 
-- [ ] Storage proven on every platform: web done; Windows, Android and iOS being checked
+- [ ] Storage proven on every platform: web, Windows and Android (emulator) done; iOS being checked
 - [x] Project setup, strict types, lint, tests, CI
 - [x] Theme: tokens, fonts, light and dark, contrast tests
 - [x] Database: driver, migrations, repositories, tab lock

@@ -51,9 +51,9 @@ export function IconButton({ label, icon: Icon, tone = 'text', ...props }: IconB
 }
 
 const useStyles = themedStyles((c) => ({
-  button: { minHeight: TOUCH, paddingHorizontal: space.lg, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  button: { minHeight: TOUCH, paddingHorizontal: space.lg + 2, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   primary: { backgroundColor: c.primary },
-  outline: { borderWidth: 1, borderColor: c.border, backgroundColor: c.surface },
+  outline: { borderWidth: 1, borderColor: c.muted },
   icon: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   dim: { opacity: 0.6 },
 }));

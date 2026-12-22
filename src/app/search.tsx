@@ -40,7 +40,7 @@ export default function SearchScreen() {
       ) : (
         [...days].map(([day, events]) => (
           <View key={day}>
-            <AppText variant="italic" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{format(fromDayKey(day), 'EEEE, d MMMM yyyy')}</AppText>
+            <AppText variant="label" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{format(fromDayKey(day), 'EEEE, d MMMM yyyy')}</AppText>
             {events.map((event) => (
               <EventRow key={event.id} event={event} day={day} hour24={hour24} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
             ))}

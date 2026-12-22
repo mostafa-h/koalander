@@ -7,11 +7,11 @@
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "backgroundColor": "#F5F1E8",
+    "backgroundColor": "#DCD9D4",
     "ios": { "bundleIdentifier": "app.koalander", "supportsTablet": true },
     "android": {
       "package": "app.koalander",
-      "adaptiveIcon": { "backgroundColor": "#53634A", "foregroundImage": "./assets/icon-foreground.png" }
+      "adaptiveIcon": { "backgroundColor": "#1A1A1A", "foregroundImage": "./assets/icon-foreground.png" }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
@@ -19,10 +19,10 @@
       "expo-sqlite",
       "expo-localization",
       ["expo-splash-screen", {
-        "backgroundColor": "#F5F1E8",
+        "backgroundColor": "#DCD9D4",
         "image": "./assets/splash.png",
         "imageWidth": 120,
-        "dark": { "backgroundColor": "#1B1D19", "image": "./assets/splash.png" }
+        "dark": { "backgroundColor": "#171716", "image": "./assets/splash.png" }
       }]
     ],
     "experiments": { "typedRoutes": true }

@@ -27,7 +27,7 @@ export function Segmented<T extends string | number | null>({ label, options, va
             onPress={() => onChange(option.value)}
             style={[styles.option, selected && styles.selected]}
           >
-            <AppText variant="label" color={selected ? 'text' : 'muted'} numberOfLines={1}>{option.label}</AppText>
+            <AppText variant="label" color={selected ? 'onPrimary' : 'muted'} numberOfLines={1}>{option.label}</AppText>
           </Pressable>
         );
       })}
@@ -36,7 +36,7 @@ export function Segmented<T extends string | number | null>({ label, options, va
 }
 
 const useStyles = themedStyles((c) => ({
-  track: { flexDirection: 'row', borderWidth: 1, borderColor: c.border, borderRadius: radius.md, padding: 3, gap: 3 },
-  option: { flex: 1, minHeight: TOUCH - 8, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm + 1, paddingHorizontal: space.xs, borderWidth: 1, borderColor: 'transparent' },
-  selected: { backgroundColor: c.surface, borderColor: c.border },
+  track: { flexDirection: 'row', borderWidth: 1, borderColor: c.border, borderRadius: radius.pill, padding: 3, gap: 3 },
+  option: { flex: 1, minHeight: TOUCH - 8, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, paddingHorizontal: space.xs, borderWidth: 1, borderColor: 'transparent' },
+  selected: { backgroundColor: c.primary, borderColor: c.primary },
 }));

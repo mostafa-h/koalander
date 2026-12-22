@@ -3,7 +3,8 @@
 ## 0.1.0 (Stage 1, not yet released)
 
 ### Added
-- Month calendar with swiping, event dots, Today, and folding to a single week.
+- Bold look built around one large date and a grid of dots showing days gone and days ahead.
+- Month calendar with swiping, event marks, Today, and folding to a single week.
 - Day agenda with all-day, timed and multi-day events.
 - Create, edit and delete events, with undo, and a warning before losing changes.
 - Suggested start times that avoid events already planned.

@@ -159,7 +159,7 @@ export function EventForm({ eventId, initialValues }: Props) {
               setValue('endDay', getValues('endDay'), revalidate);
               setOpenPicker(null);
             }}
-            trackColor={{ false: colors.border, true: colors.primary }}
+            trackColor={{ false: colors.secondary, true: colors.accent }}
             thumbColor={colors.surface}
             {...(Platform.OS === 'web' ? { activeThumbColor: colors.surface } : null)}
           />
@@ -185,7 +185,7 @@ function PickerButton({ text, label, active, onPress }: { text: string; label: s
   const styles = useStyles();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${text}`} aria-expanded={active} onPress={onPress} style={[styles.pickerButton, active && styles.pickerActive]}>
-      <AppText variant="label" color={active ? 'primary' : 'text'}>{text}</AppText>
+      <AppText variant="label" >{text}</AppText>
     </Pressable>
   );
 }
@@ -199,6 +199,6 @@ const useStyles = themedStyles((c) => ({
   grow: { flex: 1 },
   line: { height: 1, backgroundColor: c.border },
   picker: { paddingBottom: space.lg, paddingTop: space.xs },
-  pickerButton: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent' },
+  pickerButton: { minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent' },
   pickerActive: { borderColor: c.primary },
 }));

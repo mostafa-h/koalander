@@ -28,14 +28,14 @@ export default function CalendarScreen() {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { hour24, weekStart } = usePreferences();
+  const { hour24, weekStart, calendar } = usePreferences();
   const { selectedDay, isCollapsed, select, showMonth, moveMonth, goToToday, toggleCollapsed } = useCalendarStore();
   const categories = useCategories();
   const collapsed = isCollapsed && !isWide;
 
   // The neighbouring months are loaded too, so their dots are ready before a swipe ends.
-  const from = monthGrid(shiftMonth(selectedDay, -1), weekStart)[0] ?? selectedDay;
-  const to = monthGrid(shiftMonth(selectedDay, 1), weekStart)[41] ?? selectedDay;
+  const from = monthGrid(shiftMonth(selectedDay, -1, calendar), weekStart, calendar)[0] ?? selectedDay;
+  const to = monthGrid(shiftMonth(selectedDay, 1, calendar), weekStart, calendar)[41] ?? selectedDay;
   const month = useEventsByDay(from, to);
   const agenda = useDayEvents(selectedDay);
 
@@ -45,7 +45,7 @@ export default function CalendarScreen() {
     select(day);
     create(day);
   };
-  useCalendarKeys({ moveDay: (days) => select(shiftDay(selectedDay, days)), moveMonth, today: goToToday, create, search });
+  useCalendarKeys({ moveDay: (days) => select(shiftDay(selectedDay, days)), moveMonth: (months) => moveMonth(months, calendar), today: goToToday, create, search });
 
   const isShort = height < 780;
 
@@ -55,12 +55,13 @@ export default function CalendarScreen() {
         <DateHero
           day={selectedDay}
           isToday={selectedDay === today}
+          calendar={calendar}
           numeralSize={isWide ? 168 : isShort ? 92 : 116}
           actions={
             <>
               {selectedDay !== today && <Button kind="outline" label="Today" onPress={goToToday} />}
-              <IconButton icon={ChevronLeft} label="Previous month" onPress={() => moveMonth(-1)} />
-              <IconButton icon={ChevronRight} label="Next month" onPress={() => moveMonth(1)} />
+              <IconButton icon={ChevronLeft} label="Previous month" onPress={() => moveMonth(-1, calendar)} />
+              <IconButton icon={ChevronRight} label="Next month" onPress={() => moveMonth(1, calendar)} />
               <IconButton icon={Search} label="Search events" onPress={search} />
             </>
           }
@@ -70,11 +71,12 @@ export default function CalendarScreen() {
           selectedDay={selectedDay}
           today={today}
           weekStart={weekStart}
+          calendar={calendar}
           rowHeight={isWide ? 62 : isShort ? 46 : 50}
           events={month.days}
           categories={categories}
           onSelect={select}
-          onShowMonth={showMonth}
+          onShowMonth={(month) => showMonth(month, calendar)}
           onCreateOn={createOn}
         />
         {!isWide && (

@@ -1,5 +1,7 @@
 import type { CalendarEvent } from '@/types/event';
 
+import { gregorian } from '@/utils/calendarSystem';
+
 import { describeWhen, timeOnDay } from './describe';
 import { eventFormSchema, eventToValues, moveStart, newEventValues, suggestStart, valuesToDraft } from './eventForm';
 
@@ -50,6 +52,6 @@ describe('descriptions', () => {
     expect(timeOnDay(event, '2026-03-07', true)).toEqual({ start: 'Until', end: '01:30' });
   });
   it('describes an evening that ends at midnight as one day', () => {
-    expect(describeWhen(timed('2026-03-05T22:00', '2026-03-06T00:00'), true)).toEqual(['Thursday, 5 March 2026', '22:00 – 00:00']);
+    expect(describeWhen(timed('2026-03-05T22:00', '2026-03-06T00:00'), true, gregorian)).toEqual(['Thursday, 5 March 2026', '22:00 – 00:00']);
   });
 });

@@ -135,7 +135,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.deepEqual(saved.events.map((e) => [e.title, e.categoryId]), [['Dentist check-up', null]]);
     assert.ok(saved.categories.some((c) => c.name === 'Travel'));
-    await app.page.getByLabel('Calendar').click();
+    await app.page.getByLabel('Calendar', { exact: true }).click();
     await openDay();
     await row(/^Dentist check-up/).click();
     await button('Delete event').click();
@@ -159,6 +159,32 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await openDay();
     await row(/^Dentist check-up/).waitFor();
     pass('theme and restored event survive a restart');
+
+    step = 'shamsi';
+    const persian = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' });
+    const inShamsi = (date) => {
+      const part = Object.fromEntries(persian.formatToParts(date).map((p) => [p.type, p.value]));
+      return `${part.day} ${part.month} ${part.year}`;
+    };
+    await app.page.getByLabel('Profile').click();
+    await app.page.getByRole('radio', { name: 'Shamsi' }).click();
+    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await app.page.getByRole('heading', { name: inShamsi(next) }).waitFor();
+    await row(/^Dentist check-up/).click();
+    await app.page.getByRole('dialog').getByText(inShamsi(next)).waitFor();
+    await button('Edit event').click();
+    await app.page.getByLabel(/^Starts date/).click();
+    await app.page.getByRole('dialog').getByText(inShamsi(next).replace(/^\d+ /, ''), { exact: true }).waitFor();
+    await app.page.keyboard.press('Escape');
+    await closed();
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    await app.page.getByRole('heading', { name: inShamsi(today) }).waitFor();
+    await button('Next month').click();
+    await button('Previous month').click();
+    await app.page.getByRole('heading', { name: inShamsi(today) }).waitFor();
+    pass('show the same events in the Shamsi calendar, remembered after a restart');
 
     if (name === 'web') {
       step = 'second tab';

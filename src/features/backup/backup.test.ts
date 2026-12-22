@@ -66,9 +66,9 @@ it('keeps events when their category is deleted', async () => {
 
 it('stores settings and ignores unknown values', async () => {
   const a = await device();
-  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null });
-  await a.settings.save({ theme: 'dark', weekStart: 6 });
-  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6 });
-  await a.settings.save({ theme: 'light', weekStart: null });
-  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null });
+  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null });
+  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi' });
+  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi' });
+  await a.settings.save({ theme: 'light', weekStart: null, calendar: null });
+  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null });
 });

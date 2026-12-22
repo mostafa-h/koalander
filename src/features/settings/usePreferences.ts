@@ -1,9 +1,20 @@
 import { useApp } from '@/features/app/AppProvider';
-import { useDeviceLocale, type DeviceLocale } from '@/services/deviceLocale';
+import { useDeviceLocale } from '@/services/deviceLocale';
+import type { WeekStart } from '@/types/settings';
+import { calendarSystems, type CalendarSystem } from '@/utils/calendarSystem';
 
-/** The clock and week start to use, after applying the person's own choices. */
-export function usePreferences(): DeviceLocale {
+export interface Preferences {
+  hour24: boolean;
+  weekStart: WeekStart;
+  calendar: CalendarSystem;
+}
+
+/** The clock, week start and calendar to use, after applying the person's own choices. */
+export function usePreferences(): Preferences {
   const { settings } = useApp();
   const device = useDeviceLocale();
-  return { hour24: device.hour24, weekStart: settings.weekStart ?? device.weekStart };
+  const calendar = calendarSystems[settings.calendar ?? device.calendar];
+  // The Shamsi week begins on Saturday whatever the device's own region does.
+  const weekStart = settings.weekStart ?? (calendar.id === 'shamsi' ? 6 : device.weekStart);
+  return { hour24: device.hour24, weekStart, calendar };
 }

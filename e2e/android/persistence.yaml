@@ -46,3 +46,7 @@ appId: app.koalander
 - tapOn: 'Profile'
 - tapOn: 'Dark'
 - takeScreenshot: maestro-debug/profile
+- tapOn: 'Shamsi'
+- tapOn: 'Calendar'
+- extendedWaitUntil: { visible: 'Today, .* 14\d\d, .*', timeout: 10000 }
+- assertVisible: 'Dentist.*'

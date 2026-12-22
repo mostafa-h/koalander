@@ -1,16 +1,17 @@
-import { format } from 'date-fns';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { font, radius } from '@/theme/tokens';
 import type { CategoryColor, DayKey } from '@/types/event';
-import { fromDayKey } from '@/utils/days';
 
 import { AppText } from '../common/AppText';
 
 interface Props {
   day: DayKey;
+  number: number;
+  /** The full date, read aloud. */
+  name: string;
   height: number;
   isSelected: boolean;
   isToday: boolean;
@@ -27,17 +28,16 @@ const MAX_DOTS = 3;
 /** Room under each circle for event marks. */
 const MARK_SPACE = 10;
 
-export const DayCell = memo(function DayCell({ day, height, isSelected, isToday, isPast, isOutside, isFocusable, marks, onPress, onLongPress }: Props) {
+export const DayCell = memo(function DayCell({ day, number, name, height, isSelected, isToday, isPast, isOutside, isFocusable, marks, onPress, onLongPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const date = fromDayKey(day);
   const size = height - MARK_SPACE;
   const count = marks.length === 0 ? 'no events' : `${marks.length} ${marks.length === 1 ? 'event' : 'events'}`;
   return (
     <Pressable
       testID={isOutside ? undefined : `day-${day}`}
       accessibilityRole="button"
-      accessibilityLabel={`${format(date, 'EEEE, d MMMM')}${isToday ? ', today' : ''}, ${count}`}
+      accessibilityLabel={`${name}${isToday ? ', today' : ''}, ${count}`}
       aria-selected={isSelected}
       tabIndex={isFocusable ? 0 : -1}
       onPress={() => onPress(day)}
@@ -51,7 +51,7 @@ export const DayCell = memo(function DayCell({ day, height, isSelected, isToday,
           color={isSelected ? 'onAccent' : isOutside ? 'muted' : isPast ? 'onPrimary' : 'text'}
           style={(isToday || isSelected) && styles.strong}
         >
-          {date.getDate()}
+          {number}
         </AppText>
       </View>
       <View style={styles.dots}>

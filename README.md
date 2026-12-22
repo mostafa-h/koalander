@@ -47,6 +47,7 @@ Rules worth knowing:
 
 - Data flows screen → feature hook → repository → SQLite. Screens never touch SQL.
 - Days are `yyyy-MM-dd` text and moments are UTC milliseconds. Move between days with `shiftDay`, never by adding 24 hours.
+- Months and years go through `calendarSystem.ts`; never assume Gregorian months.
 - Migrations are only ever added, never edited.
 - The browser database allows one open connection, so a second tab waits its turn (`databaseLock.web.ts`).
 - Hosting the web app needs no special headers, but unknown paths must serve `index.html`.

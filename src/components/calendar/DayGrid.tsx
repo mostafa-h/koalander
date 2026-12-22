@@ -2,10 +2,12 @@ import { View } from 'react-native';
 
 import type { CalendarEvent, Category, CategoryColor, DayKey } from '@/types/event';
 import { isSameMonth } from '@/utils/calendar';
+import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
 
 import { DayCell } from './DayCell';
 
 interface Props {
+  calendar: CalendarSystem;
   days: DayKey[];
   /** Days outside this month are faded. Leave out for a single week. */
   month?: DayKey;
@@ -20,11 +22,11 @@ interface Props {
 
 const NO_MARKS: (CategoryColor | null)[] = [];
 
-export function DayGrid({ days, month, selectedDay, today, rowHeight, events, categories = [], onPressDay, onLongPressDay }: Props) {
+export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, events, categories = [], onPressDay, onLongPressDay }: Props) {
   const colorOf = new Map(categories.map((c) => [c.id, c.color]));
   const marksFor = (day: DayKey) => events?.get(day)?.map((e) => (e.categoryId ? (colorOf.get(e.categoryId) ?? null) : null)) ?? NO_MARKS;
   // Tab stops once per grid; arrow keys move between days.
-  const focusDay = days.includes(selectedDay) ? selectedDay : (days.find((day) => !month || isSameMonth(day, month)) ?? days[0]);
+  const focusDay = days.includes(selectedDay) ? selectedDay : (days.find((day) => !month || isSameMonth(day, month, calendar)) ?? days[0]);
 
   return (
     <View>
@@ -34,11 +36,13 @@ export function DayGrid({ days, month, selectedDay, today, rowHeight, events, ca
             <DayCell
               key={day}
               day={day}
+              number={calendar.partsOf(day).day}
+              name={formatDay(day, calendar, { weekday: 'long' })}
               height={rowHeight}
               isSelected={day === selectedDay}
               isToday={day === today}
               isPast={day < today}
-              isOutside={month !== undefined && !isSameMonth(day, month)}
+              isOutside={month !== undefined && !isSameMonth(day, month, calendar)}
               isFocusable={day === focusDay}
               marks={marksFor(day)}
               onPress={onPressDay}

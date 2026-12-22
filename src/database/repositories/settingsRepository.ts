@@ -8,6 +8,7 @@ export interface SettingsRepository {
 }
 
 const THEMES = ['system', 'light', 'dark'] as const;
+const CALENDARS = ['gregorian', 'shamsi'] as const;
 const WEEK_STARTS = [0, 1, 6] as const;
 
 export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
@@ -18,6 +19,7 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
       return {
         theme: THEMES.find((theme) => theme === stored.get('theme')) ?? DEFAULT_SETTINGS.theme,
         weekStart: WEEK_STARTS.find((day) => String(day) === stored.get('weekStart')) ?? DEFAULT_SETTINGS.weekStart,
+        calendar: CALENDARS.find((id) => id === stored.get('calendar')) ?? DEFAULT_SETTINGS.calendar,
       };
     },
     save(settings) {

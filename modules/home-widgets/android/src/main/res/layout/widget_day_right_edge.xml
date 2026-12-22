@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reaches 40dp past the right of the widget. Home screens center a widget between its margins, so both
+     are needed: together they add the width, and their difference moves it. A home screen that cuts
+     widgets at their own edge shows the ring cut there instead. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+  android:layout_marginRight="-30dp" android:layout_marginLeft="-10dp">
+  <include layout="@layout/widget_day_body_right" />
+</FrameLayout>

@@ -11,7 +11,7 @@
     "ios": { "bundleIdentifier": "app.koalander", "supportsTablet": true },
     "android": {
       "package": "app.koalander",
-      "adaptiveIcon": { "backgroundColor": "#1A1A1A", "foregroundImage": "./assets/icon-foreground.png" }
+      "adaptiveIcon": { "backgroundColor": "#F4653B", "foregroundImage": "./assets/icon-foreground.png", "monochromeImage": "./assets/icon-monochrome.png" }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
@@ -32,7 +32,7 @@
         "backgroundColor": "#DCD9D4",
         "image": "./assets/splash.png",
         "imageWidth": 120,
-        "dark": { "backgroundColor": "#171716", "image": "./assets/splash.png" }
+        "dark": { "backgroundColor": "#171716", "image": "./assets/splash-dark.png" }
       }]
     ],
     "experiments": { "typedRoutes": true }

@@ -6,7 +6,7 @@ import { draftValues } from './eventRepository';
 export interface BackupRepository {
   /**
    * Adds a backup to the current data; nothing outside it is touched. A stored copy is replaced only
-   * when it is older or was deleted. Returns how many events were added or replaced.
+   * when it is older or was deleted. Returns how many events and occasions were added or replaced.
    */
   merge(backup: Backup): Promise<number>;
 }
@@ -38,6 +38,12 @@ export function createBackupRepository(driver: SqlDriver): BackupRepository {
                time_zone, category_id, id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [...draftValues({ ...event, categoryId }), event.id, event.createdAt, event.updatedAt],
           );
+          changed += 1;
+        }
+        for (const o of backup.occasions) {
+          const existing = await tx.first<{ updated_at: number }>('SELECT updated_at FROM occasions WHERE id = ?', [o.id]);
+          if (existing && existing.updated_at >= o.updatedAt) continue;
+          await tx.run('INSERT OR REPLACE INTO occasions (id, name, calendar, month, day, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [o.id, o.name, o.calendar, o.month, o.day, o.createdAt, o.updatedAt]);
           changed += 1;
         }
         return changed;

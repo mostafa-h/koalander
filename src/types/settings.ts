@@ -11,6 +11,9 @@ export interface Settings {
   calendar: CalendarId | null;
   /** `null` follows the device. */
   language: LanguageId | null;
+  /** Show ready-made occasions of each calendar. */
+  iranianOccasions: boolean;
+  internationalOccasions: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false };

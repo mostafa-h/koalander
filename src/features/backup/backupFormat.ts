@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { CalendarEvent, Category } from '@/types/event';
+import type { Occasion } from '@/types/occasion';
 
 const FORMAT = 'koalander-backup';
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -30,17 +31,30 @@ const categorySchema = z.object({
   updatedAt: z.number().int(),
 });
 
+const occasionSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  calendar: z.enum(['gregorian', 'shamsi']),
+  month: z.number().int().min(1).max(12),
+  day: z.number().int().min(1).max(31),
+  createdAt: z.number().int(),
+  updatedAt: z.number().int(),
+});
+
 const backupSchema = z.object({
   format: z.literal(FORMAT),
   version: z.literal(1),
   exportedAt: z.string(),
   categories: z.array(categorySchema),
   events: z.array(eventSchema),
+  // Missing from backups made before occasions existed.
+  occasions: z.array(occasionSchema).default([]),
 });
 
 export interface Backup {
   categories: Category[];
   events: CalendarEvent[];
+  occasions: Occasion[];
 }
 
 export const serializeBackup = (backup: Backup, exportedAt: Date): string =>
@@ -62,5 +76,5 @@ export function parseBackup(text: string): Backup {
   }
   const result = backupSchema.safeParse(json);
   if (!result.success) throw new BackupFormatError();
-  return { categories: result.data.categories, events: result.data.events };
+  return { categories: result.data.categories, events: result.data.events, occasions: result.data.occasions };
 }

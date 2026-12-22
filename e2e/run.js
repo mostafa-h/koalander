@@ -144,7 +144,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     step = 'import';
     const [chooser] = await Promise.all([app.page.waitForEvent('filechooser'), button('Import').click()]);
     await chooser.setFiles(file);
-    await app.page.getByText('Added 1 event').waitFor();
+    await app.page.getByText('Added 1 item').waitFor();
     fs.rmSync(file);
     pass('export a backup and restore a deleted event from it');
 
@@ -229,6 +229,23 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel('Calendar', { exact: true }).click();
     await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
     pass('use the app in Persian, right to left, remembered after a restart');
+
+    step = 'occasions';
+    await app.page.getByLabel('Profile', { exact: true }).click();
+    await app.page.getByLabel('Edit occasions').click();
+    await app.page.getByRole('switch', { name: 'International occasions' }).click();
+    await button('New occasion').click();
+    await app.page.getByLabel('Name', { exact: true }).fill('Koala day');
+    await button('Save').click();
+    await app.page.getByRole('dialog').getByText('Koala day', { exact: true }).waitFor();
+    await app.page.keyboard.press('Escape');
+    await closed();
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    await app.page.getByLabel(/Koala day/).first().waitFor();
+    await app.page.getByText('Koala day', { exact: true }).waitFor();
+    pass('add a yearly occasion, still there after a restart');
 
     if (name === 'web') {
       step = 'second tab';

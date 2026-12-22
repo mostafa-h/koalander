@@ -1,6 +1,7 @@
 import { createBackupRepository } from '@/database/repositories/backupRepository';
 import { createCategoryRepository } from '@/database/repositories/categoryRepository';
 import { createEventRepository } from '@/database/repositories/eventRepository';
+import { createOccasionRepository } from '@/database/repositories/occasionRepository';
 import { createSettingsRepository } from '@/database/repositories/settingsRepository';
 import { openMigratedTestDriver } from '@/database/testDriver';
 import type { EventDraft } from '@/types/event';
@@ -17,6 +18,7 @@ async function device() {
   return {
     events: createEventRepository(driver, () => `e${++id}`, now),
     categories: createCategoryRepository(driver, () => 'c1', now),
+    occasions: createOccasionRepository(driver, () => `o${++id}`, now),
     settings: createSettingsRepository(driver),
     backup: createBackupRepository(driver),
   };
@@ -26,9 +28,11 @@ it('moves everything to a fresh device, and importing twice changes nothing', as
   const a = await device();
   await a.categories.create({ name: 'Travel', color: 'plum' });
   await a.events.create(draft);
-  const text = serializeBackup({ categories: await a.categories.list(), events: await a.events.listAll() }, new Date(0));
+  await a.occasions.create({ name: 'Birthday', calendar: 'shamsi', month: 12, day: 30 });
+  const text = serializeBackup({ categories: await a.categories.list(), events: await a.events.listAll(), occasions: await a.occasions.list() }, new Date(0));
   const b = await device();
-  expect(await b.backup.merge(parseBackup(text))).toBe(1);
+  expect(await b.backup.merge(parseBackup(text))).toBe(2);
+  expect(await b.occasions.list()).toEqual(await a.occasions.list());
   expect(await b.events.listAll()).toEqual(await a.events.listAll());
   expect(await b.categories.list()).toEqual(await a.categories.list());
   expect(await b.backup.merge(parseBackup(text))).toBe(0);
@@ -39,7 +43,7 @@ it('keeps newer edits but brings back deleted events', async () => {
   await a.categories.create({ name: 'Travel', color: 'plum' });
   const kept = await a.events.create(draft);
   const lost = await a.events.create(draft);
-  const saved = { categories: await a.categories.list(), events: await a.events.listAll() };
+  const saved = { categories: await a.categories.list(), events: await a.events.listAll(), occasions: [] };
   await a.events.update(kept.id, { ...draft, title: 'Edited' });
   await a.events.remove(lost.id);
   expect(await a.backup.merge(saved)).toBe(1);
@@ -48,7 +52,7 @@ it('keeps newer edits but brings back deleted events', async () => {
 
 it('drops links to categories that no longer exist', async () => {
   const a = await device();
-  await a.backup.merge({ categories: [], events: [{ ...draft, id: 'z', createdAt: 1, updatedAt: 1 }] });
+  await a.backup.merge({ categories: [], occasions: [], events: [{ ...draft, id: 'z', createdAt: 1, updatedAt: 1 }] });
   expect((await a.events.get('z'))?.categoryId).toBeNull();
 });
 
@@ -66,9 +70,13 @@ it('keeps events when their category is deleted', async () => {
 
 it('stores settings and ignores unknown values', async () => {
   const a = await device();
-  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null, language: null });
-  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa' });
-  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa' });
-  await a.settings.save({ theme: 'light', weekStart: null, calendar: null, language: null });
-  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null, language: null });
+  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false });
+  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa', iranianOccasions: true, internationalOccasions: false });
+  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa', iranianOccasions: true, internationalOccasions: false });
+  await a.settings.save({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false });
+  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false });
+});
+
+it('reads backups made before occasions existed', () => {
+  expect(parseBackup('{"format":"koalander-backup","version":1,"exportedAt":"","categories":[],"events":[]}').occasions).toEqual([]);
 });

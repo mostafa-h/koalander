@@ -21,6 +21,8 @@ interface Props {
   isFocusable: boolean;
   /** One entry per event; null for an event without a category. */
   marks: (CategoryColor | null)[];
+  /** Names of the day's occasions, joined. Empty when there are none. */
+  occasions: string;
   onPress: (day: DayKey) => void;
   onLongPress?: (day: DayKey) => void;
 }
@@ -29,7 +31,7 @@ const MAX_DOTS = 3;
 /** Room under each circle for event marks. */
 const MARK_SPACE = 10;
 
-export const DayCell = memo(function DayCell({ day, number, name, height, isSelected, isToday, isPast, isOutside, isFocusable, marks, onPress, onLongPress }: Props) {
+export const DayCell = memo(function DayCell({ day, number, name, height, isSelected, isToday, isPast, isOutside, isFocusable, marks, occasions, onPress, onLongPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { t, digits, listSeparator } = useLanguage();
@@ -39,7 +41,7 @@ export const DayCell = memo(function DayCell({ day, number, name, height, isSele
     <Pressable
       testID={isOutside ? undefined : `day-${day}`}
       accessibilityRole="button"
-      accessibilityLabel={[name, isToday && t.todayInList, count].filter(Boolean).join(listSeparator)}
+      accessibilityLabel={[name, isToday && t.todayInList, occasions, count].filter(Boolean).join(listSeparator)}
       aria-selected={isSelected}
       tabIndex={isFocusable ? 0 : -1}
       onPress={() => onPress(day)}
@@ -57,7 +59,8 @@ export const DayCell = memo(function DayCell({ day, number, name, height, isSele
         </AppText>
       </View>
       <View style={styles.dots}>
-        {marks.slice(0, MAX_DOTS).map((color, i) => (
+        {occasions !== '' && <View style={[styles.dot, styles.occasion]} />}
+        {marks.slice(0, occasions === '' ? MAX_DOTS : MAX_DOTS - 1).map((color, i) => (
           <View key={i} style={[styles.dot, { backgroundColor: color ? colors.category[color] : colors.muted }]} />
         ))}
       </View>
@@ -76,5 +79,6 @@ const useStyles = themedStyles((c) => ({
   strong: { fontFamily: font.semibold },
   pressed: { opacity: 0.5 },
   dots: { flexDirection: 'row', gap: 3, height: 5, marginTop: 3 },
+  occasion: { backgroundColor: c.accent },
   dot: { width: 5, height: 5, borderRadius: radius.pill },
 }));

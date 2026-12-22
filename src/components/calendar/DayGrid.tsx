@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { useLanguage } from '@/i18n/LanguageProvider';
 import type { CalendarEvent, Category, CategoryColor, DayKey } from '@/types/event';
+import type { DayOccasion } from '@/types/occasion';
 import { isSameMonth } from '@/utils/calendar';
 import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
 
@@ -17,13 +18,14 @@ interface Props {
   rowHeight: number;
   events?: Map<DayKey, CalendarEvent[]>;
   categories?: Category[];
+  occasions?: Map<DayKey, DayOccasion[]>;
   onPressDay: (day: DayKey) => void;
   onLongPressDay?: (day: DayKey) => void;
 }
 
 const NO_MARKS: (CategoryColor | null)[] = [];
 
-export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, events, categories = [], onPressDay, onLongPressDay }: Props) {
+export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, events, categories = [], occasions, onPressDay, onLongPressDay }: Props) {
   const language = useLanguage();
   const colorOf = new Map(categories.map((c) => [c.id, c.color]));
   const marksFor = (day: DayKey) => events?.get(day)?.map((e) => (e.categoryId ? (colorOf.get(e.categoryId) ?? null) : null)) ?? NO_MARKS;
@@ -47,6 +49,7 @@ export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, 
               isOutside={month !== undefined && !isSameMonth(day, month, calendar)}
               isFocusable={day === focusDay}
               marks={marksFor(day)}
+              occasions={occasions?.get(day)?.map((o) => o.name).join(language.listSeparator) ?? ''}
               onPress={onPressDay}
               onLongPress={onLongPressDay}
             />

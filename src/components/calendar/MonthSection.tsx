@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import type { CalendarEvent, Category, DayKey } from '@/types/event';
+import type { DayOccasion } from '@/types/occasion';
 import type { WeekStart } from '@/types/settings';
 import { monthFromIndex, monthGrid, monthIndexOf, weekFromIndex, weekIndexOf } from '@/utils/calendar';
 import type { CalendarSystem } from '@/utils/calendarSystem';
@@ -21,13 +22,14 @@ interface Props {
   rowHeight: number;
   events: Map<DayKey, CalendarEvent[]>;
   categories: Category[];
+  occasions: Map<DayKey, DayOccasion[]>;
   onSelect: (day: DayKey) => void;
   onShowMonth: (month: DayKey) => void;
   onCreateOn: (day: DayKey) => void;
 }
 
 /** Swipeable months that fold down to swipeable weeks. */
-export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calendar, rowHeight, events, categories, onSelect, onShowMonth, onCreateOn }: Props) {
+export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calendar, rowHeight, events, categories, occasions, onSelect, onShowMonth, onCreateOn }: Props) {
   const fullHeight = isCollapsed ? rowHeight : rowHeight * 6;
   const height = useSharedValue(fullHeight);
   useEffect(() => {
@@ -35,7 +37,7 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calen
   }, [fullHeight, height]);
   const clip = useAnimatedStyle(() => ({ height: height.get(), overflow: 'hidden' }));
 
-  const shared = { calendar, selectedDay, today, rowHeight, events, categories, onPressDay: onSelect, onLongPressDay: onCreateOn };
+  const shared = { calendar, selectedDay, today, rowHeight, events, categories, occasions, onPressDay: onSelect, onLongPressDay: onCreateOn };
   const week = weekIndexOf(selectedDay, weekStart);
 
   return (

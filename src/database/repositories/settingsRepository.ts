@@ -22,6 +22,8 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         weekStart: WEEK_STARTS.find((day) => String(day) === stored.get('weekStart')) ?? DEFAULT_SETTINGS.weekStart,
         calendar: CALENDARS.find((id) => id === stored.get('calendar')) ?? DEFAULT_SETTINGS.calendar,
         language: LANGUAGES.find((id) => id === stored.get('language')) ?? DEFAULT_SETTINGS.language,
+        iranianOccasions: stored.get('iranianOccasions') === 'true',
+        internationalOccasions: stored.get('internationalOccasions') === 'true',
       };
     },
     save(settings) {

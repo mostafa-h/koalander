@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateHero } from '@/components/calendar/DateHero';
 import { MonthSection } from '@/components/calendar/MonthSection';
+import { OccasionList } from '@/components/calendar/OccasionList';
 import { AppText } from '@/components/common/AppText';
 import { Button, IconButton } from '@/components/common/Button';
 import { EmptyState, LoadingState } from '@/components/common/States';
@@ -13,6 +14,7 @@ import { EventRow } from '@/components/events/EventRow';
 import { useCalendarKeys } from '@/features/calendar/useCalendarKeys';
 import { useCategories } from '@/features/categories/useCategories';
 import { useDayEvents, useEventsByDay } from '@/features/events/useEvents';
+import { useOccasionsByDay } from '@/features/occasions/useOccasions';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useCalendarStore } from '@/store/calendarStore';
@@ -41,6 +43,7 @@ export default function CalendarScreen() {
   const from = monthGrid(shiftMonth(selectedDay, -1, calendar), weekStart, calendar)[0] ?? selectedDay;
   const to = monthGrid(shiftMonth(selectedDay, 1, calendar), weekStart, calendar)[41] ?? selectedDay;
   const month = useEventsByDay(from, to);
+  const occasions = useOccasionsByDay(from, to);
   const agenda = useDayEvents(selectedDay);
 
   const create = (day: DayKey = selectedDay) => router.push({ pathname: '/event/new', params: { day } });
@@ -70,6 +73,7 @@ export default function CalendarScreen() {
             </>
           }
         />
+        <View style={{ height: isWide ? space.xxl : isShort ? space.md : space.xl }} />
         <MonthSection
           isCollapsed={collapsed}
           selectedDay={selectedDay}
@@ -79,6 +83,7 @@ export default function CalendarScreen() {
           rowHeight={isWide ? 62 : isShort ? 46 : 50}
           events={month.days}
           categories={categories}
+          occasions={occasions}
           onSelect={select}
           onShowMonth={(month) => showMonth(month, calendar)}
           onCreateOn={createOn}
@@ -94,6 +99,7 @@ export default function CalendarScreen() {
         {isWide && agenda.events.length > 0 && (
           <AppText variant="heading" style={styles.count}>{t.events(digits(agenda.events.length), agenda.events.length === 1)}</AppText>
         )}
+        <OccasionList occasions={occasions.get(selectedDay) ?? []} />
         {agenda.failed ? (
           <EmptyState title={t.dayFailed} message={t.reopen} />
         ) : !agenda.isCurrent ? (

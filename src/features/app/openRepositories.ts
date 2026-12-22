@@ -4,6 +4,7 @@ import { migrate } from '@/database/migrations';
 import { createBackupRepository, type BackupRepository } from '@/database/repositories/backupRepository';
 import { createCategoryRepository, type CategoryRepository } from '@/database/repositories/categoryRepository';
 import { createEventRepository, type EventRepository } from '@/database/repositories/eventRepository';
+import { createOccasionRepository, type OccasionRepository } from '@/database/repositories/occasionRepository';
 import { createSettingsRepository, type SettingsRepository } from '@/database/repositories/settingsRepository';
 import { prepareBrowser } from '@/services/browserSetup';
 import { newId } from '@/services/ids';
@@ -12,6 +13,7 @@ import type { Settings } from '@/types/settings';
 export interface Repositories {
   events: EventRepository;
   categories: CategoryRepository;
+  occasions: OccasionRepository;
   settings: SettingsRepository;
   backup: BackupRepository;
 }
@@ -26,6 +28,7 @@ export async function openRepositories(onWaiting: () => void): Promise<{ reposit
   const repositories: Repositories = {
     events: createEventRepository(driver, newId),
     categories: createCategoryRepository(driver, newId),
+    occasions: createOccasionRepository(driver, newId),
     settings: createSettingsRepository(driver),
     backup: createBackupRepository(driver),
   };

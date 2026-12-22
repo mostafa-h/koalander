@@ -26,6 +26,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - **Dates and times are chosen inline** with our own pickers, so all platforms behave the same.
 - **Search uses plain text matching.** The web build of SQLite has no full-text search.
 - **Tauri may not rewrite the style policy** (`dangerousDisableAssetCspModification`). Its nonces switch off inline styles, which left animated content invisible on Windows. Script protection is unchanged.
+- **Occasions are not events.** They are a month and day in one calendar and return every year. A date missing in a shorter year moves to the end of its month. Ready-made sets live in code (`readyMade.ts`) and hold fixed dates only; lunar religious days need published dates and are left out.
 - **Each event stores the time zone it was planned in**, because Stage 2 cannot recover it later.
 
 ## Stage 1 checklist
@@ -40,6 +41,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - [x] Day agenda with empty and loading states
 - [x] Create, edit, delete, undo, validation
 - [x] Categories, search, settings, backup
+- [x] Occasions in both calendars
 - [x] Keyboard use, reduced motion, screen reader labels
 - [ ] Android opens reliably the first time: sometimes stayed closed to the tests after a fresh install; fonts are now built in, to be confirmed with repeated runs
 - [ ] Try it with TalkBack, VoiceOver and Narrator on real devices

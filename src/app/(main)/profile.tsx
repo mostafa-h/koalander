@@ -11,6 +11,7 @@ import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
 import { useCategories } from '@/features/categories/useCategories';
+import { useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
@@ -37,6 +38,8 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { settings, updateSettings } = useApp();
   const categories = useCategories();
+  const own = useOwnOccasions();
+  const occasionSummary = [settings.iranianOccasions && t.iranianOccasions, settings.internationalOccasions && t.internationalOccasions, ...own.map((o) => o.name)].filter(Boolean).join(listSeparator);
   const { busy, exportBackup, importBackup } = useBackup();
 
   return (
@@ -60,6 +63,12 @@ export default function ProfileScreen() {
             {categories.slice(0, 8).map((c) => <View key={c.id} style={[styles.dot, { backgroundColor: colors.category[c.color] }]} />)}
           </View>
           <AppText style={styles.grow} numberOfLines={1}>{categories.map((c) => c.name).join(listSeparator) || t.noneYet}</AppText>
+          <Forward size={18} color={colors.muted} strokeWidth={1.6} />
+        </Pressable>
+      </Section>
+      <Section title={t.occasions}>
+        <Pressable accessibilityRole="link" accessibilityLabel={t.editOccasions} onPress={() => router.push('/occasions')} style={styles.row}>
+          <AppText style={styles.grow} numberOfLines={1}>{occasionSummary || t.occasionsOff}</AppText>
           <Forward size={18} color={colors.muted} strokeWidth={1.6} />
         </Pressable>
       </Section>

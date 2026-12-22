@@ -1,27 +1,27 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Ellipse, Path } from 'react-native-svg';
 
 import { useStrings } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
+import koala from '../../../assets/koala.json';
 import { AppText } from './AppText';
 
-/** The app's koala, dozing: used where there is nothing to show. */
-export function Koala({ size = 88 }: { size?: number }) {
+/** The app's koala, drawn from the same paths as the icons. Small sizes leave out the fine lines. */
+export function Koala({ size = 96 }: { size?: number }) {
   const { colors } = useTheme();
-  const line = { stroke: colors.background, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } as const;
+  const isSmall = size < 60;
+  const line = { stroke: colors.text, strokeWidth: isSmall ? 17 : 10, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
+  const [noseX = 0, noseY = 0, noseWidth = 0, noseHeight = 0, turn = 0] = koala.nose;
   return (
-    <Svg width={size} height={size * 0.62} viewBox="8 22 84 58" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Circle cx={27} cy={38} r={15} fill={colors.primary} />
-      <Circle cx={73} cy={38} r={15} fill={colors.primary} />
-      <Circle cx={27} cy={38} r={7.5} fill={colors.background} opacity={0.4} />
-      <Circle cx={73} cy={38} r={7.5} fill={colors.background} opacity={0.4} />
-      <Rect x={25} y={28} width={50} height={50} rx={23} fill={colors.primary} />
-      <Path d="M35.5 50 q4 3.6 8 0" {...line} />
-      <Path d="M56.5 50 q4 3.6 8 0" {...line} />
-      <Rect x={44.5} y={50} width={11} height={15} rx={5.5} fill={colors.accent} />
+    <Svg width={size * 0.9} height={size} viewBox={koala.viewBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[...koala.trunk, ...(isSmall ? [] : koala.bark)].map((d) => <Path key={d} d={d} {...line} />)}
+      <Path d={koala.body} fill={colors.surface} />
+      {[...koala.lines, ...(isSmall ? [] : koala.fur)].map((d) => <Path key={d} d={d} {...line} />)}
+      {koala.eyes.map(([x, y, rx, ry]) => <Ellipse key={x} cx={x} cy={y} rx={rx} ry={ry} fill={colors.text} />)}
+      <Ellipse cx={noseX} cy={noseY} rx={noseWidth} ry={noseHeight} transform={`rotate(${turn} ${noseX} ${noseY})`} fill={colors.accent} />
     </Svg>
   );
 }

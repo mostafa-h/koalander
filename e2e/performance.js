@@ -32,7 +32,7 @@ const COUNT = 5000;
     await today();
     await page.getByLabel('Profile').click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Import' }).click()]);
-    await time(`import ${COUNT} events`, () => chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) }), () => page.getByText(`Added ${COUNT} events`).waitFor(), 15000);
+    await time(`import ${COUNT} events`, () => chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) }), () => page.getByText(`Added ${COUNT} items`).waitFor(), 15000);
     await stop();
     await time('launch', async () => { ({ page, stop } = await target.start()); }, () => page.getByRole('button', { name: /^Event \d+/ }).first().waitFor(), 5000);
     await time('move four months', async () => { for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next month' }).click(); }, () => page.getByTestId(DAY).and(page.getByLabel(/\d events$/)).waitFor());

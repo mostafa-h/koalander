@@ -8,6 +8,8 @@
 - English and Persian, switchable at any time, with right-to-left layout and Persian digits.
 - Gregorian and Shamsi (Jalali) calendars, switchable at any time.
 - Occasions: your own yearly days in either calendar, plus optional Iranian and international sets.
+- Occasions from a file or a service, in a documented JSON format; services update themselves.
+- Clock and date screen: a big clock in colors of your choice, and a dial of days. On Android, both are home screen widgets.
 - Koala logo and icons, drawn as SVG.
 - Day agenda with all-day, timed and multi-day events.
 - Create, edit and delete events, with undo, and a warning before losing changes.

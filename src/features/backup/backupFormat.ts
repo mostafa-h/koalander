@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { OccasionSource } from '@/database/repositories/occasionSourceRepository';
 import type { CalendarEvent, Category } from '@/types/event';
 import type { Occasion } from '@/types/occasion';
 
@@ -41,6 +42,21 @@ const occasionSchema = z.object({
   updatedAt: z.number().int(),
 });
 
+const localName = z.union([z.string(), z.record(z.string(), z.string())]);
+const sourceSchema = z.object({
+  id: z.string().min(1),
+  url: z.string().nullable(),
+  content: z.object({
+    name: localName,
+    updateEveryHours: z.number().int().min(1),
+    occasions: z.array(z.object({ name: localName, calendar: z.enum(['gregorian', 'shamsi']), year: z.number().int().nullable(), month: z.number().int().min(1).max(12), day: z.number().int().min(1).max(31), isHoliday: z.boolean() })),
+  }),
+  isShown: z.boolean(),
+  createdAt: z.number().int(),
+  syncedAt: z.number().int(),
+  failedAt: z.number().int().nullable(),
+});
+
 const backupSchema = z.object({
   format: z.literal(FORMAT),
   version: z.literal(1),
@@ -49,12 +65,14 @@ const backupSchema = z.object({
   events: z.array(eventSchema),
   // Missing from backups made before occasions existed.
   occasions: z.array(occasionSchema).default([]),
+  occasionSources: z.array(sourceSchema).default([]),
 });
 
 export interface Backup {
   categories: Category[];
   events: CalendarEvent[];
   occasions: Occasion[];
+  occasionSources: OccasionSource[];
 }
 
 export const serializeBackup = (backup: Backup, exportedAt: Date): string =>
@@ -76,5 +94,5 @@ export function parseBackup(text: string): Backup {
   }
   const result = backupSchema.safeParse(json);
   if (!result.success) throw new BackupFormatError();
-  return { categories: result.data.categories, events: result.data.events, occasions: result.data.occasions };
+  return { categories: result.data.categories, events: result.data.events, occasions: result.data.occasions, occasionSources: result.data.occasionSources };
 }

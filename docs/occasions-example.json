@@ -1,0 +1,11 @@
+{
+  "format": "koalander-occasions",
+  "version": 1,
+  "name": { "en": "Koalander examples", "fa": "نمونه‌های Koalander" },
+  "updateEveryHours": 24,
+  "occasions": [
+    { "name": { "en": "Wild Koala Day", "fa": "روز کوالای وحشی" }, "date": "05-03" },
+    { "name": { "en": "First day of school in Iran", "fa": "آغاز سال تحصیلی" }, "calendar": "shamsi", "date": "07-01" },
+    { "name": { "en": "Total solar eclipse", "fa": "خورشیدگرفتگی کامل" }, "date": "2027-08-02" }
+  ]
+}

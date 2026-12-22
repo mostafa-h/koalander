@@ -1,20 +1,22 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Button, IconButton } from '@/components/common/Button';
 import { ModalFrame } from '@/components/common/ModalFrame';
 import { Segmented } from '@/components/common/Segmented';
 import { TextField } from '@/components/common/TextField';
+import { ThemedSwitch } from '@/components/common/ThemedSwitch';
 import { DayPicker } from '@/components/events/DayPicker';
+import { SourceList } from '@/components/occasions/SourceList';
 import { useApp } from '@/features/app/AppProvider';
 import { useOccasionActions, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage, useStrings } from '@/i18n/LanguageProvider';
 import { useCalendarStore } from '@/store/calendarStore';
 import { useToastStore } from '@/store/toastStore';
-import { themedStyles, useTheme } from '@/theme/ThemeProvider';
+import { themedStyles } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import type { DayKey } from '@/types/event';
 import type { Occasion, OccasionDraft } from '@/types/occasion';
@@ -80,27 +82,20 @@ export default function OccasionsScreen() {
       ) : (
         <Button kind="outline" icon={Plus} label={t.newOccasion} onPress={() => setOpen({ id: null, mode: 'edit' })} />
       )}
+      <SourceList />
     </ModalFrame>
   );
 }
 
 function SetSwitch({ label, note, value, onChange }: { label: string; note: string; value: boolean; onChange: (value: boolean) => void }) {
   const styles = useStyles();
-  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <View style={styles.grow}>
         <AppText variant="label">{label}</AppText>
         <AppText variant="small" color="muted">{note}</AppText>
       </View>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ false: colors.secondary, true: colors.accent }}
-        thumbColor={colors.surface}
-        {...(Platform.OS === 'web' ? { activeThumbColor: colors.surface } : null)}
-      />
+      <ThemedSwitch label={label} value={value} onChange={onChange} />
     </View>
   );
 }

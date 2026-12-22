@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import type { OccasionSource } from '@/database/repositories/occasionSourceRepository';
 import { useApp } from '@/features/app/AppProvider';
 import { useQuery } from '@/features/app/useQuery';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -7,20 +8,24 @@ import { useDataRevision } from '@/store/dataRevision';
 import type { DayKey } from '@/types/event';
 import type { Occasion, OccasionDraft } from '@/types/occasion';
 
-import { occasionsByDay } from './occasionsByDay';
+import { indexOccasions, occasionsByDay } from './occasionsByDay';
 
 const NONE: Occasion[] = [];
+const NO_SOURCES: OccasionSource[] = [];
 
 export const useOwnOccasions = (): Occasion[] => useQuery('occasions', (r) => r.occasions.list()).data ?? NONE;
+export const useOccasionSources = (): OccasionSource[] => useQuery('occasionSources', (r) => r.occasionSources.list()).data ?? NO_SOURCES;
 
 export function useOccasionsByDay(from: DayKey, to: DayKey) {
   const own = useOwnOccasions();
+  const imported = useOccasionSources();
   const language = useLanguage();
   const { iranianOccasions, internationalOccasions } = useApp().settings;
-  return useMemo(
-    () => occasionsByDay(from, to, { own, sets: { shamsi: iranianOccasions, gregorian: internationalOccasions }, language }),
-    [from, to, own, iranianOccasions, internationalOccasions, language],
+  const index = useMemo(
+    () => indexOccasions({ own, imported, sets: { shamsi: iranianOccasions, gregorian: internationalOccasions }, language }),
+    [own, imported, iranianOccasions, internationalOccasions, language],
   );
+  return useMemo(() => occasionsByDay(from, to, index), [from, to, index]);
 }
 
 export function useOccasionActions() {

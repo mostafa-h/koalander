@@ -4,13 +4,13 @@ import type { Occasion } from '@/types/occasion';
 import type { CalendarId } from '@/types/settings';
 import { calendarSystems } from '@/utils/calendarSystem';
 
-import { occasionsByDay } from './occasionsByDay';
+import { indexOccasions, occasionsByDay } from './occasionsByDay';
 import { readyMade } from './readyMade';
 
 const own = (calendar: CalendarId, month: number, day: number): Occasion => ({ id: 'a', name: 'Birthday', calendar, month, day, createdAt: 0, updatedAt: 0 });
 const none = { shamsi: false, gregorian: false };
-const daysOf = (from: DayKey, to: DayKey, occasion: Occasion) => [...occasionsByDay(from, to, { own: [occasion], sets: none, language: languages.en }).keys()];
-const namesOn = (day: DayKey) => occasionsByDay(day, day, { own: [], sets: { shamsi: true, gregorian: true }, language: languages.en }).get(day)?.map((o) => o.name) ?? [];
+const daysOf = (from: DayKey, to: DayKey, occasion: Occasion) => [...occasionsByDay(from, to, indexOccasions({ own: [occasion], imported: [], sets: none, language: languages.en })).keys()];
+const namesOn = (day: DayKey) => occasionsByDay(day, day, indexOccasions({ own: [], imported: [], sets: { shamsi: true, gregorian: true }, language: languages.en })).get(day)?.map((o) => o.name) ?? [];
 
 it('repeats every year in its own calendar', () => {
   expect(daysOf('2026-01-01', '2028-12-31', own('gregorian', 3, 21))).toEqual(['2026-03-21', '2027-03-21', '2028-03-21']);

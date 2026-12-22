@@ -19,8 +19,14 @@ import { EmptyState, LoadingState } from '@/components/common/States';
 import { ToastHost } from '@/components/common/ToastHost';
 import { NewerDatabaseError } from '@/database/migrations';
 import { AppProvider, useApp, type PendingState } from '@/features/app/AppProvider';
+import { useHomeWidgets } from '@/features/clock/useHomeWidgets';
+import { useOccasionSync } from '@/features/occasions/useOccasionSync';
 import { LanguageProvider, useStrings } from '@/i18n/LanguageProvider';
 import { ThemeProvider, useIsWide, useTheme } from '@/theme/ThemeProvider';
+
+import clock_latin from '../../modules/home-widgets/android/src/main/res/font/clock_latin.ttf';
+import clock_persian from '../../modules/home-widgets/android/src/main/res/font/clock_persian.ttf';
+import dial_latin from '../../modules/home-widgets/android/src/main/res/font/dial_latin.ttf';
 
 export const unstable_settings = { initialRouteName: '(main)' };
 
@@ -30,7 +36,7 @@ void SplashScreen.preventAutoHideAsync();
 const FONT_WAIT_MS = 4000;
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, clock_latin, clock_persian, dial_latin });
   const [waited, setWaited] = useState(false);
   // Plain system letters are better than an app that never opens.
   const ready = fontsLoaded || fontError !== null || waited;
@@ -92,6 +98,8 @@ function Themed() {
 function Navigation() {
   const { colors, isDark } = useTheme();
   const isWide = useIsWide();
+  useHomeWidgets();
+  useOccasionSync();
   const base = isDark ? DarkTheme : DefaultTheme;
 
   useEffect(() => {

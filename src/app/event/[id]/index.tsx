@@ -49,7 +49,7 @@ export default function EventScreen() {
       <View style={styles.main}>
         <AppText variant="display" selectable>{event.title}</AppText>
         <View>
-          {describeWhen(event, hour24).map((line) => <AppText key={line} variant="italic" color="muted">{line}</AppText>)}
+          {describeWhen(event, hour24).map((line) => <AppText key={line} variant="light" color="muted">{line}</AppText>)}
         </View>
       </View>
       {category && (

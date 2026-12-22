@@ -28,7 +28,7 @@ const COUNT = 5000;
       if (ms > limit) slow++;
       console.log(`${ms > limit ? 'SLOW' : 'ok  '} ${label}: ${ms} ms`);
     };
-    const today = () => page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+    const today = () => page.getByRole('heading', { name: /^Today,/ }).waitFor();
     await today();
     await page.getByLabel('Profile').click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Import' }).click()]);

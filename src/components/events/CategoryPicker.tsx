@@ -37,6 +37,6 @@ export function CategoryPicker({ categories, value, onChange }: Props) {
 const useStyles = themedStyles((c) => ({
   wrap: { gap: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  chip: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.border },
+  chip: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md + 2, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border },
   dot: { width: 9, height: 9, borderRadius: radius.pill },
 }));

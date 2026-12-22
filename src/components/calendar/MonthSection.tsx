@@ -13,7 +13,6 @@ import { WeekdayRow } from './WeekdayRow';
 
 interface Props {
   isCollapsed: boolean;
-  visibleMonth: DayKey;
   selectedDay: DayKey;
   today: DayKey;
   weekStart: WeekStart;
@@ -26,7 +25,7 @@ interface Props {
 }
 
 /** Swipeable months that fold down to swipeable weeks. */
-export function MonthSection({ isCollapsed, visibleMonth, selectedDay, today, weekStart, rowHeight, events, categories, onSelect, onShowMonth, onCreateOn }: Props) {
+export function MonthSection({ isCollapsed, selectedDay, today, weekStart, rowHeight, events, categories, onSelect, onShowMonth, onCreateOn }: Props) {
   const fullHeight = isCollapsed ? rowHeight : rowHeight * 6;
   const height = useSharedValue(fullHeight);
   useEffect(() => {
@@ -52,7 +51,7 @@ export function MonthSection({ isCollapsed, visibleMonth, selectedDay, today, we
         ) : (
           <Pager
             key="months"
-            index={monthIndexOf(visibleMonth)}
+            index={monthIndexOf(selectedDay)}
             height={rowHeight * 6}
             onIndexChange={(next) => onShowMonth(monthFromIndex(next))}
             renderPage={(page) => {

@@ -48,7 +48,7 @@ export function MainNav({ current, isWide }: { current: string; isWide: boolean 
     <View role="navigation" style={[styles.bottom, { paddingBottom: insets.bottom }]}>
       {link('index', 'Calendar', '/', CalendarDays)}
       <Pressable accessibilityRole="button" accessibilityLabel="New event" onPress={create} style={({ pressed }) => [styles.create, pressed && styles.pressed]}>
-        <Plus size={25} color={colors.onPrimary} strokeWidth={1.75} />
+        <Plus size={25} color={colors.onAccent} strokeWidth={2.25} />
       </Pressable>
       {link('profile', 'Profile', '/profile', CircleUserRound)}
     </View>
@@ -56,13 +56,13 @@ export function MainNav({ current, isWide }: { current: string; isWide: boolean 
 }
 
 const useStyles = themedStyles((c) => ({
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderColor: c.border, backgroundColor: c.surface },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: 1, borderColor: c.border, backgroundColor: c.background },
   bottomItem: { flex: 1, minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  create: { width: 50, height: 50, borderRadius: radius.pill, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
+  create: { width: 50, height: 50, borderRadius: radius.pill, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
   side: { width: 216, paddingHorizontal: space.lg, gap: space.xl, borderRightWidth: 1, borderColor: c.border },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
   sideLinks: { gap: space.xs },
-  sideItem: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent' },
-  sideActive: { backgroundColor: c.surface, borderColor: c.border },
+  sideItem: { minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: 'transparent' },
+  sideActive: { backgroundColor: c.secondary },
 }));

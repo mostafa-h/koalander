@@ -5,7 +5,7 @@ import { typography, type TextVariant } from '@/theme/tokens';
 
 interface Props extends TextProps {
   variant?: TextVariant;
-  color?: 'text' | 'muted' | 'primary' | 'onPrimary' | 'danger';
+  color?: 'text' | 'muted' | 'primary' | 'onPrimary' | 'onAccent' | 'danger';
 }
 
 export function AppText({ variant = 'body', color = 'text', style, ...props }: Props) {

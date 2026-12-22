@@ -21,7 +21,7 @@ function serve(port) {
 }
 
 async function webTarget(options = {}) {
-  const port = options.port ?? 8790;
+  const port = options.port ?? Number(process.env.E2E_PORT ?? 8790);
   const server = await serve(port);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'koalander-'));
   const url = `http://localhost:${port}`;

@@ -27,7 +27,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     app = await target.start();
     app.page.setDefaultTimeout(10000);
     app.page.on('pageerror', (error) => console.log('page error:', error.message));
-    await app.page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+    await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
   };
 
   try {
@@ -108,9 +108,9 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
 
     step = 'keyboard';
     await app.page.keyboard.press('t');
-    await app.page.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+    await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
     await app.page.keyboard.press('ArrowRight');
-    await app.page.getByRole('heading', { name: 'Today', exact: true }).waitFor({ state: 'detached' });
+    await app.page.getByRole('heading', { name: /^Today,/ }).waitFor({ state: 'detached' });
     await app.page.keyboard.press('t');
     pass('keyboard shortcuts');
 
@@ -150,6 +150,9 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
 
     step = 'theme';
     await app.page.getByRole('radio', { name: 'Dark' }).click();
+    // Closing within the same instant as the click would beat the write to disk.
+    await app.page.waitForFunction(() => document.documentElement.style.colorScheme === 'dark');
+    await app.page.waitForTimeout(500);
     await app.stop();
     await launch();
     await app.page.waitForFunction(() => document.documentElement.style.colorScheme === 'dark');
@@ -163,16 +166,16 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       await second.goto(target.url);
       await second.getByText('Already open in another tab').waitFor();
       await app.page.close();
-      await second.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+      await second.getByRole('heading', { name: /^Today,/ }).waitFor();
       pass('a second tab waits, then takes over');
 
       step = 'offline';
       await second.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
       await second.reload();
-      await second.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+      await second.getByRole('heading', { name: /^Today,/ }).waitFor();
       await app.context.setOffline(true);
       await second.reload();
-      await second.getByRole('heading', { name: 'Today', exact: true }).waitFor();
+      await second.getByRole('heading', { name: /^Today,/ }).waitFor();
       await second.getByRole('button', { name: 'New event' }).click();
       await second.getByLabel('Title', { exact: true }).waitFor();
       pass('works offline after the first visit');

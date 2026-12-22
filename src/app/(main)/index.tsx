@@ -1,9 +1,9 @@
-import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Search } from 'lucide-react-native';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DateHero } from '@/components/calendar/DateHero';
 import { MonthSection } from '@/components/calendar/MonthSection';
 import { AppText } from '@/components/common/AppText';
 import { Button, IconButton } from '@/components/common/Button';
@@ -17,24 +17,25 @@ import { useCalendarStore } from '@/store/calendarStore';
 import { themedStyles, useIsWide } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import type { DayKey } from '@/types/event';
-import { isSameMonth, monthGrid, shiftMonth } from '@/utils/calendar';
-import { fromDayKey, shiftDay } from '@/utils/days';
+import { monthGrid, shiftMonth } from '@/utils/calendar';
+import { shiftDay } from '@/utils/days';
 import { useToday } from '@/utils/useToday';
 
 export default function CalendarScreen() {
   const styles = useStyles();
   const router = useRouter();
   const isWide = useIsWide();
+  const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { hour24, weekStart } = usePreferences();
-  const { selectedDay, visibleMonth, isCollapsed, select, showMonth, moveMonth, goToToday, toggleCollapsed } = useCalendarStore();
+  const { selectedDay, isCollapsed, select, showMonth, moveMonth, goToToday, toggleCollapsed } = useCalendarStore();
   const categories = useCategories();
   const collapsed = isCollapsed && !isWide;
 
   // The neighbouring months are loaded too, so their dots are ready before a swipe ends.
-  const from = monthGrid(shiftMonth(visibleMonth, -1), weekStart)[0] ?? visibleMonth;
-  const to = monthGrid(shiftMonth(visibleMonth, 1), weekStart)[41] ?? visibleMonth;
+  const from = monthGrid(shiftMonth(selectedDay, -1), weekStart)[0] ?? selectedDay;
+  const to = monthGrid(shiftMonth(selectedDay, 1), weekStart)[41] ?? selectedDay;
   const month = useEventsByDay(from, to);
   const agenda = useDayEvents(selectedDay);
 
@@ -46,32 +47,30 @@ export default function CalendarScreen() {
   };
   useCalendarKeys({ moveDay: (days) => select(shiftDay(selectedDay, days)), moveMonth, today: goToToday, create, search });
 
-  const isAway = selectedDay !== today || !isSameMonth(visibleMonth, today);
-  const selectedDate = fromDayKey(selectedDay);
+  const isShort = height < 780;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }, isWide && styles.wide]}>
       <View style={[styles.calendar, isWide && styles.calendarWide]}>
-        <View style={styles.header}>
-          <AppText variant="title" accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.month} numberOfLines={1} adjustsFontSizeToFit>
-            {format(fromDayKey(visibleMonth), 'MMMM')} <AppText variant="title" color="muted">{format(fromDayKey(visibleMonth), 'yyyy')}</AppText>
-          </AppText>
-          {isAway && <Button kind="plain" label="Today" onPress={goToToday} />}
-          {!collapsed && (
+        <DateHero
+          day={selectedDay}
+          isToday={selectedDay === today}
+          numeralSize={isWide ? 168 : isShort ? 92 : 116}
+          actions={
             <>
-              <IconButton icon={ChevronLeft} label="Previous month" tone="muted" onPress={() => moveMonth(-1)} />
-              <IconButton icon={ChevronRight} label="Next month" tone="muted" onPress={() => moveMonth(1)} />
+              {selectedDay !== today && <Button kind="outline" label="Today" onPress={goToToday} />}
+              <IconButton icon={ChevronLeft} label="Previous month" onPress={() => moveMonth(-1)} />
+              <IconButton icon={ChevronRight} label="Next month" onPress={() => moveMonth(1)} />
+              <IconButton icon={Search} label="Search events" onPress={search} />
             </>
-          )}
-          <IconButton icon={Search} label="Search events" tone="muted" onPress={search} />
-        </View>
+          }
+        />
         <MonthSection
           isCollapsed={collapsed}
-          visibleMonth={visibleMonth}
           selectedDay={selectedDay}
           today={today}
           weekStart={weekStart}
-          rowHeight={isWide ? 58 : 46}
+          rowHeight={isWide ? 62 : isShort ? 46 : 50}
           events={month.days}
           categories={categories}
           onSelect={select}
@@ -86,10 +85,9 @@ export default function CalendarScreen() {
       </View>
 
       <ScrollView style={styles.agenda} contentContainerStyle={[styles.agendaContent, isWide && styles.agendaWide]}>
-        <View style={styles.dayHeading}>
-          <AppText variant={isWide ? 'display' : 'title'} accessibilityRole="header">{selectedDay === today ? 'Today' : format(selectedDate, 'EEEE')}</AppText>
-          <AppText variant="italic" color="muted">{format(selectedDate, selectedDay === today ? 'EEEE, d MMMM' : 'd MMMM yyyy')}</AppText>
-        </View>
+        {isWide && agenda.events.length > 0 && (
+          <AppText variant="heading" style={styles.count}>{agenda.events.length === 1 ? '1 event' : `${agenda.events.length} events`}</AppText>
+        )}
         {agenda.failed ? (
           <EmptyState title="This day could not be loaded" message="Close and reopen the app to try again." />
         ) : !agenda.isCurrent ? (
@@ -111,14 +109,12 @@ export default function CalendarScreen() {
 const useStyles = themedStyles((c) => ({
   screen: { flex: 1 },
   wide: { flexDirection: 'row' },
-  calendar: { paddingHorizontal: space.md, borderBottomWidth: 1, borderColor: c.border },
-  calendarWide: { width: '46%', maxWidth: 520, padding: space.xl, borderBottomWidth: 0, borderRightWidth: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingLeft: space.sm },
-  month: { flex: 1 },
-  fold: { height: 32, alignItems: 'center', justifyContent: 'center' },
+  calendar: { paddingHorizontal: space.lg, paddingTop: space.sm },
+  calendarWide: { width: '50%', maxWidth: 540, padding: space.xxl, borderRightWidth: 1, borderColor: c.border },
+  fold: { height: 28, alignItems: 'center', justifyContent: 'center' },
   foldIcon: { color: c.muted },
   agenda: { flex: 1 },
-  agendaContent: { flexGrow: 1, padding: space.xl, paddingBottom: space.xxxl },
+  agendaContent: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.xxl },
   agendaWide: { padding: space.xxl, paddingTop: space.xxl, maxWidth: 680 },
-  dayHeading: { marginBottom: space.md },
+  count: { paddingBottom: space.sm },
 }));

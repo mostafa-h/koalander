@@ -37,6 +37,7 @@ export function DayGrid({ days, month, selectedDay, today, rowHeight, events, ca
               height={rowHeight}
               isSelected={day === selectedDay}
               isToday={day === today}
+              isPast={day < today}
               isOutside={month !== undefined && !isSameMonth(day, month)}
               isFocusable={day === focusDay}
               marks={marksFor(day)}

@@ -16,7 +16,13 @@ describe.each([['light', lightPalette], ['dark', darkPalette]])('%s palette', (_
   it.each([p.background, p.surface])('has readable text on %s', (back) => {
     for (const color of [p.text, p.muted, p.primary, p.danger]) expect(contrast(color, back)).toBeGreaterThanOrEqual(4.5);
   });
-  it('has readable text on the primary color', () => expect(contrast(p.onPrimary, p.primary)).toBeGreaterThanOrEqual(4.5));
+  it('has readable text on the primary color', () => {
+    expect(contrast(p.onPrimary, p.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('has readable numbers on every kind of day', () => {
+    expect(contrast(p.onAccent, p.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.text, p.secondary)).toBeGreaterThanOrEqual(4.5);
+  });
   it('has category colors that stand out', () => {
     for (const color of Object.values(p.category)) expect(contrast(color, p.surface)).toBeGreaterThanOrEqual(3);
   });

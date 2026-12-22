@@ -287,23 +287,31 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel('Profile', { exact: true }).click();
     await app.page.getByLabel('Open clock and date').click();
     await dialog.getByRole('radiogroup', { name: 'Digits' }).getByRole('radio', { name: 'Pink' }).click();
-    await app.page.getByLabel('Color code').last().fill('#08f');
+    await app.page.getByLabel('Color code').nth(1).fill('#08f');
     const colors = async () => {
       const clock = app.page.getByRole('img', { name: /^\d{1,2}:\d{2}/ });
       await clock.waitFor();
       return clock.locator('div').evaluateAll((parts) => parts.map((part) => getComputedStyle(part).color));
     };
     assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
+    await dialog.getByRole('radio', { name: 'Transparent' }).click();
+    assert.equal(await dialog.getByRole('radiogroup', { name: 'Background color' }).count(), 0);
+    await dialog.getByRole('radio', { name: 'Glass' }).click();
+    await dialog.getByRole('radiogroup', { name: 'Ring color' }).getByRole('radio', { name: 'Orange' }).click();
+    await dialog.getByRole('radiogroup', { name: 'Text color' }).getByRole('radio', { name: 'Yellow' }).click();
     await app.page.waitForTimeout(500);
     await app.stop();
     await launch();
     await app.page.getByLabel('Profile', { exact: true }).click();
     await app.page.getByLabel('Open clock and date').click();
     assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
+    for (const [group, choice] of [['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Background color', 'Automatic']]) {
+      assert.equal(await app.page.getByRole('dialog').getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name: choice }).getAttribute('aria-checked'), 'true');
+    }
     await app.page.keyboard.press('Escape');
     await closed();
     await app.page.getByLabel('Calendar', { exact: true }).click();
-    pass('choose the colors of the clock, remembered after a restart');
+    pass('choose the look of the clock and the day dial, remembered after a restart');
 
     if (name === 'web') {
       step = 'second tab';

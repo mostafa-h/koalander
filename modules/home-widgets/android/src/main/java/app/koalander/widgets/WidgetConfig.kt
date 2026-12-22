@@ -7,6 +7,17 @@ import org.json.JSONObject
 import java.text.DateFormatSymbols
 import java.util.Calendar
 
+/** How the day widget looks. A color left out follows light and dark. */
+class DayStyle(
+  /** `solid`, `glass` or `clear`. */
+  val surface: String = "solid",
+  val background: Int? = null,
+  val text: Int? = null,
+  val ring: Int? = null,
+  /** Reaches past the widget's own space, toward the edge of the screen. */
+  val toEdge: Boolean = false,
+)
+
 /** What the app last told the widgets. Before its first launch they follow the phone. */
 class WidgetConfig(
   val isShamsi: Boolean,
@@ -16,6 +27,7 @@ class WidgetConfig(
   val weekdays: List<String>,
   val clockColor: Int,
   val dotColor: Int,
+  val day: DayStyle,
 ) {
   fun dateOf(day: Calendar): CalendarDate {
     val month = day.get(Calendar.MONTH) + 1
@@ -49,8 +61,11 @@ class WidgetConfig(
         weekdays = config.getJSONArray("weekdays").strings(7),
         clockColor = Color.parseColor(config.getString("clockColor")),
         dotColor = Color.parseColor(config.getString("dotColor")),
+        day = config.optJSONObject("day")?.let { DayStyle(it.getString("surface"), it.color("background"), it.color("text"), it.color("ring"), it.getBoolean("toEdge")) } ?: DayStyle(),
       )
     }
+
+    private fun JSONObject.color(key: String): Int? = if (isNull(key)) null else Color.parseColor(getString(key))
 
     private fun JSONArray.strings(count: Int): List<String> {
       require(length() == count)
@@ -59,7 +74,7 @@ class WidgetConfig(
 
     private fun default(): WidgetConfig {
       val names = DateFormatSymbols.getInstance()
-      return WidgetConfig(false, false, names.months.take(12), names.weekdays.drop(1), Color.parseColor("#FAF9E0"), Color.parseColor("#95C13D"))
+      return WidgetConfig(false, false, names.months.take(12), names.weekdays.drop(1), Color.parseColor("#FAF9E0"), Color.parseColor("#95C13D"), DayStyle())
     }
   }
 }

@@ -13,49 +13,63 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Today beside a large circle that carries the days around it. Drawn in black at different strengths;
- * the layout tints it for light and dark. The measures match src/components/clock/DayDial.tsx.
+ * Today beside a large circle that carries the days around it. Drawn as two masks, so that the text
+ * and the ring can be colored apart. The measures match src/components/clock/DayDial.tsx.
  */
 @TargetApi(Build.VERSION_CODES.O)
-class DayDial(private val context: Context, private val config: WidgetConfig) {
+class DayDial(private val context: Context, private val config: WidgetConfig, private val today: Calendar, private val widthDp: Int, heightDp: Int, private val edgeDp: Int) {
   private val numerals = if (config.isPersian) appFont("Vazirmatn_700Bold") else context.resources.getFont(R.font.dial_latin)
   private val strong = appFont(if (config.isPersian) "Vazirmatn_600SemiBold" else "Inter_600SemiBold")
   private val plain = appFont(if (config.isPersian) "Vazirmatn_400Regular" else "Inter_400Regular")
+  private val density = min(context.resources.displayMetrics.density, MAX_SIDE / maxOf(widthDp + edgeDp, heightDp, 1).toFloat())
+  private val width = ((widthDp + edgeDp) * density).toInt().coerceAtLeast(1)
+  private val height = (heightDp * density).toInt().coerceAtLeast(1)
+  /** The circle always enters from the edge where reading starts. */
+  private val side = if (config.isPersian) -1f else 1f
 
   /** The app's own fonts, built in by expo-font (see app.json). */
   private fun appFont(name: String): Typeface = runCatching { Typeface.createFromAsset(context.assets, "fonts/$name.ttf") }.getOrDefault(Typeface.DEFAULT)
 
-  fun draw(today: Calendar, widthDp: Int, heightDp: Int): Bitmap {
-    val density = min(context.resources.displayMetrics.density, MAX_SIDE / maxOf(widthDp, heightDp, 1).toFloat())
-    val width = (widthDp * density).toInt().coerceAtLeast(1)
-    val height = (heightDp * density).toInt().coerceAtLeast(1)
+  private fun mask(paint: (Canvas) -> Unit): Bitmap {
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
     val canvas = Canvas(bitmap)
-    val scale = min(width / WIDTH, height / HEIGHT)
-    // The circle always enters from the edge where reading starts.
-    val side = if (config.isPersian) -1f else 1f
-    canvas.translate(if (config.isPersian) width.toFloat() else 0f, height / 2f)
+    val scale = min(widthDp * density / WIDTH, height / HEIGHT)
+    val edge = edgeDp * density
+    canvas.translate(if (config.isPersian) width - edge else edge, height / 2f)
     canvas.scale(scale, scale)
+    paint(canvas)
+    return bitmap
+  }
 
-    canvas.drawCircle(side * CENTER, 0f, RADIUS, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; alpha = FAINT })
+  private fun forEachDay(place: (offset: Int, degrees: Float, x: Float, y: Float) -> Unit) {
     for (offset in -AROUND..AROUND) {
-      val degrees = offset * STEP
-      val radians = Math.toRadians(degrees.toDouble())
-      val x = cos(radians).toFloat()
-      val y = sin(radians).toFloat()
+      val radians = Math.toRadians((offset * STEP).toDouble())
+      place(offset, offset * STEP, cos(radians).toFloat(), sin(radians).toFloat())
+    }
+  }
+
+  fun ring(): Bitmap = mask { canvas ->
+    // A color chosen for the ring is shown at full strength.
+    val quiet = if (config.day.ring == null) FAINT else 255
+    canvas.drawCircle(side * CENTER, 0f, RADIUS, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = if (config.day.ring == null) 2f else 3f; alpha = quiet })
+    forEachDay { offset, _, x, y ->
+      canvas.drawCircle(side * (CENTER + RADIUS * x), RADIUS * y, if (offset == 0) 7f else 5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = if (offset == 0) FULL else quiet })
+    }
+  }
+
+  fun text(): Bitmap = mask { canvas ->
+    forEachDay { offset, degrees, x, y ->
       val isToday = offset == 0
-      val strength = if (isToday) FULL else FAINT
-      canvas.drawCircle(side * (CENTER + RADIUS * x), RADIUS * y, 5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = strength })
       val day = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, offset) }
       val reach = if (isToday) TODAY_REACH else REACH
       canvas.save()
       canvas.translate(side * (CENTER + reach * x), reach * y)
       canvas.rotate(side * degrees)
-      val paint = text(numerals, if (isToday) TODAY_SIZE else DAY_SIZE, strength).apply { textAlign = Paint.Align.CENTER }
+      val quiet = if (config.day.text == null) FAINT else FAINT_CHOSEN
+      val paint = text(numerals, if (isToday) TODAY_SIZE else DAY_SIZE, if (isToday) FULL else quiet).apply { textAlign = Paint.Align.CENTER }
       canvas.drawText(config.digits(config.dateOf(day).day), 0f, paint.textSize * MIDDLE, paint)
       canvas.restore()
     }
-
     val month = config.months[config.dateOf(today).month - 1]
     val weekday = config.weekdays[today.get(Calendar.DAY_OF_WEEK) - 1]
     for ((name, font, baseline) in listOf(Triple(month, strong, -6f), Triple(weekday, plain, 28f))) {
@@ -65,7 +79,6 @@ class DayDial(private val context: Context, private val config: WidgetConfig) {
       if (wide > room) paint.textSize *= room / wide
       canvas.drawText(name, side * NAMES, baseline, paint)
     }
-    return bitmap
   }
 
   private fun text(font: Typeface, size: Float, strength: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textSize = size; alpha = strength }
@@ -88,6 +101,8 @@ class DayDial(private val context: Context, private val config: WidgetConfig) {
     const val FULL = 235
     const val MUTED = 165
     const val FAINT = 48
+    /** Over a wallpaper or a chosen color, the other days need more strength. */
+    const val FAINT_CHOSEN = 110
     /** Keeps the picture well within what Android accepts from a widget. */
     const val MAX_SIDE = 900
   }

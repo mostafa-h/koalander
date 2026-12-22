@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dial stays against the side it enters from, whatever the real size. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+  <ImageView android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_card" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/shine" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_shine" android:visibility="gone" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/ring" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="left|center_vertical" android:adjustViewBounds="true" android:tint="@color/widget_ink" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/dial" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="left|center_vertical" android:adjustViewBounds="true" android:tint="@color/widget_ink" />
+</merge>

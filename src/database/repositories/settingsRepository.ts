@@ -11,6 +11,7 @@ export interface SettingsRepository {
 const THEMES = ['system', 'light', 'dark'] as const;
 const CALENDARS = ['gregorian', 'shamsi'] as const;
 const LANGUAGES = ['en', 'fa'] as const;
+const SURFACES = ['solid', 'glass', 'clear'] as const;
 const WEEK_STARTS = [0, 1, 6] as const;
 
 export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
@@ -27,6 +28,11 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         internationalOccasions: stored.get('internationalOccasions') === 'true',
         clockColor: readColor(stored.get('clockColor') ?? '') ?? DEFAULT_SETTINGS.clockColor,
         clockDotColor: readColor(stored.get('clockDotColor') ?? '') ?? DEFAULT_SETTINGS.clockDotColor,
+        daySurface: SURFACES.find((surface) => surface === stored.get('daySurface')) ?? DEFAULT_SETTINGS.daySurface,
+        dayBackground: readColor(stored.get('dayBackground') ?? ''),
+        dayText: readColor(stored.get('dayText') ?? ''),
+        dayRing: readColor(stored.get('dayRing') ?? ''),
+        dayToEdge: stored.get('dayToEdge') === 'true',
       };
     },
     save(settings) {

@@ -21,6 +21,8 @@ GOOGLE = ROOT / 'node_modules/@expo-google-fonts'
 DIGITS = range(10)
 # The face is WIDTH x 1000 units. Centers of the four digits, and of the dots, measured from its top left.
 WIDTH = 740
+# Every digit moves on by a quarter of the face. Without a width of its own, Android could not tell that a text is too wide.
+STEP = WIDTH // 4
 HEIGHT = 340
 CENTERS = [(292, 178), (560, 415), (163, 568), (468, 822)]
 DOTS, DOT_RADIUS = [(376, 420), (376, 580)], 43
@@ -76,20 +78,26 @@ def clock(name, family, path, first_code, scale_by, stretch):
     x0, y0, x1, y1 = bounds(glyphs, cmap[first_code + scale_by])
     scale = HEIGHT / (y1 - y0)
     middle = (y0 + y1) / 2
-    out, widths, mapping = {'.notdef': TTGlyphPen(None).glyph()}, {'.notdef': 0}, {0x3A: 'dots'}
+    out, widths, mapping = {'.notdef': TTGlyphPen(None).glyph()}, {'.notdef': 0}, {0x3A: 'dots', ord('x'): 'x'}
     for place, (x, top) in enumerate(CENTERS, 1):
         for digit in DIGITS:
             original = cmap[first_code + digit]
             left, _, right, _ = bounds(glyphs, original)
             glyph = f'd{digit}.p{place}'
-            out[glyph] = draw(glyphs, original, (scale * stretch, 0, 0, scale, x - scale * stretch * (left + right) / 2, 1000 - top - scale * middle))
-            widths[glyph] = WIDTH if place == 4 else 0
+            out[glyph] = draw(glyphs, original, (scale * stretch, 0, 0, scale, x - (place - 1) * STEP - scale * stretch * (left + right) / 2, 1000 - top - scale * middle))
+            widths[glyph] = STEP
     for digit in DIGITS:
         out[f'd{digit}'] = draw(glyphs, cmap[first_code + digit], (scale, 0, 0, scale, 0, 0))
         widths[f'd{digit}'] = 300
         mapping.update({code: f'd{digit}' for code in codes(digit)})
     out['dots'], widths['dots'] = dots(), WIDTH
-    group = lambda place: '[' + ' '.join(f'd{d}.p{place}' if place else f'd{d}' for d in DIGITS) + ']'
+    # Android fits a text by trying line breaks, so the widget writes the dots as "xxxx": built like four
+    # digits, they always end up at the same size.
+    for place in (1, 2, 3, 4):
+        out[f'x.p{place}'], widths[f'x.p{place}'] = dots() if place == 1 else TTGlyphPen(None).glyph(), STEP
+    out['x'], widths['x'] = TTGlyphPen(None).glyph(), STEP
+    names = [f'd{digit}' for digit in DIGITS] + ['x']
+    group = lambda place: '[' + ' '.join(f'{n}.p{place}' if place else n for n in names) + ']'
     rules = '\n'.join([f"  sub {group(p - 1)} {group(0)}' by {group(p)};" for p in (4, 3, 2)] + [f"  sub {group(0)}' by {group(1)};"])
     save(name, family, out, widths, mapping, 1000, 1000, 0, source, f'feature ccmp {{\n{rules}\n}} ccmp;')
 

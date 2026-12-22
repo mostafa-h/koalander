@@ -11,8 +11,15 @@ import { TextField } from '../common/TextField';
 
 const SWATCHES = ['#FAF9E0', '#FFFFFF', '#1A1A1A', '#F4653B', '#F2B632', '#95C13D', '#2FA58E', '#3E8EDE', '#8E6BD8', '#E3597F'];
 
+type Props = { label: string } & (
+  | { value: string; allowsAuto?: false; onChange: (color: string) => void }
+  /** `null` lets the app choose. */
+  | { value: string | null; allowsAuto: true; onChange: (color: string | null) => void }
+);
+
 /** A few ready colors, and a code for any other. */
-export function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (color: string) => void }) {
+export function ColorField(props: Props) {
+  const { label, value } = props;
   const styles = useStyles();
   const t = useStrings();
   const [draft, setDraft] = useState<string | null>(null);
@@ -21,6 +28,22 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
     <View style={styles.field}>
       <AppText variant="label">{label}</AppText>
       <View role="radiogroup" aria-label={label} style={styles.swatches}>
+        {props.allowsAuto && (
+          <Pressable
+            role="radio"
+            aria-checked={value === null}
+            accessibilityLabel={t.automatic}
+            onPress={() => {
+              setDraft(null);
+              props.onChange(null);
+            }}
+            style={[styles.ring, value === null && styles.chosen]}
+          >
+            <View style={[styles.swatch, styles.auto]}>
+              <View style={styles.half} />
+            </View>
+          </Pressable>
+        )}
         {SWATCHES.map((color, index) => (
           <Pressable
             key={color}
@@ -29,7 +52,7 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
             accessibilityLabel={t.colorNames[index]}
             onPress={() => {
               setDraft(null);
-              onChange(color);
+              props.onChange(color);
             }}
             style={[styles.ring, color === value && styles.chosen]}
           >
@@ -39,7 +62,7 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
       </View>
       <TextField
         label={t.colorCode}
-        value={draft ?? value}
+        value={draft ?? value ?? ''}
         maxLength={7}
         autoCapitalize="characters"
         autoCorrect={false}
@@ -48,7 +71,7 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
         onChangeText={(text) => {
           setDraft(text);
           const color = readColor(text);
-          if (color) onChange(color);
+          if (color) props.onChange(color);
         }}
         onBlur={() => setDraft(null)}
       />
@@ -62,5 +85,7 @@ const useStyles = themedStyles((c) => ({
   ring: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: 2, borderColor: 'transparent' },
   chosen: { borderColor: c.text },
   swatch: { width: 32, height: 32, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border },
+  auto: { overflow: 'hidden', backgroundColor: '#F0F0F0' },
+  half: { position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%', backgroundColor: '#2B2B2B' },
   code: { maxWidth: 140, writingDirection: 'ltr' },
 }));

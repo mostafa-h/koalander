@@ -26,7 +26,7 @@ appId: app.koalander
 - tapOn: 'Show one week'
 - assertVisible: 'Show whole month'
 - tapOn: 'Show whole month'
-- swipe: { start: '85%, 30%', end: '15%, 30%', duration: 250 }
+- swipe: { start: '85%, 40%', end: '15%, 40%', duration: 250 }
 - extendedWaitUntil: { visible: 'Today', timeout: 5000 }
 - tapOn: { text: 'Today', index: 0 }
 # Leaving with changes asks first, also for the system back button

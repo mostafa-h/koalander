@@ -17,7 +17,11 @@ Needs Node 22.
 | Windows, while developing (needs Rust and the C++ build tools) | `npm run desktop` |
 | Windows installer | `npm run build:desktop` |
 
-CI also builds a Windows installer and an Android APK on every push: open the run on GitHub and look under Artifacts.
+For web work, Node and a browser are enough: no Android Studio, Xcode or Rust. `npm run web` opens <http://localhost:8081>.
+The end-to-end web checks also need `npx playwright install chromium` once.
+
+GitHub never builds by itself. To build and test there, open Actions → CI → Run workflow and choose a platform.
+The Windows installer and Android APK then appear under Artifacts on the finished run.
 The APK is signed with a debug key, so it is for testing only.
 
 ## Check it

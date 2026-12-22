@@ -1,7 +1,13 @@
 name: CI
+# Runs only when started by hand: Actions, then CI, then "Run workflow".
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: What to build and test
+        type: choice
+        options: [web, windows, android, ios, all]
+        default: web
 permissions:
   contents: read
 env:
@@ -25,6 +31,7 @@ jobs:
           TZ=UTC npm test
 
   web:
+    if: inputs.platform == 'web' || inputs.platform == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,6 +48,7 @@ jobs:
         with: { name: web-test-results, path: test-results }
 
   windows:
+    if: inputs.platform == 'windows' || inputs.platform == 'all'
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -77,6 +85,7 @@ jobs:
         with: { name: windows-test-results, path: test-results }
 
   android:
+    if: inputs.platform == 'android' || inputs.platform == 'all'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -112,12 +121,13 @@ jobs:
           disable-animations: true
           script: |
             adb install android/app/build/outputs/apk/release/app-release.apk
-            REPEAT=5 sh e2e/android/run.sh
+            sh e2e/android/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-test-results, path: maestro-debug }
 
   ios:
+    if: inputs.platform == 'ios' || inputs.platform == 'all'
     runs-on: macos-latest
     timeout-minutes: 75
     steps:

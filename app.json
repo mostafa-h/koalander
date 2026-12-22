@@ -17,6 +17,16 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      ["expo-font", { "android": { "fonts": [
+        "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+        "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+        "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+        "./node_modules/@expo-google-fonts/inter-tight/700Bold/InterTight_700Bold.ttf",
+        "./node_modules/@expo-google-fonts/vazirmatn/400Regular/Vazirmatn_400Regular.ttf",
+        "./node_modules/@expo-google-fonts/vazirmatn/500Medium/Vazirmatn_500Medium.ttf",
+        "./node_modules/@expo-google-fonts/vazirmatn/600SemiBold/Vazirmatn_600SemiBold.ttf",
+        "./node_modules/@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bold.ttf"
+      ] } }],
       ["expo-localization", { "supportedLocales": ["en", "fa"] }],
       ["expo-splash-screen", {
         "backgroundColor": "#DCD9D4",

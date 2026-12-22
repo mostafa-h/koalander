@@ -32,7 +32,7 @@ The APK is signed with a debug key, so it is for testing only.
 | The built web app, used like a person would | `npm run build:web`, then `node e2e/run.js web` |
 | Speed with 5,000 events | `node e2e/performance.js` |
 | The Windows app | see the `windows` job in `.github/workflows/ci.yml` |
-| The Android app | `maestro test e2e/android` |
+| The Android app, on a running emulator with the app installed | `sh e2e/android/run.sh` |
 
 ## How it is organised
 

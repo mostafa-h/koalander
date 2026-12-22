@@ -4,7 +4,7 @@ One stage at a time. A stage starts only after the owner approves it.
 
 | Stage | Scope | Status |
 |---|---|---|
-| 1 | Calendar essentials | In progress: platform checks running |
+| 1 | Calendar essentials | In progress: confirming the Android first launch |
 | 2 | Week and day timelines, recurring events, reminders, drag to reschedule, conflicts, collections, time zones | Not started |
 | 3 | Tasks, with separate due and scheduled dates | Not started |
 | 4 | Habits | Not started |
@@ -30,7 +30,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 
 ## Stage 1 checklist
 
-- [ ] Storage proven on every platform: web, Windows and Android (emulator) done; iOS being checked
+- [ ] Storage proven on every platform: done on web, Windows, an Android emulator and an iOS simulator
 - [x] Project setup, strict types, lint, tests, CI
 - [x] Theme: tokens, fonts, light and dark, contrast tests
 - [x] Database: driver, migrations, repositories, tab lock
@@ -41,6 +41,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - [x] Create, edit, delete, undo, validation
 - [x] Categories, search, settings, backup
 - [x] Keyboard use, reduced motion, screen reader labels
+- [ ] Android opens reliably the first time: sometimes stayed closed to the tests after a fresh install; fonts are now built in, to be confirmed with repeated runs
 - [ ] Try it with TalkBack, VoiceOver and Narrator on real devices
 - [ ] Final report
 

@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0 (Stage 1, not yet released)
+
+### Added
+- Month calendar with swiping, event dots, Today, and folding to a single week.
+- Day agenda with all-day, timed and multi-day events.
+- Create, edit and delete events, with undo, and a warning before losing changes.
+- Suggested start times that avoid events already planned.
+- Categories with eight colors.
+- Search in titles and descriptions.
+- Light, dark and automatic themes; choice of first weekday.
+- Export and import of a backup file.
+- Two-pane layout and keyboard shortcuts on wide screens.
+- Offline use on the web after the first visit.
+- Automated builds and tests for web, Windows and Android.

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { format } from 'date-fns';
+import { format, isThisYear } from 'date-fns';
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -122,7 +122,7 @@ export function EventForm({ eventId, initialValues }: Props) {
     <View>
       <View style={styles.moment}>
         <AppText color="muted" style={styles.momentLabel}>{label}</AppText>
-        <PickerButton text={format(fromDayKey(day), 'EEE, d MMM yyyy')} label={`${label} date`} active={openPicker === dayField} onPress={() => toggle(dayField)} />
+        <PickerButton text={format(fromDayKey(day), isThisYear(fromDayKey(day)) ? 'EEE, d MMM' : 'EEE, d MMM yyyy')} label={`${label} date`} active={openPicker === dayField} onPress={() => toggle(dayField)} />
         {!isAllDay && <PickerButton text={formatMinutes(minutes, hour24)} label={`${label} time`} active={openPicker === timeField} onPress={() => toggle(timeField)} />}
       </View>
       {pickerFor(dayField, timeField)}
@@ -130,14 +130,17 @@ export function EventForm({ eventId, initialValues }: Props) {
   );
 
   return (
-    <ModalFrame title={eventId ? 'Edit event' : 'New event'} actions={<Button label="Save" busy={formState.isSubmitting} onPress={() => void submit()} />}>
-      {askDiscard && (
+    <ModalFrame
+      title={eventId ? 'Edit event' : 'New event'}
+      actions={<Button label="Save" busy={formState.isSubmitting} onPress={() => void submit()} />}
+      banner={askDiscard && (
         <View style={styles.discard} role="alert">
           <AppText style={styles.grow}>Discard your changes?</AppText>
           <Button kind="plain" label="Keep editing" onPress={() => setAskDiscard(false)} />
           <Button kind="danger" label="Discard" onPress={() => setLeaving(true)} />
         </View>
       )}
+    >
       <Controller
         control={control}
         name="title"
@@ -188,10 +191,10 @@ function PickerButton({ text, label, active, onPress }: { text: string; label: s
 }
 
 const useStyles = themedStyles((c) => ({
-  discard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', padding: space.sm, paddingLeft: space.lg, borderWidth: 1, borderColor: c.danger, borderRadius: radius.md },
+  discard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', paddingHorizontal: space.sm, paddingVertical: space.xs, paddingLeft: space.xl, borderBottomWidth: 1, borderColor: c.danger, backgroundColor: c.surface },
   title: { fontFamily: typography.title.fontFamily, fontSize: 22, minHeight: 56, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, backgroundColor: 'transparent', paddingHorizontal: 0 },
   card: { borderWidth: 1, borderColor: c.border, borderRadius: radius.md, backgroundColor: c.surface, paddingHorizontal: space.md },
-  moment: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', minHeight: 56, gap: space.xs },
+  moment: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'flex-end', minHeight: 56, gap: space.xs },
   momentLabel: { flexGrow: 1, minWidth: 56 },
   grow: { flex: 1 },
   line: { height: 1, backgroundColor: c.border },

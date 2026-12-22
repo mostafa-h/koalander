@@ -2,9 +2,6 @@ name: CI
 on:
   push:
   pull_request:
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
   contents: read
 env:
@@ -70,6 +67,10 @@ jobs:
         with:
           name: koalander-windows
           path: src-tauri/target/release/bundle/nsis/*.exe
+      - name: Build a copy that tests can drive
+        run: |
+          node e2e/windows-config.js | Out-File -Encoding ascii windows-test.json
+          npx tauri build --no-bundle --config windows-test.json
       - run: node e2e/run.js windows
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -114,5 +115,40 @@ jobs:
             maestro test e2e/android --debug-output maestro-debug
             adb logcat -d -t 400 '*:E' > maestro-debug/logcat.txt
       - uses: actions/upload-artifact@v4
-        if: failure()
-        with: { name: maestro-debug, path: maestro-debug }
+        if: always()
+        with: { name: android-test-results, path: maestro-debug }
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build for the simulator
+        working-directory: ios
+        run: >
+          set -o pipefail; xcodebuild -workspace Koalander.xcworkspace -scheme Koalander -configuration Release
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          ARCHS=arm64 CODE_SIGNING_ALLOWED=NO | tee ../xcodebuild.log | grep -E '^(error|\*\*)|error:'
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Test in a simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" ios/build/Build/Products/Release-iphonesimulator/Koalander.app
+          maestro --device "$DEVICE" test e2e/ios --debug-output maestro-debug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-test-results
+          path: |
+            maestro-debug
+            xcodebuild.log

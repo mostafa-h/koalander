@@ -4,6 +4,7 @@ import { useApp } from '@/features/app/AppProvider';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { configureWidgets, type WidgetConfig } from '@/services/homeWidgets';
+import { accentOnCard, findScheme } from '@/theme/palettes';
 
 import { canSwipe, CLOCK_SCALE, clockFace, DAY_FIT, DAY_SCALE, dayFace } from './clockFace';
 import { clockCard, dayCard, dayInk } from './dayInk';
@@ -39,6 +40,7 @@ export function useHomeWidgets(): void {
       background: dayCard(settings.daySurface, settings.dayBackground, settings.dayText),
       text: dayInk(settings.daySurface, settings.dayBackground, settings.dayText),
       ring: settings.dayRing,
+      accent: accentOnCard(findScheme(settings.scheme, settings.ownSchemes).accent),
       toEdge: settings.dayToEdge,
     },
   };

@@ -22,6 +22,8 @@ class DayStyle(
   val swipes: Boolean = false,
   /** `dial`, `number`, `month`, `duo`, `agenda` or `year`. */
   val style: String = "dial",
+  /** The accent of the app, for the styles that need a second color when none is chosen. */
+  val accent: Int = Color.parseColor("#F4653B"),
 )
 
 /** What the app last told the widgets. Before its first launch they follow the phone. */
@@ -140,7 +142,7 @@ class WidgetConfig(
         clockBackdrop = Backdrop(config.optString("clockSurface", "clear"), config.color("clockBackground")),
         clockColor = Color.parseColor(config.getString("clockColor")),
         dotColor = Color.parseColor(config.getString("dotColor")),
-        day = config.optJSONObject("day")?.let { DayStyle(Backdrop(it.getString("surface"), it.color("background")), it.color("text"), it.color("ring"), it.getBoolean("toEdge"), it.optString("face").ifEmpty { null }, it.size("size"), it.optBoolean("swipes"), it.optString("style", "dial")) } ?: DayStyle(),
+        day = config.optJSONObject("day")?.let { DayStyle(Backdrop(it.getString("surface"), it.color("background")), it.color("text"), it.color("ring"), it.getBoolean("toEdge"), it.optString("face").ifEmpty { null }, it.size("size"), it.optBoolean("swipes"), it.optString("style", "dial"), it.color("accent") ?: DayStyle().accent) } ?: DayStyle(),
         today = config.optString("today", "Today"),
         clockStyle = config.optString("clockStyle", "stacked"),
         words = config.optJSONObject("words")?.let {

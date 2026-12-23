@@ -83,11 +83,11 @@ const useStyles = themedStyles((c) => ({
   past: { backgroundColor: c.primary },
   future: { backgroundColor: c.secondary },
   outside: { borderColor: c.border },
-  today: { borderWidth: 2, borderColor: c.accent },
+  today: { borderWidth: 2, borderColor: c.accentInk },
   selected: { backgroundColor: c.accent, borderColor: c.accent },
   strong: { fontFamily: font.semibold },
   pressed: { opacity: 0.5 },
   dots: { flexDirection: 'row', gap: 3, height: 5, marginTop: 3 },
-  occasion: { backgroundColor: c.accent },
+  occasion: { backgroundColor: c.accentInk },
   dot: { width: 5, height: 5, borderRadius: radius.pill },
 }));

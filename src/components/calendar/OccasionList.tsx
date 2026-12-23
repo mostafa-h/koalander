@@ -30,9 +30,9 @@ export function OccasionList({ occasions }: { occasions: DayOccasion[] }) {
 const useStyles = themedStyles((c) => ({
   list: { gap: space.xs, paddingVertical: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  mark: { width: 14, height: 14, borderRadius: radius.pill, borderWidth: 3, borderColor: c.accent },
+  mark: { width: 14, height: 14, borderRadius: radius.pill, borderWidth: 3, borderColor: c.accentInk },
   bigMark: { width: 20, height: 20, borderWidth: 4 },
   name: { flex: 1 },
   strong: { fontFamily: font.semibold },
-  headline: { color: c.accent, textTransform: 'uppercase' },
+  headline: { color: c.accentInk, textTransform: 'uppercase' },
 }));

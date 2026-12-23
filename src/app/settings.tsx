@@ -15,6 +15,7 @@ import { useCategories } from '@/features/categories/useCategories';
 import { nameIn } from '@/features/occasions/occasionFile';
 import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
@@ -53,6 +54,13 @@ export default function SettingsScreen() {
       </Section>
       <Section title={t.appearance}>
         <Segmented label={t.appearance} options={themes} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+        <Pressable accessibilityRole="link" accessibilityLabel={t.editColors} onPress={() => router.push('/colors')} style={styles.row}>
+          <View style={styles.dots}>
+            {[colors.background, colors.primary, colors.accent].map((color, index) => <View key={index} style={[styles.dot, styles.edge, { backgroundColor: color }]} />)}
+          </View>
+          <AppText style={styles.grow} numberOfLines={1}>{canChangeIcon ? t.colorsAndIcon : t.appColors}</AppText>
+          <Forward size={18} color={colors.muted} strokeWidth={1.6} />
+        </Pressable>
       </Section>
       <Section title={t.calendarSystem}>
         <Segmented label={t.calendarSystem} options={calendars} value={settings.calendar} onChange={(calendar) => updateSettings({ calendar })} />

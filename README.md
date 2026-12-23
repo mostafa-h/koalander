@@ -54,6 +54,7 @@ Rules worth knowing:
 - Every visible word goes in `src/i18n/en.ts` and `fa.ts`. Use `start`/`end` in styles, never `left`/`right`.
 - Months and years go through `calendarSystem.ts`; never assume Gregorian months.
 - The koala is drawn in `assets/koala.json`. After editing it, run `node scripts/make-icons.js` for the logos and icons, then `npx tauri icon assets/desktop-icon.png` for Windows.
+- Palettes are pairs of colors in `assets/palettes.json`, and the app icons are in `assets/icons.json`. After changing the icons, run `node scripts/make-icons.js`. New entries need names in `src/i18n`.
 - Occasion lists for import and sync: see `docs/occasions-format.md`.
 - The clock and dial fonts are made by `scripts/make-fonts.py`, which also holds the outlines of the Koalander digits, and the pictures in Android's widget list by `scripts/make-widget-previews.js`.
 - `DayDial.tsx` and `DayDial.kt` draw the same thing, and so do `Backdrop.tsx` and `Backdrop.kt`; change both together.

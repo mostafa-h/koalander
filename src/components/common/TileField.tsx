@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { themedStyles } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
-import { AppText } from '../common/AppText';
+import { AppText } from './AppText';
 
 interface Props<T> {
   label: string;
@@ -40,6 +40,6 @@ const useStyles = themedStyles((c) => ({
   chosen: { borderColor: c.text },
   sample: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   ink: { color: c.text },
-  accent: { color: c.accent },
+  accent: { color: c.accentInk },
   name: { textAlign: 'center' },
 }));

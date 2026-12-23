@@ -34,6 +34,12 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await button('Next month').click();
     await app.page.getByTestId(`day-${DAY}`).click();
   };
+  const waitUntil = async (isTrue) => {
+    for (let i = 0; !(await isTrue()); i++) {
+      assert.ok(i < 100, 'waited too long');
+      await app.page.waitForTimeout(100);
+    }
+  };
   const launch = async () => {
     app = await target.start();
     app.page.setDefaultTimeout(10000);
@@ -413,6 +419,43 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await back('Clock and date');
     await closeSettings();
     pass('choose the look of each widget in its own tab, remembered after a restart');
+
+    step = 'colors';
+    await button('Settings').click();
+    await app.page.getByRole('radio', { name: 'Light', exact: true }).click();
+    await app.page.getByLabel('Choose colors').click();
+    const paint = () => app.page.getByRole('dialog', { name: 'Colors' });
+    const backdrop = () => app.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const palette = () => paint().getByRole('radiogroup', { name: 'Palette' });
+    await palette().getByRole('radio', { name: 'Concrete & cobalt' }).click();
+    await waitUntil(async () => (await backdrop()) === 'rgb(217, 220, 222)');
+    await paint().getByRole('button', { name: 'Make my own' }).click();
+    await paint().getByLabel('Color code').first().fill('#FFD800');
+    await paint().getByLabel('Color code').last().fill('#777777');
+    await paint().getByText(/hardly stand out/).waitFor();
+    await paint().getByRole('radiogroup', { name: 'Accent' }).getByRole('radio', { name: 'Violet' }).click();
+    await paint().getByText(/hardly stand out/).waitFor({ state: 'detached' });
+    // Only a browser's tab can show another icon.
+    const isWeb = name === 'web';
+    const icons = paint().getByRole('radiogroup', { name: 'App icon' });
+    if (isWeb) await icons.getByRole('radio', { name: 'Cobalt' }).click();
+    else assert.equal(await icons.count(), 0);
+    const isCobalt = () => app.page.evaluate(() => decodeURIComponent(document.querySelector('link[rel="icon"]').href).includes('fill="#2450FF"'));
+    await waitUntil(async () => !isWeb || (await isCobalt()));
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    await waitUntil(async () => (await backdrop()) === 'rgb(255, 216, 0)' && (!isWeb || (await isCobalt())));
+    await button('Settings').click();
+    await app.page.getByLabel('Choose colors').click();
+    await paint().getByRole('button', { name: 'Delete these colors' }).click();
+    await waitUntil(async () => (await backdrop()) === 'rgb(220, 217, 212)');
+    await button('Undo').click();
+    await palette().getByRole('radio', { name: 'My colors', checked: true }).waitFor();
+    await palette().getByRole('radio', { name: 'Stone & orange' }).click();
+    pass('choose a palette, make one, and change the icon, all kept after a restart');
+    await back('Colors');
+    await closeSettings();
 
     step = 'phone layout';
     if (name === 'web') {

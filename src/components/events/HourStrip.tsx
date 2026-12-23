@@ -62,6 +62,6 @@ export function HourStrip({ events, categories, day }: { events: CalendarEvent[]
 const useStyles = themedStyles((c) => ({
   strip: { minHeight: 52, paddingVertical: space.sm },
   hours: { flexDirection: 'row', gap: GAP },
-  now: { position: 'absolute', top: -4, bottom: -4, start: -4, end: -4, borderRadius: radius.pill, borderWidth: 2, borderColor: c.accent },
+  now: { position: 'absolute', top: -4, bottom: -4, start: -4, end: -4, borderRadius: radius.pill, borderWidth: 2, borderColor: c.accentInk },
   label: { width: 24, textAlign: 'center', marginTop: 5 },
 }));

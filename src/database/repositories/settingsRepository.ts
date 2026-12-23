@@ -1,4 +1,7 @@
-import { AGENDA_STYLES, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SURFACES, type Settings } from '@/types/settings';
+import { z } from 'zod';
+
+import { MOST_OWN, type Scheme } from '@/theme/palettes';
+import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SURFACES, type Settings } from '@/types/settings';
 import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
@@ -12,6 +15,19 @@ const THEMES = ['system', 'light', 'dark'] as const;
 const CALENDARS = ['gregorian', 'shamsi'] as const;
 const LANGUAGES = ['en', 'fa'] as const;
 const WEEK_STARTS = [0, 1, 6] as const;
+
+const schemesSchema = z.array(z.object({ id: z.string().startsWith('own-'), paper: z.string(), accent: z.string() })).max(MOST_OWN);
+
+function readSchemes(text: string | undefined): Scheme[] {
+  try {
+    return schemesSchema.parse(JSON.parse(text ?? '[]')).flatMap(({ id, ...pair }) => {
+      const [paper, accent] = [readColor(pair.paper), readColor(pair.accent)];
+      return paper && accent ? [{ id, paper, accent }] : [];
+    });
+  } catch {
+    return [];
+  }
+}
 
 export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
   return {
@@ -44,12 +60,15 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         clockStyle: CLOCK_STYLES.find((style) => style === stored.get('clockStyle')) ?? DEFAULT_SETTINGS.clockStyle,
         dayStyle: DAY_STYLES.find((style) => style === stored.get('dayStyle')) ?? DEFAULT_SETTINGS.dayStyle,
         dayPlans: stored.get('dayPlans') === 'true',
+        scheme: stored.get('scheme') ?? DEFAULT_SETTINGS.scheme,
+        ownSchemes: readSchemes(stored.get('ownSchemes')),
+        appIcon: APP_ICONS.find((id) => id === stored.get('appIcon')) ?? DEFAULT_SETTINGS.appIcon,
       };
     },
     save(settings) {
       return driver.transaction(async (tx) => {
         for (const [key, value] of Object.entries(settings)) {
-          await tx.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, String(value)]);
+          await tx.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)]);
         }
       });
     },

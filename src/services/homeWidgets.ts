@@ -23,7 +23,7 @@ export interface WidgetConfig {
   words: { narrowWeekdays: readonly string[]; otherMonths: readonly string[]; weekStart: number; nothingPlanned: string; allDone: string; more: string; daysLeft: string };
   /** Only what the person chose to show. */
   plans: Record<DayKey, WidgetPlan[]>;
-  day: { style: string; face: string; size: number; swipes: boolean; surface: string; background: string | null; text: string | null; ring: string | null; toEdge: boolean };
+  day: { style: string; face: string; size: number; swipes: boolean; surface: string; background: string | null; text: string | null; ring: string | null; accent: string; toEdge: boolean };
 }
 
 /** Takes a `WidgetConfig` as JSON. Only Android has home screen widgets so far. */

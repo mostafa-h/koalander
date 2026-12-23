@@ -5,6 +5,9 @@
 ### Added
 - Bold look built around one large date and a grid of dots showing days gone and days ahead.
 - Main screen for one hand: all buttons along the top edge, the calendar along the bottom, the chosen date on top of it and the day's events in between.
+- The app's colors can be changed: ten palettes of a neutral with one bold accent, and up to twelve of your own. All other shades follow from those two, for light and dark, and stay readable.
+- Thirteen app icons to choose from on Android, and for the tab in a browser.
+- The date widget uses the app's accent unless it has a color of its own.
 - Ten new widget styles. Time: one line, minute dots, orbit, hands, and with the week, all with the date. Date: big number, month, two calendars, agenda and year.
 - The date widget can show the day's events and occasions. This is off until chosen, because a home screen can be read by others. What is over disappears.
 - Two designs for the events of a day: start times set as large as a headline, or the hours of the day as circles. Settings switch between them.

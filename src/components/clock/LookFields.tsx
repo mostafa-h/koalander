@@ -6,7 +6,7 @@ import { SIZES, SURFACES, type Size, type Surface } from '@/types/settings';
 
 import { AppText } from '../common/AppText';
 import { Segmented } from '../common/Segmented';
-import { ColorField } from './ColorField';
+import { ColorField } from '../common/ColorField';
 
 export function SizeField({ value, onChange }: { value: Size; onChange: (size: Size) => void }) {
   const t = useStrings();

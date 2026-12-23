@@ -16,6 +16,7 @@
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
       "expo-router",
+      "./modules/app-icon/app.plugin.js",
       "expo-sqlite",
       ["expo-font", { "android": { "fonts": [
         "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",

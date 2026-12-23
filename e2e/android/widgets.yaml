@@ -8,10 +8,15 @@ appId: app.koalander
 - tapOn: 'Open clock and date'
 - scrollUntilVisible: { element: 'Add clock to home screen', direction: DOWN }
 - takeScreenshot: maestro-debug/clock-screen
+# A tap while the page still moves only stops it
+- waitForAnimationToEnd
 - tapOn: 'Add clock to home screen'
+- extendedWaitUntil: { visible: '(?i)add( to home screen| automatically)?', timeout: 4000 }
 - tapOn: '(?i)add( to home screen| automatically)?'
 - scrollUntilVisible: { element: 'Add day to home screen', direction: DOWN }
+- waitForAnimationToEnd
 - tapOn: 'Add day to home screen'
+- extendedWaitUntil: { visible: '(?i)add( to home screen| automatically)?', timeout: 4000 }
 - tapOn: '(?i)add( to home screen| automatically)?'
 - pressKey: Home
 - extendedWaitUntil: { visible: '\d{4}', timeout: 15000 }

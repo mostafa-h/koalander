@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeInDown, FadeOut, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useToastStore } from '@/store/toastStore';
@@ -28,7 +27,8 @@ export function ToastHost() {
   return (
     <View pointerEvents="box-none" style={[styles.host, { bottom: bottom + 84 }]}>
       {toast && (
-        <Animated.View key={toast.id} entering={FadeInDown.duration(200).reduceMotion(ReduceMotion.System)} exiting={FadeOut.duration(150)} style={styles.toast} accessibilityLiveRegion="polite" role="status">
+        // Not faded in: a message with Undo must be readable even if an animation is lost while a screen closes.
+        <View key={toast.id} style={styles.toast} accessibilityLiveRegion="polite" role="status">
           <AppText variant="label" style={styles.message}>{toast.message}</AppText>
           {toast.action && (
             <Pressable
@@ -42,7 +42,7 @@ export function ToastHost() {
               <AppText variant="label" style={styles.actionText}>{toast.action.label}</AppText>
             </Pressable>
           )}
-        </Animated.View>
+        </View>
       )}
     </View>
   );

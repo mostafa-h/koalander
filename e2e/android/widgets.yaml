@@ -6,6 +6,9 @@ appId: app.koalander
 - tapOn: 'Profile'
 - scrollUntilVisible: { element: 'Open clock and date', direction: DOWN }
 - tapOn: 'Open clock and date'
+# Another font means another widget layout. Centered, to be clear of the navigation bar
+- scrollUntilVisible: { element: 'Bitcount', direction: DOWN, centerElement: true }
+- tapOn: 'Bitcount'
 - scrollUntilVisible: { element: 'Add clock to home screen', direction: DOWN }
 - takeScreenshot: maestro-debug/clock-screen
 - tapOn: 'Add clock to home screen'

@@ -397,13 +397,25 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       assert.ok(heading.y + heading.height < Math.min(...days), 'the date is on top of the calendar');
       assert.ok(Math.max(...days) > 844 - 70, 'the calendar is along the bottom edge');
       await button('Settings').click();
+      await app.page.getByRole('radio', { name: 'Hours as circles' }).click();
       const sound = app.page.getByRole('switch', { name: 'Pop when the days appear' });
       assert.equal(await sound.isChecked(), true);
       await sound.click();
       await app.page.waitForFunction(() => document.querySelector('[role=switch]').checked === false);
       await closeSettings();
+      // Tomorrow has the event made in Persian.
+      await app.page.keyboard.press('t');
+      await app.page.keyboard.press('ArrowRight');
+      await row(/^می‌روم کتابخانه, (18:45 to 19:45|6:45 PM to 7:45 PM)/).waitFor();
+      await app.page.getByTestId('hours').waitFor();
+      await button('Settings').click();
+      await app.page.getByRole('radio', { name: 'Big times' }).click();
+      await closeSettings();
+      await app.page.getByTestId('hours').waitFor({ state: 'detached' });
+      await row(/^می‌روم کتابخانه/).getByText('45', { exact: true }).waitFor();
+      await app.page.keyboard.press('t');
       await app.page.setViewportSize(wide);
-      pass('buttons on top and the calendar below on a phone, and the pop sound can be turned off');
+      pass('buttons on top and the calendar below on a phone, both designs for events, and the pop sound turned off');
     }
 
     if (name === 'web') {

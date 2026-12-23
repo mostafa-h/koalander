@@ -3,7 +3,7 @@ import type { CalendarEvent, DayKey } from '@/types/event';
 import { eventSpan } from '@/utils/calendar';
 import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
 import { toDayKey } from '@/utils/days';
-import { formatTime } from '@/utils/time';
+import { formatTime, minutesOf } from '@/utils/time';
 
 /** The time column in the agenda, as seen from one particular day. */
 export function timeOnDay(event: CalendarEvent, day: DayKey, hour24: boolean, language: Language): { start: string; end: string | null } {
@@ -16,6 +16,20 @@ export function timeOnDay(event: CalendarEvent, day: DayKey, hour24: boolean, la
   if (day === first) return { start, end: null };
   if (day === last) return { start: t.until, end };
   return { start: t.allDay, end: null };
+}
+
+/** The start of an event in parts, to be set large. Null when it does not begin at a time on that day. */
+export function clockOnDay(event: CalendarEvent, day: DayKey, hour24: boolean, { digits, am, pm }: Language): { hour: string; minute: string; half: string | null } | null {
+  if (event.isAllDay || eventSpan(event).first !== day) return null;
+  const minutes = minutesOf(event.startAt);
+  const hour = Math.floor(minutes / 60);
+  return { hour: digits(hour24 ? hour : hour % 12 || 12), minute: digits(String(minutes % 60).padStart(2, '0')), half: hour24 ? null : hour < 12 ? am : pm };
+}
+
+/** An event of a day, read aloud. */
+export function spokenEvent(event: CalendarEvent, day: DayKey, hour24: boolean, language: Language, category: string | undefined): string {
+  const { start, end } = timeOnDay(event, day, hour24, language);
+  return [event.title, start + (end ? ` ${language.t.to} ${end}` : ''), category].filter(Boolean).join(language.listSeparator);
 }
 
 /** One or two lines describing when an event happens. */

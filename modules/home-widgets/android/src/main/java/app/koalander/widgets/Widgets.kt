@@ -57,7 +57,14 @@ abstract class SizedWidget : AppWidgetProvider() {
   }
 
   protected fun RemoteViews.openAppOnTap(context: Context) {
-    val open = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    val open = appIntent(context) ?: return
     setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
   }
+}
+
+/** Opens the app itself, not one of its icons: those come and go with the chosen color. */
+internal fun appIntent(context: Context): Intent? = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+  val entry = component ?: return@apply
+  @Suppress("DEPRECATION")
+  context.packageManager.getActivityInfo(entry, 0).targetActivity?.let { setClassName(entry.packageName, it) }
 }

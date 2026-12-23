@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { ClockFace, DayFace } from '@/features/clock/clockFace';
 import { useStrings } from '@/i18n/LanguageProvider';
 
-import { TileField } from './TileField';
+import { TileField } from '../common/TileField';
 
 interface Props<F> {
   faces: readonly F[];

@@ -4,12 +4,12 @@ import { Platform, Text, View } from 'react-native';
 
 import { Backdrop } from '@/components/clock/Backdrop';
 import { BigClock, ClockDigits } from '@/components/clock/BigClock';
-import { ColorField } from '@/components/clock/ColorField';
+import { ColorField } from '@/components/common/ColorField';
 import { DayDial } from '@/components/clock/DayDial';
 import { DayFaceView } from '@/components/clock/DayFaces';
 import { FontField } from '@/components/clock/FontField';
 import { BackgroundField, SizeField } from '@/components/clock/LookFields';
-import { TileField } from '@/components/clock/TileField';
+import { TileField } from '@/components/common/TileField';
 import { TimeFace } from '@/components/clock/TimeFace';
 import { Wallpaper } from '@/components/clock/Wallpaper';
 import { AppText } from '@/components/common/AppText';
@@ -19,12 +19,13 @@ import { Segmented } from '@/components/common/Segmented';
 import { ThemedSwitch } from '@/components/common/ThemedSwitch';
 import { useApp } from '@/features/app/AppProvider';
 import { canSwipe, CLOCK_RATIO, CLOCK_SCALE, clockFace, DAY_FIT, dayFace, dayFontFamily, type ClockFace, type DayFace } from '@/features/clock/clockFace';
-import { ACCENT, clockCard, dayCard, dayInk } from '@/features/clock/dayInk';
+import { clockCard, dayCard, dayInk } from '@/features/clock/dayInk';
 import { useWidgetPlans } from '@/features/clock/useWidgetPlans';
 import { stillAhead, type WidgetPlan } from '@/features/clock/widgetPlans';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { addWidget, canAddWidgets, type WidgetKind } from '@/services/homeWidgets';
 import { useToastStore } from '@/store/toastStore';
+import { accentOnCard } from '@/theme/palettes';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import type { DayKey } from '@/types/event';
@@ -119,7 +120,7 @@ function DayTab() {
               plans={plansOn(today)}
               hasPlans={(day) => (plans[day] ?? []).length > 0}
               ink={dayInk(daySurface, dayBackground, dayText) ?? (isDark ? '#F0EEEA' : '#2B2B2B')}
-              accent={settings.dayRing ?? ACCENT}
+              accent={settings.dayRing ?? accentOnCard(colors.accent)}
               behind={daySurface === 'clear' || daySurface === 'glass' ? '#33415C' : card}
             />
           </View>

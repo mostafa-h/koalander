@@ -6,12 +6,17 @@ import { themedStyles } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { readColor } from '@/utils/color';
 
-import { AppText } from '../common/AppText';
-import { TextField } from '../common/TextField';
+import { AppText } from './AppText';
+import { TextField } from './TextField';
 
 const SWATCHES = ['#FAF9E0', '#FFFFFF', '#1A1A1A', '#F4653B', '#F2B632', '#95C13D', '#2FA58E', '#3E8EDE', '#8E6BD8', '#E3597F'];
 
-type Props = { label: string } & (
+export interface Swatch {
+  color: string;
+  name: string;
+}
+
+type Props = { label: string; swatches?: readonly Swatch[] } & (
   | { value: string; allowsAuto?: false; onChange: (color: string) => void }
   /** `null` lets the app choose. */
   | { value: string | null; allowsAuto: true; onChange: (color: string | null) => void }
@@ -23,6 +28,7 @@ export function ColorField(props: Props) {
   const styles = useStyles();
   const t = useStrings();
   const [draft, setDraft] = useState<string | null>(null);
+  const swatches = props.swatches ?? SWATCHES.map((color, index) => ({ color, name: t.colorNames[index] ?? color }));
   const isWrong = draft !== null && readColor(draft) === null;
   return (
     <View style={styles.field}>
@@ -44,12 +50,12 @@ export function ColorField(props: Props) {
             </View>
           </Pressable>
         )}
-        {SWATCHES.map((color, index) => (
+        {swatches.map(({ color, name }) => (
           <Pressable
             key={color}
             role="radio"
             aria-checked={color === value}
-            accessibilityLabel={t.colorNames[index]}
+            accessibilityLabel={name}
             onPress={() => {
               setDraft(null);
               props.onChange(color);

@@ -1,0 +1,12 @@
+[
+  { "id": "orange", "paper": "#DCD9D4", "accent": "#F4653B" },
+  { "id": "blaze", "paper": "#F4F3F0", "accent": "#FF4F00" },
+  { "id": "cobalt", "paper": "#D9DCDE", "accent": "#2450FF" },
+  { "id": "lime", "paper": "#E4E3DA", "accent": "#B5E000" },
+  { "id": "red", "paper": "#FAFAFA", "accent": "#E4002B" },
+  { "id": "violet", "paper": "#E2E1E7", "accent": "#7A3CFF" },
+  { "id": "emerald", "paper": "#E9E2D3", "accent": "#00A36C" },
+  { "id": "pink", "paper": "#E0D9D6", "accent": "#FF2E7E" },
+  { "id": "yellow", "paper": "#DEE1E0", "accent": "#FFC400" },
+  { "id": "sky", "paper": "#E6E6E3", "accent": "#00B5D8" }
+]

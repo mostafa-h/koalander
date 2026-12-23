@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const icons = require('../assets/icons.json');
 const koala = require('../assets/koala.json');
 
 const assets = path.join(__dirname, '..', 'assets');
@@ -40,6 +41,53 @@ const square = (style, size, background, corner = 0) => {
 };
 
 const onMoss = { line: INK, fill: CREAM, nose: ORANGE, ring: SAGE };
+
+/** The other icons to choose from, as Android's own kind of vector. */
+const androidOval = ([x, y, rx, ry = rx], look) => `<path ${look} android:pathData="M${x - rx},${y}a${rx},${ry} 0 1,0 ${2 * rx},0a${rx},${ry} 0 1,0 ${-2 * rx},0z"/>`;
+const androidIcon = ({ ring, nose, now }) => {
+  const scale = 560 / 616;
+  const stroke = (color, width = 11) => `android:strokeColor="${color}" android:strokeWidth="${width}" android:strokeLineCap="round" android:strokeLineJoin="round"`;
+  const fill = (color) => `android:fillColor="${color}"`;
+  const [x, y, rx, ry, turn] = koala.nose;
+  return `<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="1000" android:viewportHeight="1000">
+  <group android:scaleX="${scale}" android:scaleY="${scale}" android:translateX="${500 - 540 * scale}" android:translateY="${500 - 374 * scale}">
+    ${androidOval(koala.ring, stroke(ring, 14))}
+    ${androidOval(koala.now, `${fill(now)} ${stroke(INK)}`)}
+    <path ${fill(CREAM)} ${stroke(INK)} android:pathData="${koala.ear}"/>
+    <path ${fill(CREAM)} android:pathData="${koala.body}"/>
+    <path ${stroke(INK)} android:pathData="${[...koala.lines, ...koala.fur].join(' ')}"/>
+    ${koala.eyes.map((eye) => androidOval(eye.slice(0, 4), fill(INK))).join('\n    ')}
+    <group android:pivotX="${x}" android:pivotY="${y}" android:rotation="${turn}">${androidOval([x, y, rx, ry], fill(nose))}</group>
+  </group>
+</vector>
+`;
+};
+const HEAD = '<?xml version="1.0" encoding="utf-8"?>\n';
+const ANDROID = 'xmlns:android="http://schemas.android.com/apk/res/android"';
+const writeAndroidIcons = () => {
+  const res = path.join(__dirname, '..', 'modules/app-icon/android/src/main/res');
+  const write = (name, text) => {
+    fs.mkdirSync(path.dirname(path.join(res, name)), { recursive: true });
+    fs.writeFileSync(path.join(res, name), text);
+  };
+  // The first is the app's own icon, which Expo makes from the pictures below.
+  for (const icon of icons.slice(1)) {
+    write(`drawable/icon_${icon.id}_koala.xml`, HEAD + androidIcon(icon));
+    write(`drawable/icon_${icon.id}_back.xml`, `${HEAD}<shape ${ANDROID} android:shape="rectangle"><solid android:color="${icon.back}"/></shape>\n`);
+    write(`mipmap-anydpi-v26/icon_${icon.id}.xml`, `${HEAD}<adaptive-icon ${ANDROID}>
+  <background android:drawable="@drawable/icon_${icon.id}_back"/>
+  <foreground android:drawable="@drawable/icon_${icon.id}_koala"/>
+  <monochrome android:drawable="@drawable/icon_monochrome"/>
+</adaptive-icon>\n`);
+    // Android 7 has no adaptive icons.
+    write(`mipmap-anydpi/icon_${icon.id}.xml`, `${HEAD}<layer-list ${ANDROID}>
+  <item><shape android:shape="oval"><solid android:color="${icon.back}"/><size android:width="108dp" android:height="108dp"/></shape></item>
+  <item android:drawable="@drawable/icon_${icon.id}_koala"/>
+</layer-list>\n`);
+  }
+  fs.mkdirSync(path.join(res, 'drawable-xxxhdpi'), { recursive: true });
+};
+
 const vectors = {
   'logo.svg': logo({ line: INK }),
   'logo-white.svg': logo({ line: CREAM }),
@@ -54,11 +102,13 @@ const images = [
   ['splash-dark.png', square({ line: CREAM, nose: ORANGE }, 900), 480],
   ['favicon.png', square({ ...onMoss, small: true }, 860, MOSS, 220), 64],
   ['desktop-icon.png', square(onMoss, 780, MOSS, 220), 1024],
+  ['../modules/app-icon/android/src/main/res/drawable-xxxhdpi/icon_monochrome.png', square({ line: '#FFFFFF', now: '#FFFFFF' }, 560), 432],
   ['../public/icon-192.png', square(onMoss, 780, MOSS), 192],
   ['../public/icon-512.png', square(onMoss, 780, MOSS), 512],
 ];
 
 (async () => {
+  writeAndroidIcons();
   for (const [name, markup] of Object.entries(vectors)) fs.writeFileSync(path.join(assets, name), markup);
   const browser = await chromium.launch();
   for (const [name, markup, size] of images) {

@@ -1,30 +1,32 @@
-import { createContext, useContext, type PropsWithChildren } from 'react';
+import { createContext, useContext, useMemo, type PropsWithChildren } from 'react';
 import { StyleSheet, useColorScheme, useWindowDimensions, type TextStyle, type ViewStyle } from 'react-native';
 
 import type { ThemePreference } from '@/types/settings';
 
-import { darkPalette, lightPalette, WIDE_WIDTH, type Palette } from './tokens';
+import { DEFAULT_SCHEME, findScheme, paletteOf, type Scheme } from './palettes';
+import { lightPalette, WIDE_WIDTH, type Palette } from './tokens';
 
 interface Theme {
   colors: Palette;
   isDark: boolean;
 }
 
-const LIGHT: Theme = { colors: lightPalette, isDark: false };
-const DARK: Theme = { colors: darkPalette, isDark: true };
-const ThemeContext = createContext<Theme>(LIGHT);
+const ThemeContext = createContext<Theme>({ colors: lightPalette, isDark: false });
+const OWN = findScheme(DEFAULT_SCHEME, []);
 
-export function ThemeProvider({ preference, children }: PropsWithChildren<{ preference: ThemePreference }>) {
+export function ThemeProvider({ preference, scheme = OWN, children }: PropsWithChildren<{ preference: ThemePreference; scheme?: Scheme }>) {
   const system = useColorScheme();
   const isDark = preference === 'system' ? system === 'dark' : preference === 'dark';
-  return <ThemeContext.Provider value={isDark ? DARK : LIGHT}>{children}</ThemeContext.Provider>;
+  const { id, paper, accent } = scheme;
+  const theme = useMemo(() => ({ colors: paletteOf({ id, paper, accent }, isDark), isDark }), [id, paper, accent, isDark]);
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = (): Theme => useContext(ThemeContext);
 
 /** Builds a StyleSheet once per palette, shared by every component that uses it. */
 export function themedStyles<T extends Record<string, ViewStyle | TextStyle>>(build: (colors: Palette) => T): () => T {
-  const cache = new Map<Palette, T>();
+  const cache = new WeakMap<Palette, T>();
   return function useThemedStyles() {
     const { colors } = useTheme();
     let styles = cache.get(colors);

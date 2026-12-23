@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
@@ -76,7 +75,7 @@ class DayWidget : SizedWidget() {
     @Suppress("DEPRECATION")
     views.setRemoteAdapter(R.id.cards, cards)
     views.setDisplayedChild(R.id.cards, 0)
-    context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+    appIntent(context)?.let {
       views.setPendingIntentTemplate(R.id.cards, PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
     return views
@@ -88,8 +87,6 @@ class DayWidget : SizedWidget() {
     /** Keeps the pictures well within what Android accepts from a widget. */
     private const val MOST_PIXELS = 900 * 900
     private const val PLAN_OVER = "app.koalander.widgets.PLAN_OVER"
-    /** The app's own orange. */
-    private val ACCENT = Color.parseColor("#F4653B")
     private const val TURN = "app.koalander.widgets.TURN"
     private const val RETURN = "app.koalander.widgets.RETURN"
     private const val DAYS = "days"
@@ -103,7 +100,7 @@ class DayWidget : SizedWidget() {
       if (style.style != "dial") {
         val sketch = DayFaces(context, config, day, widthDp, heightDp, maxPixels).draw()
         return RemoteViews(context.packageName, R.layout.widget_day_plain).apply {
-          sketch.applyTo(this, R.id.dial, R.id.ring, R.id.top, style.text, style.ring ?: ACCENT)
+          sketch.applyTo(this, R.id.dial, R.id.ring, R.id.top, style.text, style.ring ?: style.accent)
           style.backdrop.applyTo(this, context, widthDp, heightDp)
           setContentDescription(R.id.dial, config.describeWithPlans(day))
         }

@@ -8,6 +8,8 @@ export interface Palette {
   /** The chosen day. On the background it is only strong enough for very large type. */
   accent: string;
   onAccent: string;
+  /** The accent for letters and thin lines: the text color where the accent would be too faint. */
+  accentInk: string;
   /** Days still to come. */
   secondary: string;
   text: string;
@@ -25,6 +27,7 @@ export const lightPalette: Palette = {
   onPrimary: '#F3F1ED',
   accent: '#F4653B',
   onAccent: '#1A1A1A',
+  accentInk: '#F4653B',
   secondary: '#CBC8BF',
   text: '#1A1A1A',
   muted: '#5F574A',
@@ -41,6 +44,7 @@ export const darkPalette: Palette = {
   onPrimary: '#171716',
   accent: '#F4653B',
   onAccent: '#171716',
+  accentInk: '#F4653B',
   secondary: '#383633',
   text: '#EAE7E1',
   muted: '#A8A195',

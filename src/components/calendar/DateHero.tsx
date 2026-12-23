@@ -43,7 +43,7 @@ export function DateHero({ day, isToday, calendar, numeralSize }: Props) {
 }
 
 const useStyles = themedStyles((c) => ({
-  numeral: { fontFamily: font.heading, color: c.accent, includeFontPadding: false, marginStart: -2 },
+  numeral: { fontFamily: font.heading, color: c.accentInk, includeFontPadding: false, marginStart: -2 },
   names: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.md, marginTop: space.xs },
   month: { flexShrink: 1 },
   weekday: { alignItems: 'flex-end' },

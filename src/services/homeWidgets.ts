@@ -5,6 +5,8 @@ export interface WidgetConfig {
   language: string;
   months: readonly string[];
   weekdays: readonly string[];
+  /** Names the widget's layout. */
+  clockFace: string;
   clockColor: string;
   dotColor: string;
   day: { surface: string; background: string | null; text: string | null; ring: string | null; toEdge: boolean };

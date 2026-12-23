@@ -4,6 +4,9 @@ export type WeekStart = 0 | 1 | 6;
 export type CalendarId = 'gregorian' | 'shamsi';
 export type LanguageId = 'en' | 'fa';
 
+/** Faces of the big clock. Each is a font file and a widget layout named `clock_…`. */
+export const CLOCK_FONTS = ['aladin', 'arizonia', 'imperial', 'bitcount', 'latin'] as const;
+export type ClockFont = (typeof CLOCK_FONTS)[number];
 export type DaySurface = 'solid' | 'glass' | 'clear';
 
 export interface Settings {
@@ -16,6 +19,8 @@ export interface Settings {
   /** Show ready-made occasions of each calendar. */
   iranianOccasions: boolean;
   internationalOccasions: boolean;
+  /** `null` follows the language: Aladin, or Persian digits. */
+  clockFont: ClockFont | null;
   /** Colors of the big clock, as `#RRGGBB`. */
   clockColor: string;
   clockDotColor: string;
@@ -28,4 +33,4 @@ export interface Settings {
   dayToEdge: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false };

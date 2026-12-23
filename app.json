@@ -26,6 +26,10 @@
         "./node_modules/@expo-google-fonts/vazirmatn/500Medium/Vazirmatn_500Medium.ttf",
         "./node_modules/@expo-google-fonts/vazirmatn/600SemiBold/Vazirmatn_600SemiBold.ttf",
         "./node_modules/@expo-google-fonts/vazirmatn/700Bold/Vazirmatn_700Bold.ttf",
+        "./modules/home-widgets/android/src/main/res/font/clock_aladin.ttf",
+        "./modules/home-widgets/android/src/main/res/font/clock_arizonia.ttf",
+        "./modules/home-widgets/android/src/main/res/font/clock_bitcount.ttf",
+        "./modules/home-widgets/android/src/main/res/font/clock_imperial.ttf",
         "./modules/home-widgets/android/src/main/res/font/clock_latin.ttf",
         "./modules/home-widgets/android/src/main/res/font/clock_persian.ttf",
         "./modules/home-widgets/android/src/main/res/font/dial_latin.ttf"

@@ -10,6 +10,7 @@
 - Occasions: your own yearly days in either calendar, plus optional Iranian and international sets.
 - Occasions from a file or a service, in a documented JSON format; services update themselves.
 - Clock and date screen: a big clock in colors of your choice, and a dial of days. On Android, both are home screen widgets that can be resized.
+- Fonts for the clock: Aladin (the default), Arizonia, Imperial Script, Bitcount and Abril Fatface, plus one with Persian digits.
 - Day dial styles: solid, glass or transparent, with chosen colors for background, text and ring, and an option to reach the edge of the screen.
 - Logo and icons, drawn as SVG: a koala holding the ring of the day, with an orange dot for now.
 - Day agenda with all-day, timed and multi-day events.

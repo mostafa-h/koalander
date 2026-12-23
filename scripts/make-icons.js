@@ -15,14 +15,15 @@ const ellipse = ([x, y, rx, ry, turn], fill) => `<ellipse cx="${x}" cy="${y}" rx
 const circle = ([x, y, r], look) => `<circle cx="${x}" cy="${y}" r="${r}" ${look}/>`;
 /** `small` thickens the lines and leaves out the folds of the ears, which would turn to noise. */
 const draw = ({ line, fill = 'none', nose = line, ring = line, now = ORANGE, small = false }) => {
-  // Without a fill, what is behind the koala must be cut away instead of covered.
+  // Without a fill, what is behind the koala must be cut away instead of covered. With one, cutting would leave a seam.
+  const cut = fill === 'none';
   const hide = (id, shapes) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><rect width="1000" height="1000" fill="#fff"/>${shapes.map((d) => `<path d="${d}" fill="#000" stroke="none"/>`).join('')}</mask>`;
   return `
   <g fill="none" stroke="${line}" stroke-width="${small ? 17 : 11}" stroke-linecap="round" stroke-linejoin="round">
-    ${hide('behind', [koala.ear, koala.body])}${hide('head', [koala.body])}
-    <g mask="url(#behind)">${circle(koala.ring, `stroke="${ring}" stroke-width="${small ? 22 : 14}"`)}</g>
+    ${cut ? hide('behind', [koala.ear, koala.body]) + hide('head', [koala.body]) : ''}
+    <g${cut ? ' mask="url(#behind)"' : ''}>${circle(koala.ring, `stroke="${ring}" stroke-width="${small ? 22 : 14}"`)}</g>
     ${circle(small ? [...koala.now.slice(0, 2), koala.now[2] * 1.3] : koala.now, `fill="${now}"${now === line ? '' : ` stroke="${ring === line ? 'none' : line}"`}`)}
-    <path d="${koala.ear}" fill="${fill}" mask="url(#head)"/>
+    <path d="${koala.ear}" fill="${fill}"${cut ? ' mask="url(#head)"' : ''}/>
     <path d="${koala.body}" fill="${fill}" stroke="none"/>
     ${[...koala.lines, ...(small ? [] : koala.fur)].map((d) => `<path d="${d}"/>`).join('\n    ')}
   </g>

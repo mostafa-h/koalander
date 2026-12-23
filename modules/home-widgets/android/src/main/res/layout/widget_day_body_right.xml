@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The dial stays against the side it enters from, whatever the real size. -->
+<!-- The dial stays against the side it enters from, whatever the real size. The zones over its dates turn it. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
-  <ImageView android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_card" android:importantForAccessibility="no" />
-  <ImageView android:id="@+id/shine" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_shine" android:visibility="gone" android:importantForAccessibility="no" />
+  <include layout="@layout/widget_backdrop" />
   <ImageView android:id="@+id/ring" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="right|center_vertical" android:adjustViewBounds="true" android:tint="@color/widget_ink" android:importantForAccessibility="no" />
   <ImageView android:id="@+id/dial" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_gravity="right|center_vertical" android:adjustViewBounds="true" android:tint="@color/widget_ink" />
+  <LinearLayout android:id="@+id/zones" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:layoutDirection="ltr" android:baselineAligned="false" android:visibility="gone">
+    <FrameLayout android:id="@+id/aside" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="40" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="60" android:orientation="vertical">
+      <FrameLayout android:id="@+id/before2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="131" />
+      <FrameLayout android:id="@+id/before1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="141" />
+      <FrameLayout android:id="@+id/center" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="156" />
+      <FrameLayout android:id="@+id/after1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="141" />
+      <FrameLayout android:id="@+id/after2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="131" />
+    </LinearLayout>
+  </LinearLayout>
 </merge>

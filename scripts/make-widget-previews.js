@@ -12,7 +12,9 @@ const out = path.join(__dirname, '../modules/home-widgets/android/src/main/res/d
   await clock.waitFor();
   await app.page.waitForTimeout(500);
   await clock.locator('..').screenshot({ path: path.join(out, 'preview_clock.png'), omitBackground: true });
-  await app.page.getByRole('img', { name: /March/ }).screenshot({ path: path.join(out, 'preview_day.png') });
+  await app.page.getByRole('tab', { name: 'Date' }).click();
+  await app.page.waitForTimeout(300);
+  await app.page.getByRole('slider').locator('../..').screenshot({ path: path.join(out, 'preview_day.png') });
   await app.stop();
   target.dispose();
 })();

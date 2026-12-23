@@ -5,9 +5,16 @@ export type CalendarId = 'gregorian' | 'shamsi';
 export type LanguageId = 'en' | 'fa';
 
 /** Faces of the big clock. Each is a font file and a widget layout named `clock_…`. */
-export const CLOCK_FONTS = ['aladin', 'arizonia', 'imperial', 'bitcount', 'latin'] as const;
+export const CLOCK_FONTS = ['aladin', 'arizonia', 'imperial', 'bitcount', 'koalander', 'latin'] as const;
 export type ClockFont = (typeof CLOCK_FONTS)[number];
-export type DaySurface = 'solid' | 'glass' | 'clear';
+/** Numbers of the day dial: those of the clock, or the app's own letters. */
+export const DAY_FONTS = ['inter', ...CLOCK_FONTS] as const;
+export type DayFont = (typeof DAY_FONTS)[number];
+/** What lies behind a widget. */
+export const SURFACES = ['solid', 'glass', 'frost', 'clear'] as const;
+export type Surface = (typeof SURFACES)[number];
+export const SIZES = ['small', 'medium', 'large', 'largest'] as const;
+export type Size = (typeof SIZES)[number];
 
 export interface Settings {
   theme: ThemePreference;
@@ -21,16 +28,24 @@ export interface Settings {
   internationalOccasions: boolean;
   /** `null` follows the language: Aladin, or Persian digits. */
   clockFont: ClockFont | null;
+  clockSize: Size;
+  clockSurface: Surface;
+  /** `null` is chosen to suit the digits. */
+  clockBackground: string | null;
   /** Colors of the big clock, as `#RRGGBB`. */
   clockColor: string;
   clockDotColor: string;
   /** The day dial. A color of `null` follows the rest of the look. */
-  daySurface: DaySurface;
+  dayFont: DayFont | null;
+  daySize: Size;
+  daySurface: Surface;
   dayBackground: string | null;
   dayText: string | null;
   dayRing: string | null;
   /** Android: reach past the widget, toward the edge of the screen. */
   dayToEdge: boolean;
+  /** Android: days are cards to swipe through, instead of dates to tap. */
+  daySwipes: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false };

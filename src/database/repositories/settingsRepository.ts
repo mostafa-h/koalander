@@ -1,4 +1,4 @@
-import { CLOCK_FONTS, DEFAULT_SETTINGS, type Settings } from '@/types/settings';
+import { CLOCK_FONTS, DAY_FONTS, DEFAULT_SETTINGS, SIZES, SURFACES, type Settings } from '@/types/settings';
 import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
@@ -11,7 +11,6 @@ export interface SettingsRepository {
 const THEMES = ['system', 'light', 'dark'] as const;
 const CALENDARS = ['gregorian', 'shamsi'] as const;
 const LANGUAGES = ['en', 'fa'] as const;
-const SURFACES = ['solid', 'glass', 'clear'] as const;
 const WEEK_STARTS = [0, 1, 6] as const;
 
 export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
@@ -27,13 +26,19 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         iranianOccasions: stored.get('iranianOccasions') === 'true',
         internationalOccasions: stored.get('internationalOccasions') === 'true',
         clockFont: CLOCK_FONTS.find((font) => font === stored.get('clockFont')) ?? DEFAULT_SETTINGS.clockFont,
+        clockSize: SIZES.find((size) => size === stored.get('clockSize')) ?? DEFAULT_SETTINGS.clockSize,
+        clockSurface: SURFACES.find((surface) => surface === stored.get('clockSurface')) ?? DEFAULT_SETTINGS.clockSurface,
+        clockBackground: readColor(stored.get('clockBackground') ?? ''),
         clockColor: readColor(stored.get('clockColor') ?? '') ?? DEFAULT_SETTINGS.clockColor,
         clockDotColor: readColor(stored.get('clockDotColor') ?? '') ?? DEFAULT_SETTINGS.clockDotColor,
+        dayFont: DAY_FONTS.find((font) => font === stored.get('dayFont')) ?? DEFAULT_SETTINGS.dayFont,
+        daySize: SIZES.find((size) => size === stored.get('daySize')) ?? DEFAULT_SETTINGS.daySize,
         daySurface: SURFACES.find((surface) => surface === stored.get('daySurface')) ?? DEFAULT_SETTINGS.daySurface,
         dayBackground: readColor(stored.get('dayBackground') ?? ''),
         dayText: readColor(stored.get('dayText') ?? ''),
         dayRing: readColor(stored.get('dayRing') ?? ''),
         dayToEdge: stored.get('dayToEdge') === 'true',
+        daySwipes: stored.get('daySwipes') === 'true',
       };
     },
     save(settings) {

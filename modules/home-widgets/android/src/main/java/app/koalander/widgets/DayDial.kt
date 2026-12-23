@@ -11,21 +11,34 @@ import java.util.Calendar
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
- * Today beside a large circle that carries the days around it. Drawn as two masks, so that the text
+ * A day beside a large circle that carries the days around it. Drawn as two masks, so that the text
  * and the ring can be colored apart. The measures match src/components/clock/DayDial.tsx.
  */
 @TargetApi(Build.VERSION_CODES.O)
-class DayDial(private val context: Context, private val config: WidgetConfig, private val today: Calendar, private val widthDp: Int, heightDp: Int, private val edgeDp: Int) {
-  private val numerals = if (config.isPersian) appFont("Vazirmatn_700Bold") else context.resources.getFont(R.font.dial_latin)
+class DayDial(private val context: Context, private val config: WidgetConfig, private val day: Calendar, private val widthDp: Int, heightDp: Int, private val edgeDp: Int, private val isTurned: Boolean = false, maxPixels: Int) {
+  private val numerals = when (config.day.face ?: if (config.isPersian) "persian" else "inter") {
+    "persian" -> appFont("Vazirmatn_700Bold")
+    "aladin" -> context.resources.getFont(R.font.dial_aladin)
+    "arizonia" -> context.resources.getFont(R.font.dial_arizonia)
+    "imperial" -> context.resources.getFont(R.font.dial_imperial)
+    "bitcount" -> context.resources.getFont(R.font.dial_bitcount)
+    "koalander" -> context.resources.getFont(R.font.dial_koalander)
+    "latin" -> context.resources.getFont(R.font.dial_abril)
+    else -> context.resources.getFont(R.font.dial_latin)
+  }
   private val strong = appFont(if (config.isPersian) "Vazirmatn_600SemiBold" else "Inter_600SemiBold")
   private val plain = appFont(if (config.isPersian) "Vazirmatn_400Regular" else "Inter_400Regular")
-  private val density = min(context.resources.displayMetrics.density, MAX_SIDE / maxOf(widthDp + edgeDp, heightDp, 1).toFloat())
+  private val density = min(context.resources.displayMetrics.density, sqrt(maxPixels.toFloat() / ((widthDp + edgeDp) * heightDp).coerceAtLeast(1)))
   private val width = ((widthDp + edgeDp) * density).toInt().coerceAtLeast(1)
   private val height = (heightDp * density).toInt().coerceAtLeast(1)
   /** The circle always enters from the edge where reading starts. */
   private val side = if (config.isPersian) -1f else 1f
+
+  /** Larger numbers need more room on both sides. */
+  private val more = (config.day.size - 1).coerceAtLeast(0f)
 
   /** The app's own fonts, built in by expo-font (see app.json). */
   private fun appFont(name: String): Typeface = runCatching { Typeface.createFromAsset(context.assets, "fonts/$name.ttf") }.getOrDefault(Typeface.DEFAULT)
@@ -59,51 +72,51 @@ class DayDial(private val context: Context, private val config: WidgetConfig, pr
 
   fun text(): Bitmap = mask { canvas ->
     forEachDay { offset, degrees, x, y ->
-      val isToday = offset == 0
-      val day = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, offset) }
-      val reach = if (isToday) TODAY_REACH else REACH
+      val isCenter = offset == 0
+      val near = (day.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, offset) }
+      val reach = if (isCenter) TODAY_REACH + 65 * more else REACH + 45 * more
       canvas.save()
       canvas.translate(side * (CENTER + reach * x), reach * y)
       canvas.rotate(side * degrees)
       val quiet = if (config.day.text == null) FAINT else FAINT_CHOSEN
-      val paint = text(numerals, if (isToday) TODAY_SIZE else DAY_SIZE, if (isToday) FULL else quiet).apply { textAlign = Paint.Align.CENTER }
-      canvas.drawText(config.digits(config.dateOf(day).day), 0f, paint.textSize * MIDDLE, paint)
+      val paint = text(numerals, (if (isCenter) TODAY_SIZE else DAY_SIZE) * config.day.size, if (isCenter) FULL else quiet).apply { textAlign = Paint.Align.CENTER }
+      canvas.drawText(config.digits(config.dateOf(near).day), 0f, paint.textSize * MIDDLE, paint)
       canvas.restore()
     }
-    val month = config.months[config.dateOf(today).month - 1]
-    val weekday = config.weekdays[today.get(Calendar.DAY_OF_WEEK) - 1]
-    for ((name, font, baseline) in listOf(Triple(month, strong, -6f), Triple(weekday, plain, 28f))) {
-      val paint = text(font, NAME_SIZE, if (font === strong) FULL else MUTED).apply { textAlign = if (config.isPersian) Paint.Align.RIGHT else Paint.Align.LEFT }
-      val room = WIDTH - NAMES - 12f
-      val wide = paint.measureText(name)
-      if (wide > room) paint.textSize *= room / wide
-      canvas.drawText(name, side * NAMES, baseline, paint)
+    val month = config.months[config.dateOf(day).month - 1]
+    val weekday = config.weekdays[day.get(Calendar.DAY_OF_WEEK) - 1]
+    val lines = listOf(Triple(month, strong, -6f), Triple(weekday, plain, 28f)) + if (isTurned) listOf(Triple("↺ ${config.today}", strong, 72f)) else emptyList()
+    val start = NAMES + 130 * more
+    val room = WIDTH - start - 12f
+    // Long names make all of them smaller.
+    val fit = lines.minOf { (name, font) -> (room / text(font, NAME_SIZE * config.day.size, FULL).measureText(name)).coerceAtMost(1f) }
+    for ((name, font, baseline) in lines) {
+      val paint = text(font, NAME_SIZE * config.day.size * fit, if (font === strong) FULL else MUTED).apply { textAlign = if (config.isPersian) Paint.Align.RIGHT else Paint.Align.LEFT }
+      canvas.drawText(name, side * start, baseline * config.day.size * fit, paint)
     }
   }
 
   private fun text(font: Typeface, size: Float, strength: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = font; textSize = size; alpha = strength }
 
-  private companion object {
+  companion object {
     const val WIDTH = 522f
     const val HEIGHT = 700f
-    const val CENTER = -145f
-    const val RADIUS = 301f
-    const val STEP = 25f
-    const val AROUND = 2
-    const val REACH = 368f
-    const val TODAY_REACH = 384f
-    const val DAY_SIZE = 62f
-    const val TODAY_SIZE = 86f
-    const val NAMES = 316f
-    const val NAME_SIZE = 30f
+    private const val CENTER = -145f
+    private const val RADIUS = 301f
+    private const val STEP = 25f
+    private const val AROUND = 2
+    private const val REACH = 368f
+    private const val TODAY_REACH = 384f
+    private const val DAY_SIZE = 62f
+    private const val TODAY_SIZE = 86f
+    private const val NAMES = 316f
+    private const val NAME_SIZE = 30f
     /** From the baseline to the middle of a digit, for its size. */
-    const val MIDDLE = 0.36f
-    const val FULL = 235
-    const val MUTED = 165
-    const val FAINT = 48
+    private const val MIDDLE = 0.36f
+    private const val FULL = 235
+    private const val MUTED = 165
+    private const val FAINT = 48
     /** Over a wallpaper or a chosen color, the other days need more strength. */
-    const val FAINT_CHOSEN = 110
-    /** Keeps the picture well within what Android accepts from a widget. */
-    const val MAX_SIDE = 900
+    private const val FAINT_CHOSEN = 110
   }
 }

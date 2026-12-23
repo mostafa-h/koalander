@@ -40,6 +40,8 @@ appId: app.koalander
 - tapOn: 'Dentist.*'
 - tapOn: 'Delete event'
 - extendedWaitUntil: { visible: 'Nothing planned', timeout: 10000 }
+# Shorter than the message stays, so a failure shows the screen while it should be there.
+- extendedWaitUntil: { visible: 'Undo', timeout: 4000 }
 - tapOn: 'Undo'
 - extendedWaitUntil: { visible: 'Dentist.*', timeout: 10000 }
 # Settings

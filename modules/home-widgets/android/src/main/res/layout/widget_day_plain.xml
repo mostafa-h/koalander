@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every style of the date but the dial: a picture of the words, and one of what has the second color. A third is for what lies on that color. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <include layout="@layout/widget_backdrop" />
+  <ImageView android:id="@+id/ring" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:scaleType="fitCenter" android:tint="@color/widget_ink" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/dial" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:scaleType="fitCenter" android:tint="@color/widget_ink" />
+  <ImageView android:id="@+id/top" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:scaleType="fitCenter" android:tint="@color/widget_ink" android:visibility="gone" android:importantForAccessibility="no" />
+</FrameLayout>

@@ -3,8 +3,11 @@ import { Text, View } from 'react-native';
 import { usePreferences } from '@/features/settings/usePreferences';
 import type { ClockFace } from '@/features/clock/clockFace';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import type { ClockStyle } from '@/types/settings';
 import { formatTime } from '@/utils/time';
 import { useMinute } from '@/utils/useMinute';
+
+import { TimeFace } from './TimeFace';
 
 interface FaceProps {
   digits: string;
@@ -26,7 +29,7 @@ export function ClockDigits({ digits, font, height, color, dotColor }: FaceProps
 }
 
 /** The time now. */
-export function BigClock(look: Omit<FaceProps, 'digits'>) {
+export function BigClock({ style, ...look }: Omit<FaceProps, 'digits'> & { style: ClockStyle }) {
   const language = useLanguage();
   const { hour24 } = usePreferences();
   const time = useMinute();
@@ -35,7 +38,7 @@ export function BigClock(look: Omit<FaceProps, 'digits'>) {
   const digits = [hour, date.getMinutes()].map((n) => String(n).padStart(2, '0')).join('');
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={formatTime(time, hour24, language)}>
-      <ClockDigits digits={digits} {...look} />
+      {style === 'stacked' ? <ClockDigits digits={digits} {...look} /> : <TimeFace style={style} digits={digits} {...look} />}
     </View>
   );
 }

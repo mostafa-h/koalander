@@ -1,6 +1,6 @@
 package app.koalander.widgets
 
-class CalendarDate(val month: Int, val day: Int)
+class CalendarDate(val year: Int, val month: Int, val day: Int)
 
 /** The same method as jalaali-js, which the app itself uses, so both always show the same date. */
 object Shamsi {
@@ -38,8 +38,9 @@ object Shamsi {
   fun of(year: Int, month: Int, day: Int): CalendarDate {
     val start = newYear(year - 621)
     var k = dayNumber(year, month, day) - dayNumber(year, 3, start.dayInMarch)
-    if (k in 0..185) return CalendarDate(1 + k / 31, k % 31 + 1)
+    if (k in 0..185) return CalendarDate(year - 621, 1 + k / 31, k % 31 + 1)
+    val isBefore = k < 0
     if (k >= 0) k -= 186 else k += if (start.yearsSinceLeap == 1) 180 else 179
-    return CalendarDate(7 + k / 30, k % 30 + 1)
+    return CalendarDate(if (isBefore) year - 622 else year - 621, 7 + k / 30, k % 30 + 1)
   }
 }

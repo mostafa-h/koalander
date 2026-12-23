@@ -7,6 +7,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Build
+import android.text.TextPaint
+import android.text.TextUtils
 import java.util.Calendar
 import kotlin.math.cos
 import kotlin.math.min
@@ -19,18 +21,10 @@ import kotlin.math.sqrt
  */
 @TargetApi(Build.VERSION_CODES.O)
 class DayDial(private val context: Context, private val config: WidgetConfig, private val day: Calendar, private val widthDp: Int, heightDp: Int, private val edgeDp: Int, private val isTurned: Boolean = false, maxPixels: Int) {
-  private val numerals = when (config.day.face ?: if (config.isPersian) "persian" else "inter") {
-    "persian" -> appFont("Vazirmatn_700Bold")
-    "aladin" -> context.resources.getFont(R.font.dial_aladin)
-    "arizonia" -> context.resources.getFont(R.font.dial_arizonia)
-    "imperial" -> context.resources.getFont(R.font.dial_imperial)
-    "bitcount" -> context.resources.getFont(R.font.dial_bitcount)
-    "koalander" -> context.resources.getFont(R.font.dial_koalander)
-    "latin" -> context.resources.getFont(R.font.dial_abril)
-    else -> context.resources.getFont(R.font.dial_latin)
-  }
-  private val strong = appFont(if (config.isPersian) "Vazirmatn_600SemiBold" else "Inter_600SemiBold")
-  private val plain = appFont(if (config.isPersian) "Vazirmatn_400Regular" else "Inter_400Regular")
+  private val fonts = Fonts(context, config.isPersian, config.day.face)
+  private val numerals = fonts.numerals
+  private val strong = fonts.strong
+  private val plain = fonts.plain
   private val density = min(context.resources.displayMetrics.density, sqrt(maxPixels.toFloat() / ((widthDp + edgeDp) * heightDp).coerceAtLeast(1)))
   private val width = ((widthDp + edgeDp) * density).toInt().coerceAtLeast(1)
   private val height = (heightDp * density).toInt().coerceAtLeast(1)
@@ -40,13 +34,31 @@ class DayDial(private val context: Context, private val config: WidgetConfig, pr
   /** Larger numbers need more room on both sides. */
   private val more = (config.day.size - 1).coerceAtLeast(0f)
 
-  /** The app's own fonts, built in by expo-font (see app.json). */
-  private fun appFont(name: String): Typeface = runCatching { Typeface.createFromAsset(context.assets, "fonts/$name.ttf") }.getOrDefault(Typeface.DEFAULT)
+  private val scale = min(widthDp * density / WIDTH, height / HEIGHT)
+
+  /** Plans stay large enough to read where the dial itself is small. */
+  private val planSize = (11.5f * density / scale).coerceIn(28f, 34f)
+
+  private class Line(val plan: Plan, val top: Float)
+  private val plans = config.plansOf(day)
+  private val start = NAMES + 130 * more
+  /** Plans may use all the space beside the dial, where a widget is wider than it needs to be. */
+  private val planLines: List<Line> = run {
+    var y = if (isTurned) 92f * config.day.size else 58f * config.day.size
+    val shown = mutableListOf<Line>()
+    for (plan in plans) {
+      val tall = if (plan.time.isEmpty()) planSize * 1.45f else planSize * 2.4f
+      // The numbers after today come closer further down.
+      if (y + tall > LOWEST) break
+      shown += Line(plan, y)
+      y += tall
+    }
+    shown
+  }
 
   private fun mask(paint: (Canvas) -> Unit): Bitmap {
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
     val canvas = Canvas(bitmap)
-    val scale = min(widthDp * density / WIDTH, height / HEIGHT)
     val edge = edgeDp * density
     canvas.translate(if (config.isPersian) width - edge else edge, height / 2f)
     canvas.scale(scale, scale)
@@ -68,6 +80,7 @@ class DayDial(private val context: Context, private val config: WidgetConfig, pr
     forEachDay { offset, _, x, y ->
       canvas.drawCircle(side * (CENTER + RADIUS * x), RADIUS * y, if (offset == 0) 7f else 5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = if (offset == 0) FULL else quiet })
     }
+    for (line in planLines) if (line.plan.isOccasion) canvas.drawCircle(side * (start + 9f), line.top + planSize * .56f, planSize * .27f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; alpha = FULL })
   }
 
   fun text(): Bitmap = mask { canvas ->
@@ -86,13 +99,27 @@ class DayDial(private val context: Context, private val config: WidgetConfig, pr
     val month = config.months[config.dateOf(day).month - 1]
     val weekday = config.weekdays[day.get(Calendar.DAY_OF_WEEK) - 1]
     val lines = listOf(Triple(month, strong, -6f), Triple(weekday, plain, 28f)) + if (isTurned) listOf(Triple("↺ ${config.today}", strong, 72f)) else emptyList()
-    val start = NAMES + 130 * more
     val room = WIDTH - start - 12f
     // Long names make all of them smaller.
     val fit = lines.minOf { (name, font) -> (room / text(font, NAME_SIZE * config.day.size, FULL).measureText(name)).coerceAtMost(1f) }
     for ((name, font, baseline) in lines) {
       val paint = text(font, NAME_SIZE * config.day.size * fit, if (font === strong) FULL else MUTED).apply { textAlign = if (config.isPersian) Paint.Align.RIGHT else Paint.Align.LEFT }
       canvas.drawText(name, side * start, baseline * config.day.size * fit, paint)
+    }
+    val wide = widthDp * density / scale - start - 12f
+    fun line(words: String, inset: Float, baseline: Float, font: Typeface, size: Float, strength: Int) {
+      val paint = TextPaint(text(font, size, strength)).apply { textAlign = if (config.isPersian) Paint.Align.RIGHT else Paint.Align.LEFT }
+      // A little smaller, before it is cut short.
+      paint.textSize *= ((wide - inset) / paint.measureText(words)).coerceIn(SMALLEST, 1f)
+      canvas.drawText(TextUtils.ellipsize(words, paint, wide - inset, TextUtils.TruncateAt.END).toString(), side * (start + inset), baseline, paint)
+    }
+    for ((i, line) in planLines.withIndex()) {
+      if (i == planLines.size - 1 && plans.size > planLines.size) {
+        line(config.more(plans.size - planLines.size + 1), 0f, line.top + planSize * .92f, plain, planSize, MUTED)
+        break
+      }
+      line(line.plan.title, if (line.plan.isOccasion) planSize else 0f, line.top + planSize * .92f, strong, planSize, FULL)
+      if (line.plan.time.isNotEmpty()) line(line.plan.time, 0f, line.top + planSize * 1.92f, plain, planSize * .83f, MUTED)
     }
   }
 
@@ -111,6 +138,8 @@ class DayDial(private val context: Context, private val config: WidgetConfig, pr
     private const val TODAY_SIZE = 86f
     private const val NAMES = 316f
     private const val NAME_SIZE = 30f
+    private const val SMALLEST = .78f
+    private const val LOWEST = 330f
     /** From the baseline to the middle of a digit, for its size. */
     private const val MIDDLE = 0.36f
     private const val FULL = 235

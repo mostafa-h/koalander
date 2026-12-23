@@ -30,6 +30,7 @@ import clock_bitcount from '../../modules/home-widgets/android/src/main/res/font
 import clock_imperial from '../../modules/home-widgets/android/src/main/res/font/clock_imperial.ttf';
 import clock_koalander from '../../modules/home-widgets/android/src/main/res/font/clock_koalander.ttf';
 import clock_latin from '../../modules/home-widgets/android/src/main/res/font/clock_latin.ttf';
+import clock_marks from '../../modules/home-widgets/android/src/main/res/font/clock_marks.ttf';
 import clock_persian from '../../modules/home-widgets/android/src/main/res/font/clock_persian.ttf';
 import dial_abril from '../../modules/home-widgets/android/src/main/res/font/dial_abril.ttf';
 import dial_aladin from '../../modules/home-widgets/android/src/main/res/font/dial_aladin.ttf';
@@ -47,7 +48,7 @@ void SplashScreen.preventAutoHideAsync();
 const FONT_WAIT_MS = 4000;
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, clock_aladin, clock_arizonia, clock_bitcount, clock_imperial, clock_koalander, clock_latin, clock_persian, dial_abril, dial_aladin, dial_arizonia, dial_bitcount, dial_imperial, dial_koalander, dial_latin });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, clock_aladin, clock_arizonia, clock_bitcount, clock_imperial, clock_koalander, clock_latin, clock_marks, clock_persian, dial_abril, dial_aladin, dial_arizonia, dial_bitcount, dial_imperial, dial_koalander, dial_latin });
   const [waited, setWaited] = useState(false);
   // Plain system letters are better than an app that never opens.
   const ready = fontsLoaded || fontError !== null || waited;

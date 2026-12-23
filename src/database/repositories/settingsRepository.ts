@@ -1,4 +1,4 @@
-import { AGENDA_STYLES, CLOCK_FONTS, DAY_FONTS, DEFAULT_SETTINGS, SIZES, SURFACES, type Settings } from '@/types/settings';
+import { AGENDA_STYLES, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SURFACES, type Settings } from '@/types/settings';
 import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
@@ -41,6 +41,9 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         daySwipes: stored.get('daySwipes') === 'true',
         popSound: stored.get('popSound') !== 'false',
         agendaStyle: AGENDA_STYLES.find((style) => style === stored.get('agendaStyle')) ?? DEFAULT_SETTINGS.agendaStyle,
+        clockStyle: CLOCK_STYLES.find((style) => style === stored.get('clockStyle')) ?? DEFAULT_SETTINGS.clockStyle,
+        dayStyle: DAY_STYLES.find((style) => style === stored.get('dayStyle')) ?? DEFAULT_SETTINGS.dayStyle,
+        dayPlans: stored.get('dayPlans') === 'true',
       };
     },
     save(settings) {

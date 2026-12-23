@@ -1,6 +1,8 @@
 import type { Surface } from '@/types/settings';
 import { isLight } from '@/utils/color';
 
+/** The second color of the date styles, unless one is chosen. The ring instead follows the text. */
+export const ACCENT = '#F4653B';
 const DARK = '#1F1F1E';
 const LIGHT = '#F0F0F0';
 

@@ -3,39 +3,48 @@ import { useEffect } from 'react';
 import { useApp } from '@/features/app/AppProvider';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { configureWidgets } from '@/services/homeWidgets';
+import { configureWidgets, type WidgetConfig } from '@/services/homeWidgets';
 
-import { CLOCK_SCALE, clockFace, DAY_SCALE, dayFace } from './clockFace';
+import { canSwipe, CLOCK_SCALE, clockFace, DAY_FIT, DAY_SCALE, dayFace } from './clockFace';
 import { clockCard, dayCard, dayInk } from './dayInk';
+import { useWidgetPlans } from './useWidgetPlans';
 
-/** Tells the home screen widgets about the language, the calendar and the chosen look. */
+/** Tells the home screen widgets about the language, the calendar, the chosen look and, if wanted, the plans. */
 export function useHomeWidgets(): void {
-  const { clockFont, clockSize, clockSurface, clockBackground, clockColor, clockDotColor, dayFont, daySize, daySurface, dayBackground, dayText, dayRing, dayToEdge, daySwipes } = useApp().settings;
-  const { calendar } = usePreferences();
-  const { id, isRTL, months, weekdays, t } = useLanguage();
+  const { settings } = useApp();
+  const { calendar, weekStart } = usePreferences();
+  const { id, isRTL, months, weekdays, narrowWeekdays, t } = useLanguage();
+  const plans = useWidgetPlans();
+  const config: WidgetConfig | null = plans && {
+    calendar: calendar.id,
+    language: id,
+    months: months[calendar.id],
+    weekdays,
+    today: t.today,
+    clockFace: clockFace(settings.clockFont, isRTL),
+    clockSize: CLOCK_SCALE[settings.clockSize],
+    clockSurface: settings.clockSurface,
+    clockBackground: clockCard(settings.clockSurface, settings.clockBackground, settings.clockColor),
+    clockColor: settings.clockColor,
+    dotColor: settings.clockDotColor,
+    clockStyle: settings.clockStyle,
+    words: { narrowWeekdays, otherMonths: months[calendar.id === 'shamsi' ? 'gregorian' : 'shamsi'], weekStart, nothingPlanned: t.nothingPlanned, allDone: t.allDone, more: t.more, daysLeft: t.daysLeft },
+    plans,
+    day: {
+      style: settings.dayStyle,
+      face: dayFace(settings.dayFont, isRTL),
+      size: settings.dayStyle === 'dial' ? DAY_SCALE[settings.daySize] : DAY_FIT[settings.daySize],
+      swipes: settings.daySwipes && canSwipe(settings.dayStyle),
+      surface: settings.daySurface,
+      background: dayCard(settings.daySurface, settings.dayBackground, settings.dayText),
+      text: dayInk(settings.daySurface, settings.dayBackground, settings.dayText),
+      ring: settings.dayRing,
+      toEdge: settings.dayToEdge,
+    },
+  };
+  // As text, so that the widgets are only redrawn when something in it changed.
+  const json = config && JSON.stringify(config);
   useEffect(() => {
-    configureWidgets({
-      calendar: calendar.id,
-      language: id,
-      months: months[calendar.id],
-      weekdays,
-      today: t.today,
-      clockFace: clockFace(clockFont, isRTL),
-      clockSize: CLOCK_SCALE[clockSize],
-      clockSurface,
-      clockBackground: clockCard(clockSurface, clockBackground, clockColor),
-      clockColor,
-      dotColor: clockDotColor,
-      day: {
-        face: dayFace(dayFont, isRTL),
-        size: DAY_SCALE[daySize],
-        swipes: daySwipes,
-        surface: daySurface,
-        background: dayCard(daySurface, dayBackground, dayText),
-        text: dayInk(daySurface, dayBackground, dayText),
-        ring: dayRing,
-        toEdge: dayToEdge,
-      },
-    });
-  }, [calendar, id, isRTL, months, weekdays, t, clockFont, clockSize, clockSurface, clockBackground, clockColor, clockDotColor, dayFont, daySize, daySurface, dayBackground, dayText, dayRing, dayToEdge, daySwipes]);
+    if (json !== null) configureWidgets(json);
+  }, [json]);
 }

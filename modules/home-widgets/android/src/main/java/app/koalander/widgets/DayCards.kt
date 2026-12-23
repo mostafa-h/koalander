@@ -33,8 +33,8 @@ class DayCards : RemoteViewsService() {
       return DayWidget.card(context, config, day, widthDp, heightDp, maxPixels = maxPixels).apply { setOnClickFillInIntent(android.R.id.background, Intent()) }
     }
 
-    override fun getLoadingView() = RemoteViews(context.packageName, if (config.isPersian) R.layout.widget_day_right else R.layout.widget_day_left)
-    override fun getViewTypeCount() = 2
+    override fun getLoadingView() = RemoteViews(context.packageName, if (config.day.style != "dial") R.layout.widget_day_plain else if (config.isPersian) R.layout.widget_day_right else R.layout.widget_day_left)
+    override fun getViewTypeCount() = 3
     override fun getItemId(position: Int) = position.toLong()
     override fun hasStableIds() = true
   }

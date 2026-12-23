@@ -35,7 +35,7 @@ export function MainNav({ current, isWide }: { current: string; isWide: boolean 
     return (
       <View role="navigation" style={[styles.side, { paddingTop: insets.top + space.xl }]}>
         <View style={styles.brand}>
-          <Koala size={34} />
+          <Koala size={44} />
           <AppText variant="heading">Koalander</AppText>
         </View>
         <Button label={t.newEvent} icon={Plus} onPress={create} />

@@ -11,7 +11,7 @@
     "ios": { "bundleIdentifier": "app.koalander", "supportsTablet": true },
     "android": {
       "package": "app.koalander",
-      "adaptiveIcon": { "backgroundColor": "#F4653B", "foregroundImage": "./assets/icon-foreground.png", "monochromeImage": "./assets/icon-monochrome.png" }
+      "adaptiveIcon": { "backgroundColor": "#53634A", "foregroundImage": "./assets/icon-foreground.png", "monochromeImage": "./assets/icon-monochrome.png" }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
@@ -34,7 +34,7 @@
       ["expo-splash-screen", {
         "backgroundColor": "#DCD9D4",
         "image": "./assets/splash.png",
-        "imageWidth": 120,
+        "imageWidth": 160,
         "dark": { "backgroundColor": "#171716", "image": "./assets/splash-dark.png" }
       }]
     ],

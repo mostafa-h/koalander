@@ -46,6 +46,8 @@ export interface Settings {
   dayToEdge: boolean;
   /** Android: days are cards to swipe through, instead of dates to tap. */
   daySwipes: boolean;
+  /** Pops along with the circles of the calendar. */
+  popSound: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true };

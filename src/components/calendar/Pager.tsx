@@ -8,7 +8,7 @@ import { Directed, useLanguage } from '@/i18n/LanguageProvider';
 interface Props {
   index: number;
   onIndexChange: (index: number) => void;
-  renderPage: (index: number) => ReactNode;
+  renderPage: (index: number, isShown: boolean) => ReactNode;
   height: number;
 }
 
@@ -63,7 +63,7 @@ export function Pager({ index, onIndexChange, renderPage, height }: Props) {
                   importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
                   style={{ position: 'absolute', top: 0, bottom: 0, width, left: side * (page - origin) * width }}
                 >
-                  {renderPage(page)}
+                  {renderPage(page, !hidden)}
                 </Directed>
               );
             })}

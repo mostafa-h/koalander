@@ -1,0 +1,1 @@
+{ "month": { "stagger": 16, "every": 3 }, "week": { "stagger": 45, "every": 1 }, "low": 430, "high": 880, "length": 0.07 }

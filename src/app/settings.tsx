@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { Download, Upload } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Button } from '@/components/common/Button';
+import { ModalFrame } from '@/components/common/ModalFrame';
 import { Segmented } from '@/components/common/Segmented';
+import { ThemedSwitch } from '@/components/common/ThemedSwitch';
 import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
@@ -14,18 +15,19 @@ import { useCategories } from '@/features/categories/useCategories';
 import { nameIn } from '@/features/occasions/occasionFile';
 import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
 import type { CalendarId, LanguageId, ThemePreference, WeekStart } from '@/types/settings';
 
-import { version } from '../../../package.json';
+import { version } from '../../package.json';
 
 interface Option<T> {
   value: T;
   label: string;
 }
 
-export default function ProfileScreen() {
+export default function SettingsScreen() {
   const styles = useStyles();
   const { id: language, t, digits, listSeparator } = useLanguage();
   const { Forward } = useDirectionIcons();
@@ -36,7 +38,6 @@ export default function ProfileScreen() {
   const weekStarts: Option<WeekStart | null>[] = [{ value: null, label: t.auto }, { value: 6, label: t.saturday }, { value: 0, label: t.sunday }, { value: 1, label: t.monday }];
   const { colors } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { settings, updateSettings } = useApp();
   const categories = useCategories();
   const own = useOwnOccasions();
@@ -45,8 +46,7 @@ export default function ProfileScreen() {
   const { busy, exportBackup, importBackup } = useBackup();
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl }]}>
-      <AppText variant="display" accessibilityRole="header">{t.profile}</AppText>
+    <ModalFrame title={t.settings}>
       <Section title={t.language}>
         <Segmented label={t.language} options={languageOptions} value={settings.language} onChange={(language) => updateSettings({ language })} />
       </Section>
@@ -59,6 +59,14 @@ export default function ProfileScreen() {
       <Section title={t.weekStart}>
         <Segmented label={t.weekStart} options={weekStarts} value={settings.weekStart} onChange={(weekStart) => updateSettings({ weekStart })} />
       </Section>
+      {hasPopSound && (
+        <Section title={t.sound}>
+          <View style={styles.switch}>
+            <AppText style={styles.grow}>{t.popSound}</AppText>
+            <ThemedSwitch label={t.popSound} value={settings.popSound} onChange={(popSound) => updateSettings({ popSound })} />
+          </View>
+        </Section>
+      )}
       <Section title={t.categories}>
         <Pressable accessibilityRole="link" accessibilityLabel={t.editCategories} onPress={() => router.push('/categories')} style={styles.row}>
           <View style={styles.dots}>
@@ -90,7 +98,7 @@ export default function ProfileScreen() {
         </View>
       </Section>
       <AppText variant="small" color="muted">Koalander {digits(version)}</AppText>
-    </ScrollView>
+    </ModalFrame>
   );
 }
 
@@ -106,9 +114,9 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 }
 
 const useStyles = themedStyles((c) => ({
-  content: { padding: space.xl, gap: space.xxl, width: '100%', maxWidth: 560 },
   section: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH + 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1 },
   dots: { flexDirection: 'row', gap: 4 },
   dot: { width: 9, height: 9, borderRadius: 9 },

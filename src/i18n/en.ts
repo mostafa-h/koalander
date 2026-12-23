@@ -6,8 +6,9 @@ const count = (n: string, isOne: boolean) => `${n} ${isOne ? 'event' : 'events'}
 /** Every word the app shows. Other languages must provide exactly the same entries. */
 export const en = {
   today: 'Today',
-  calendar: 'Calendar',
-  profile: 'Profile',
+  settings: 'Settings',
+  sound: 'Sound',
+  popSound: 'Pop when the days appear',
   close: 'Close',
   save: 'Save',
   loading: 'Loading',

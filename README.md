@@ -57,6 +57,7 @@ Rules worth knowing:
 - Occasion lists for import and sync: see `docs/occasions-format.md`.
 - The clock and dial fonts are made by `scripts/make-fonts.py`, which also holds the outlines of the Koalander digits, and the pictures in Android's widget list by `scripts/make-widget-previews.js`.
 - `DayDial.tsx` and `DayDial.kt` draw the same thing, and so do `Backdrop.tsx` and `Backdrop.kt`; change both together.
+- How the days pop up, and how that sounds, is set in `assets/pops.json`. After editing it, run `node scripts/make-pops.js` for the Android sounds.
 - Migrations are only ever added, never edited.
 - The browser database allows one open connection, so a second tab waits its turn (`databaseLock.web.ts`).
 - Hosting the web app needs no special headers, but unknown paths must serve `index.html`.

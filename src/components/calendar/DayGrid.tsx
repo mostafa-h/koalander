@@ -1,5 +1,7 @@
 import { View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
+import { rhythmOf } from '@/features/calendar/pops';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import type { CalendarEvent, Category, CategoryColor, DayKey } from '@/types/event';
 import type { DayOccasion } from '@/types/occasion';
@@ -19,13 +21,15 @@ interface Props {
   events?: Map<DayKey, CalendarEvent[]>;
   categories?: Category[];
   occasions?: Map<DayKey, DayOccasion[]>;
+  /** Milliseconds since the circles began to pop up. Without it they are simply there. */
+  pop?: SharedValue<number>;
   onPressDay: (day: DayKey) => void;
   onLongPressDay?: (day: DayKey) => void;
 }
 
 const NO_MARKS: (CategoryColor | null)[] = [];
 
-export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, events, categories = [], occasions, onPressDay, onLongPressDay }: Props) {
+export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, events, categories = [], occasions, pop, onPressDay, onLongPressDay }: Props) {
   const language = useLanguage();
   const colorOf = new Map(categories.map((c) => [c.id, c.color]));
   const marksFor = (day: DayKey) => events?.get(day)?.map((e) => (e.categoryId ? (colorOf.get(e.categoryId) ?? null) : null)) ?? NO_MARKS;
@@ -36,7 +40,7 @@ export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, 
     <View>
       {Array.from({ length: days.length / 7 }, (_, row) => (
         <View key={row} style={{ flexDirection: 'row' }}>
-          {days.slice(row * 7, row * 7 + 7).map((day) => (
+          {days.slice(row * 7, row * 7 + 7).map((day, column) => (
             <DayCell
               key={day}
               day={day}
@@ -50,6 +54,8 @@ export function DayGrid({ calendar, days, month, selectedDay, today, rowHeight, 
               isFocusable={day === focusDay}
               marks={marksFor(day)}
               occasions={occasions?.get(day)?.map((o) => o.name).join(language.listSeparator) ?? ''}
+              pop={pop}
+              turnMs={(row * 7 + column) * rhythmOf(days.length).stagger}
               onPress={onPressDay}
               onLongPress={onLongPressDay}
             />

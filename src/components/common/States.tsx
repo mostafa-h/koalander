@@ -30,11 +30,19 @@ export function Koala({ size = 96 }: { size?: number }) {
   );
 }
 
-export function EmptyState({ title, message, children }: { title: string; message?: string; children?: ReactNode }) {
+interface EmptyProps {
+  title: string;
+  message?: string;
+  /** Words only, without the koala. */
+  isPlain?: boolean;
+  children?: ReactNode;
+}
+
+export function EmptyState({ title, message, isPlain = false, children }: EmptyProps) {
   const styles = useStyles();
   return (
-    <View style={styles.center}>
-      <Koala />
+    <View style={[styles.center, isPlain && styles.plain]}>
+      {!isPlain && <Koala />}
       <View style={styles.words}>
         <AppText variant="heading" style={styles.text}>{title}</AppText>
         {message !== undefined && <AppText variant="small" color="muted" style={styles.text}>{message}</AppText>}
@@ -57,6 +65,7 @@ export function LoadingState({ label }: { label?: string }) {
 
 const useStyles = themedStyles(() => ({
   center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: space.xxl, gap: space.lg },
+  plain: { padding: space.md },
   words: { alignItems: 'center', gap: space.xs, maxWidth: 320 },
   text: { textAlign: 'center' },
 }));

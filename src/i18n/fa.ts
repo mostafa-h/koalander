@@ -2,8 +2,9 @@ import type { Messages } from './en';
 
 export const fa: Messages = {
   today: 'امروز',
-  calendar: 'تقویم',
-  profile: 'پروفایل',
+  settings: 'تنظیمات',
+  sound: 'صدا',
+  popSound: 'صدای پاپ هنگام پدیدار شدن روزها',
   close: 'بستن',
   save: 'ذخیره',
   loading: 'در حال بارگذاری',

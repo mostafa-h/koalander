@@ -39,7 +39,7 @@ import dial_imperial from '../../modules/home-widgets/android/src/main/res/font/
 import dial_koalander from '../../modules/home-widgets/android/src/main/res/font/dial_koalander.ttf';
 import dial_latin from '../../modules/home-widgets/android/src/main/res/font/dial_latin.ttf';
 
-export const unstable_settings = { initialRouteName: '(main)' };
+export const unstable_settings = { initialRouteName: 'index' };
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -131,7 +131,7 @@ function Navigation() {
             : { animation: 'slide_from_bottom', contentStyle: { backgroundColor: colors.background } }),
         }}
       >
-        <Stack.Screen name="(main)" options={{ presentation: 'card', animation: 'none', contentStyle: { backgroundColor: colors.background } }} />
+        <Stack.Screen name="index" options={{ presentation: 'card', animation: 'none', contentStyle: { backgroundColor: colors.background } }} />
       </Stack>
     </NavigationTheme>
   );

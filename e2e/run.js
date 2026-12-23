@@ -21,6 +21,15 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
   const button = (label, options) => app.page.getByRole('button', { name: label, ...options });
   const row = (label) => app.page.getByRole('button', { name: label });
   const closed = () => app.page.getByRole('dialog').waitFor({ state: 'detached' });
+  // Other screens open on top of the settings.
+  const back = async (from) => {
+    await app.page.keyboard.press('Escape');
+    await app.page.getByRole('dialog', { name: from, exact: true }).waitFor({ state: 'detached' });
+  };
+  const closeSettings = async (name = 'Settings', close = 'Close') => {
+    await app.page.getByRole('dialog', { name, exact: true }).getByRole('button', { name: close }).click();
+    await closed();
+  };
   const openDay = async () => {
     await button('Next month').click();
     await app.page.getByTestId(`day-${DAY}`).click();
@@ -117,7 +126,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     pass('keyboard shortcuts');
 
     step = 'categories';
-    await app.page.getByLabel('Profile').click();
+    await button('Settings').click();
     await app.page.getByLabel('Edit categories').click();
     await button('New category').click();
     await app.page.getByLabel('Name', { exact: true }).fill('Travel');
@@ -126,8 +135,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await button('Delete Health').click();
     await app.page.getByRole('button', { name: 'Delete', exact: true }).click();
     await button('Edit Health').waitFor({ state: 'detached' });
-    await app.page.keyboard.press('Escape');
-    await closed();
+    await back('Categories');
     pass('add and delete categories');
 
     step = 'export';
@@ -137,12 +145,12 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
     assert.deepEqual(saved.events.map((e) => [e.title, e.categoryId]), [['Dentist check-up', null]]);
     assert.ok(saved.categories.some((c) => c.name === 'Travel'));
-    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await closeSettings();
     await openDay();
     await row(/^Dentist check-up/).click();
     await button('Delete event').click();
     await app.page.getByText('Nothing planned').waitFor();
-    await app.page.getByLabel('Profile').click();
+    await button('Settings').click();
     step = 'import';
     const [chooser] = await Promise.all([app.page.waitForEvent('filechooser'), button('Import').click()]);
     await chooser.setFiles(file);
@@ -168,9 +176,9 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       const part = Object.fromEntries(persian.formatToParts(date).map((p) => [p.type, p.value]));
       return `${part.day} ${part.month} ${part.year}`;
     };
-    await app.page.getByLabel('Profile').click();
+    await button('Settings').click();
     await app.page.getByRole('radio', { name: 'Shamsi' }).click();
-    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await closeSettings();
     await app.page.getByRole('heading', { name: inShamsi(next) }).waitFor();
     await row(/^Dentist check-up/).click();
     await app.page.getByRole('dialog').getByText(inShamsi(next)).waitFor();
@@ -191,10 +199,10 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     step = 'persian';
     const tehran = (options, date) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', options).format(date);
     const inPersian = (date) => `${tehran({ day: 'numeric' }, date)} ${tehran({ month: 'long' }, date)}`;
-    await app.page.getByLabel('Profile').click();
+    await button('Settings').click();
     await app.page.getByRole('radio', { name: 'فارسی' }).click();
     await app.page.waitForFunction(() => document.documentElement.dir === 'rtl' && document.documentElement.lang === 'fa');
-    await app.page.getByLabel('تقویم', { exact: true }).click();
+    await closeSettings('تنظیمات', 'بستن');
     await app.page.getByRole('heading', { name: `امروز، ${tehran({ weekday: 'long' }, today)} ${inPersian(today)}` }).waitFor();
     // The week runs from right to left, and so do the arrow keys.
     const cell = (date) => app.page.getByTestId(`day-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`);
@@ -226,22 +234,21 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByRole('dialog').getByRole('button', { name: /کتابخانه/ }).waitFor();
     await app.page.keyboard.press('Escape');
     await closed();
-    await app.page.getByLabel('پروفایل').click();
+    await button('تنظیمات').click();
     await app.page.getByRole('radio', { name: 'English' }).click();
-    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await closeSettings();
     await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
     pass('use the app in Persian, right to left, remembered after a restart');
 
     step = 'occasions';
-    await app.page.getByLabel('Profile', { exact: true }).click();
+    await button('Settings').click();
     await app.page.getByLabel('Edit occasions').click();
     await app.page.getByRole('switch', { name: 'International occasions' }).click();
     await button('New occasion').click();
     await app.page.getByLabel('Name', { exact: true }).fill('Koala day');
     await button('Save').click();
-    await app.page.getByRole('dialog').getByText('Koala day', { exact: true }).waitFor();
-    await app.page.keyboard.press('Escape');
-    await closed();
+    await app.page.getByRole('dialog').last().getByText('Koala day', { exact: true }).waitFor();
+    await back('Occasions');
     await app.page.waitForTimeout(500);
     await app.stop();
     await launch();
@@ -254,9 +261,9 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     let answer = list('Office', 'Team lunch');
     const service = http.createServer((_, res) => res.writeHead(answer ? 200 : 500, { 'access-control-allow-origin': '*' }).end(answer));
     await new Promise((resolve) => service.listen(0, '127.0.0.1', resolve));
-    await app.page.getByLabel('Profile', { exact: true }).click();
+    await button('Settings').click();
     await app.page.getByLabel('Edit occasions').click();
-    const dialog = app.page.getByRole('dialog');
+    const dialog = app.page.getByRole('dialog').last();
     const choosing = app.page.waitForEvent('filechooser');
     await button('Import file').click();
     await (await choosing).setFiles({ name: 'days.json', mimeType: 'application/json', buffer: Buffer.from(list('Club', 'Club meeting')) });
@@ -274,9 +281,8 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     answer = '';
     await button('Update Office').click();
     await dialog.getByText(/^Could not update/).waitFor();
-    await app.page.keyboard.press('Escape');
-    await closed();
-    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await back('Occasions');
+    await closeSettings();
     await app.page.getByText('Club meeting', { exact: true }).waitFor();
     await app.page.getByText('Team dinner', { exact: true }).waitFor();
     assert.equal(await app.page.getByText('Team lunch', { exact: true }).count(), 0);
@@ -284,7 +290,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     pass('occasions from a file and a service, updated, and kept when the service fails');
 
     step = 'clock';
-    await app.page.getByLabel('Profile', { exact: true }).click();
+    await button('Settings').click();
     await app.page.getByLabel('Open clock and date').click();
     await dialog.getByRole('radiogroup', { name: 'Digits' }).getByRole('radio', { name: 'Pink' }).click();
     assert.equal(await dialog.getByRole('radio', { name: 'Aladin' }).getAttribute('aria-checked'), 'true');
@@ -360,21 +366,45 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.waitForTimeout(500);
     await app.stop();
     await launch();
-    await app.page.getByLabel('Profile', { exact: true }).click();
+    await button('Settings').click();
     await app.page.getByLabel('Open clock and date').click();
     assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
     const chosen = async (choices) => {
       for (const [group, choice] of choices) {
-        assert.equal(await app.page.getByRole('dialog').getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name: choice, exact: true }).getAttribute('aria-checked'), 'true', `${group}: ${choice}`);
+        assert.equal(await app.page.getByRole('dialog').last().getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name: choice, exact: true }).getAttribute('aria-checked'), 'true', `${group}: ${choice}`);
       }
     };
     await chosen([['Font', 'Bitcount'], ['Size', 'Medium'], ['Background', 'Frost'], ['Background color', 'Black']]);
-    await app.page.getByRole('dialog').getByRole('tab', { name: 'Date' }).click();
+    await app.page.getByRole('dialog').last().getByRole('tab', { name: 'Date' }).click();
     await chosen([['Font', 'Koalander'], ['Size', 'Large'], ['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Background color', 'Automatic']]);
-    await app.page.keyboard.press('Escape');
-    await closed();
-    await app.page.getByLabel('Calendar', { exact: true }).click();
+    await back('Clock and date');
+    await closeSettings();
     pass('choose the look of each widget in its own tab, remembered after a restart');
+
+    step = 'phone layout';
+    if (name === 'web') {
+      const wide = app.page.viewportSize();
+      await app.page.setViewportSize({ width: 390, height: 844 });
+      await app.page.waitForTimeout(500);
+      const place = async (locator) => {
+        await locator.waitFor();
+        return locator.boundingBox();
+      };
+      const bar = await place(app.page.getByRole('toolbar'));
+      const heading = await place(app.page.getByRole('heading', { name: /^Today,/ }));
+      const days = await app.page.getByTestId(/^day-/).evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().bottom));
+      assert.ok(bar.y < 10 && heading.y > bar.y + bar.height, 'the buttons are along the top edge');
+      assert.ok(heading.y + heading.height < Math.min(...days), 'the date is on top of the calendar');
+      assert.ok(Math.max(...days) > 844 - 70, 'the calendar is along the bottom edge');
+      await button('Settings').click();
+      const sound = app.page.getByRole('switch', { name: 'Pop when the days appear' });
+      assert.equal(await sound.isChecked(), true);
+      await sound.click();
+      await app.page.waitForFunction(() => document.querySelector('[role=switch]').checked === false);
+      await closeSettings();
+      await app.page.setViewportSize(wide);
+      pass('buttons on top and the calendar below on a phone, and the pop sound can be turned off');
+    }
 
     if (name === 'web') {
       step = 'second tab';

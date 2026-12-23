@@ -4,6 +4,9 @@
 
 ### Added
 - Bold look built around one large date and a grid of dots showing days gone and days ahead.
+- Main screen for one hand: all buttons along the top edge, the calendar along the bottom, the chosen date on top of it and the day's events in between.
+- The large date and the year roll when they change: a larger number comes from below, a smaller one from above.
+- The days pop up one after another when a month or week appears, with a pop sound on Android and the web that can be turned off.
 - Month calendar with swiping, event marks, Today, and folding to a single week.
 - English and Persian, switchable at any time, with right-to-left layout and Persian digits.
 - Gregorian and Shamsi (Jalali) calendars, switchable at any time.

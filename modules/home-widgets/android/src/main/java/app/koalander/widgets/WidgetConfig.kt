@@ -25,6 +25,8 @@ class WidgetConfig(
   val months: List<String>,
   /** Sunday first. */
   val weekdays: List<String>,
+  /** The font of the clock: `aladin`, `arizonia`, `imperial`, `bitcount`, `latin` or `persian`. */
+  val clockFace: String,
   val clockColor: Int,
   val dotColor: Int,
   val day: DayStyle,
@@ -59,6 +61,8 @@ class WidgetConfig(
         isPersian = config.getString("language") == "fa",
         months = config.getJSONArray("months").strings(12),
         weekdays = config.getJSONArray("weekdays").strings(7),
+        // Left out by versions of the app before fonts could be chosen.
+        clockFace = config.optString("clockFace").ifEmpty { if (config.getString("language") == "fa") "persian" else "aladin" },
         clockColor = Color.parseColor(config.getString("clockColor")),
         dotColor = Color.parseColor(config.getString("dotColor")),
         day = config.optJSONObject("day")?.let { DayStyle(it.getString("surface"), it.color("background"), it.color("text"), it.color("ring"), it.getBoolean("toEdge")) } ?: DayStyle(),
@@ -74,7 +78,7 @@ class WidgetConfig(
 
     private fun default(): WidgetConfig {
       val names = DateFormatSymbols.getInstance()
-      return WidgetConfig(false, false, names.months.take(12), names.weekdays.drop(1), Color.parseColor("#FAF9E0"), Color.parseColor("#95C13D"), DayStyle())
+      return WidgetConfig(false, false, names.months.take(12), names.weekdays.drop(1), "aladin", Color.parseColor("#FAF9E0"), Color.parseColor("#95C13D"), DayStyle())
     }
   }
 }

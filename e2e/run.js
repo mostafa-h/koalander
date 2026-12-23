@@ -287,11 +287,13 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel('Profile', { exact: true }).click();
     await app.page.getByLabel('Open clock and date').click();
     await dialog.getByRole('radiogroup', { name: 'Digits' }).getByRole('radio', { name: 'Pink' }).click();
+    assert.equal(await dialog.getByRole('radio', { name: 'Aladin' }).getAttribute('aria-checked'), 'true');
+    await dialog.getByRole('radio', { name: 'Bitcount' }).click();
     await app.page.getByLabel('Color code').nth(1).fill('#08f');
     const colors = async () => {
       const clock = app.page.getByRole('img', { name: /^\d{1,2}:\d{2}/ });
       await clock.waitFor();
-      return clock.locator('div').evaluateAll((parts) => parts.map((part) => getComputedStyle(part).color));
+      return clock.locator('div').evaluateAll((parts) => parts.filter((part) => part.childElementCount === 0).map((part) => getComputedStyle(part).color));
     };
     assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
     await dialog.getByRole('radio', { name: 'Transparent' }).click();
@@ -305,7 +307,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel('Profile', { exact: true }).click();
     await app.page.getByLabel('Open clock and date').click();
     assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
-    for (const [group, choice] of [['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Background color', 'Automatic']]) {
+    for (const [group, choice] of [['Font', 'Bitcount'], ['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Background color', 'Automatic']]) {
       assert.equal(await app.page.getByRole('dialog').getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name: choice }).getAttribute('aria-checked'), 'true');
     }
     await app.page.keyboard.press('Escape');

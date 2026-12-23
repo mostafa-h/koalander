@@ -130,6 +130,8 @@ export const en = {
   clock: 'Clock and date',
   openClock: 'Open clock and date',
   clockSummary: 'Big clock, day dial',
+  font: 'Font',
+  persianDigits: 'Persian digits',
   digitColor: 'Digits',
   dotColor: 'Dots',
   colorCode: 'Color code',

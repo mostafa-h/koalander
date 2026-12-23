@@ -125,6 +125,8 @@ export const fa: Messages = {
   clock: 'ساعت و تاریخ',
   openClock: 'باز کردن ساعت و تاریخ',
   clockSummary: 'ساعت بزرگ، گردونهٔ روز',
+  font: 'قلم',
+  persianDigits: 'رقم‌های فارسی',
   digitColor: 'رقم‌ها',
   dotColor: 'نقطه‌ها',
   colorCode: 'کد رنگ',

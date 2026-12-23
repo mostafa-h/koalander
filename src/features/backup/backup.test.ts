@@ -74,11 +74,11 @@ it('keeps events when their category is deleted', async () => {
 
 it('stores settings and ignores unknown values', async () => {
   const a = await device();
-  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false });
-  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa', iranianOccasions: true, internationalOccasions: false, clockColor: '#112233', clockDotColor: '#95C13D', daySurface: 'glass', dayBackground: '#FFFFFF', dayText: null, dayRing: '#F4653B', dayToEdge: true });
-  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa', iranianOccasions: true, internationalOccasions: false, clockColor: '#112233', clockDotColor: '#95C13D', daySurface: 'glass', dayBackground: '#FFFFFF', dayText: null, dayRing: '#F4653B', dayToEdge: true });
-  await a.settings.save({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false });
-  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false });
+  expect(await a.settings.load()).toEqual({ theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false });
+  await a.settings.save({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa', iranianOccasions: true, internationalOccasions: false, clockFont: 'bitcount', clockColor: '#112233', clockDotColor: '#95C13D', daySurface: 'glass', dayBackground: '#FFFFFF', dayText: null, dayRing: '#F4653B', dayToEdge: true });
+  expect(await a.settings.load()).toEqual({ theme: 'dark', weekStart: 6, calendar: 'shamsi', language: 'fa', iranianOccasions: true, internationalOccasions: false, clockFont: 'bitcount', clockColor: '#112233', clockDotColor: '#95C13D', daySurface: 'glass', dayBackground: '#FFFFFF', dayText: null, dayRing: '#F4653B', dayToEdge: true });
+  await a.settings.save({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false });
+  expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false });
 });
 
 it('reads backups made before occasions existed', () => {

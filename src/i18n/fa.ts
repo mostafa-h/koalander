@@ -3,6 +3,9 @@ import type { Messages } from './en';
 export const fa: Messages = {
   today: 'امروز',
   settings: 'تنظیمات',
+  agendaStyle: 'رویدادهای روز',
+  bigTimes: 'ساعت‌های درشت',
+  hourCircles: 'دایره‌های ساعت',
   sound: 'صدا',
   popSound: 'صدای پاپ هنگام پدیدار شدن روزها',
   close: 'بستن',

@@ -10,7 +10,9 @@ import { TopBar } from '@/components/calendar/TopBar';
 import { AppText } from '@/components/common/AppText';
 import { Button } from '@/components/common/Button';
 import { EmptyState, LoadingState } from '@/components/common/States';
-import { EventRow } from '@/components/events/EventRow';
+import { AgendaRow } from '@/components/events/AgendaRow';
+import { HourStrip } from '@/components/events/HourStrip';
+import { useApp } from '@/features/app/AppProvider';
 import { useCalendarKeys } from '@/features/calendar/useCalendarKeys';
 import { useCategories } from '@/features/categories/useCategories';
 import { useDayEvents, useEventsByDay } from '@/features/events/useEvents';
@@ -33,9 +35,10 @@ export default function CalendarScreen() {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { hour24, weekStart, calendar } = usePreferences();
+  const { weekStart, calendar } = usePreferences();
   const { selectedDay, isCollapsed, select, showMonth, moveMonth, goToToday, toggleCollapsed } = useCalendarStore();
   const categories = useCategories();
+  const { agendaStyle } = useApp().settings;
   const collapsed = isCollapsed && !isWide;
 
   // The neighbouring months are loaded too, so their dots are ready before a swipe ends.
@@ -72,9 +75,12 @@ export default function CalendarScreen() {
           {(isWide || !isShort) && <Button kind="outline" label={t.addEvent} onPress={() => create()} />}
         </EmptyState>
       ) : (
-        agenda.events.map((event) => (
-          <EventRow key={event.id} event={event} day={selectedDay} hour24={hour24} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
-        ))
+        <>
+          {agendaStyle === 'hours' && <HourStrip events={agenda.events} categories={categories} day={selectedDay} />}
+          {agenda.events.map((event) => (
+            <AgendaRow key={event.id} event={event} day={selectedDay} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
+          ))}
+        </>
       )}
     </ScrollView>
   );

@@ -3,7 +3,7 @@ import type { CalendarEvent } from '@/types/event';
 import { english, persian } from '@/i18n/language';
 import { gregorian, shamsi } from '@/utils/calendarSystem';
 
-import { describeWhen, timeOnDay } from './describe';
+import { clockOnDay, describeWhen, timeOnDay } from './describe';
 import { eventFormSchema, eventToValues, moveStart, newEventValues, suggestStart, valuesToDraft } from './eventForm';
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -49,6 +49,9 @@ describe('descriptions', () => {
   it('describes each day of an overnight event', () => {
     const event = timed('2026-03-05T22:00', '2026-03-07T01:30');
     expect(timeOnDay(event, '2026-03-05', true, english)).toEqual({ start: '22:00', end: null });
+    expect(clockOnDay(event, '2026-03-05', true, english)).toEqual({ hour: '22', minute: '00', half: null });
+    expect(clockOnDay(event, '2026-03-05', false, english)).toEqual({ hour: '10', minute: '00', half: english.pm });
+    expect(clockOnDay(event, '2026-03-06', true, english)).toBeNull();
     expect(timeOnDay(event, '2026-03-06', true, english)).toEqual({ start: 'All day', end: null });
     expect(timeOnDay(event, '2026-03-07', true, english)).toEqual({ start: 'Until', end: '01:30' });
   });

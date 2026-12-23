@@ -1,21 +1,10 @@
-import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { usePreferences } from '@/features/settings/usePreferences';
 import type { ClockFace } from '@/features/clock/clockFace';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { formatTime } from '@/utils/time';
-
-const MINUTE = 60_000;
-
-function useMinute(): number {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setTimeout(() => setNow(Date.now()), MINUTE - (Date.now() % MINUTE) + 20);
-    return () => clearTimeout(timer);
-  }, [now]);
-  return now;
-}
+import { useMinute } from '@/utils/useMinute';
 
 interface FaceProps {
   digits: string;

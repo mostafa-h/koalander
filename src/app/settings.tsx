@@ -18,7 +18,7 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import type { CalendarId, LanguageId, ThemePreference, WeekStart } from '@/types/settings';
+import type { AgendaStyle, CalendarId, LanguageId, ThemePreference, WeekStart } from '@/types/settings';
 
 import { version } from '../../package.json';
 
@@ -36,6 +36,7 @@ export default function SettingsScreen() {
   const languageOptions: Option<LanguageId | null>[] = [{ value: null, label: t.automatic }, { value: 'en', label: 'English' }, { value: 'fa', label: 'فارسی' }];
   const calendars: Option<CalendarId | null>[] = [{ value: null, label: t.automatic }, { value: 'gregorian', label: t.gregorian }, { value: 'shamsi', label: t.shamsi }];
   const weekStarts: Option<WeekStart | null>[] = [{ value: null, label: t.auto }, { value: 6, label: t.saturday }, { value: 0, label: t.sunday }, { value: 1, label: t.monday }];
+  const agendaStyles: Option<AgendaStyle>[] = [{ value: 'times', label: t.bigTimes }, { value: 'hours', label: t.hourCircles }];
   const { colors } = useTheme();
   const router = useRouter();
   const { settings, updateSettings } = useApp();
@@ -58,6 +59,9 @@ export default function SettingsScreen() {
       </Section>
       <Section title={t.weekStart}>
         <Segmented label={t.weekStart} options={weekStarts} value={settings.weekStart} onChange={(weekStart) => updateSettings({ weekStart })} />
+      </Section>
+      <Section title={t.agendaStyle}>
+        <Segmented label={t.agendaStyle} options={agendaStyles} value={settings.agendaStyle} onChange={(agendaStyle) => updateSettings({ agendaStyle })} />
       </Section>
       {hasPopSound && (
         <Section title={t.sound}>

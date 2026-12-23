@@ -7,6 +7,9 @@ const count = (n: string, isOne: boolean) => `${n} ${isOne ? 'event' : 'events'}
 export const en = {
   today: 'Today',
   settings: 'Settings',
+  agendaStyle: 'Events of the day',
+  bigTimes: 'Big times',
+  hourCircles: 'Hours as circles',
   sound: 'Sound',
   popSound: 'Pop when the days appear',
   close: 'Close',

@@ -16,6 +16,10 @@ export type Surface = (typeof SURFACES)[number];
 export const SIZES = ['small', 'medium', 'large', 'largest'] as const;
 export type Size = (typeof SIZES)[number];
 
+/** The events of a day: start times set large, or the hours of the day as circles. */
+export const AGENDA_STYLES = ['times', 'hours'] as const;
+export type AgendaStyle = (typeof AGENDA_STYLES)[number];
+
 export interface Settings {
   theme: ThemePreference;
   weekStart: WeekStart | null;
@@ -48,6 +52,7 @@ export interface Settings {
   daySwipes: boolean;
   /** Pops along with the circles of the calendar. */
   popSound: boolean;
+  agendaStyle: AgendaStyle;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, agendaStyle: 'times' };

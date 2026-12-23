@@ -6,7 +6,7 @@ import { AppText } from '@/components/common/AppText';
 import { ModalFrame } from '@/components/common/ModalFrame';
 import { EmptyState } from '@/components/common/States';
 import { TextField } from '@/components/common/TextField';
-import { EventRow } from '@/components/events/EventRow';
+import { AgendaRow } from '@/components/events/AgendaRow';
 import { useCategories } from '@/features/categories/useCategories';
 import { useEventSearch } from '@/features/events/useEvents';
 import { usePreferences } from '@/features/settings/usePreferences';
@@ -20,7 +20,7 @@ export default function SearchScreen() {
   const router = useRouter();
   const language = useLanguage();
   const { t } = language;
-  const { hour24, calendar } = usePreferences();
+  const { calendar } = usePreferences();
   const categories = useCategories();
   const [text, setText] = useState('');
   const term = useDeferredValue(text.trim());
@@ -44,7 +44,7 @@ export default function SearchScreen() {
           <View key={day}>
             <AppText variant="label" color="muted" accessibilityRole="header" style={{ paddingBottom: space.xs }}>{formatDay(day, calendar, language, { weekday: 'long', year: true })}</AppText>
             {events.map((event) => (
-              <EventRow key={event.id} event={event} day={day} hour24={hour24} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
+              <AgendaRow key={event.id} event={event} day={day} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
             ))}
           </View>
         ))

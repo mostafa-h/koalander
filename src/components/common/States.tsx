@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import Svg, { Ellipse, Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 import { useStrings } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -15,9 +15,13 @@ export function Koala({ size = 96 }: { size?: number }) {
   const isSmall = size < 60;
   const line = { stroke: colors.text, strokeWidth: isSmall ? 17 : 10, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   const [noseX = 0, noseY = 0, noseWidth = 0, noseHeight = 0, turn = 0] = koala.nose;
+  const [ringX = 0, ringY = 0, ringSize = 0] = koala.ring;
+  const [nowX = 0, nowY = 0, nowSize = 0] = koala.now;
   return (
-    <Svg width={size * 0.9} height={size} viewBox={koala.viewBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {[...koala.trunk, ...(isSmall ? [] : koala.bark)].map((d) => <Path key={d} d={d} {...line} />)}
+    <Svg width={size * 1.05} height={size} viewBox={koala.viewBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Circle cx={ringX} cy={ringY} r={ringSize} {...line} stroke={colors.category.moss} />
+      <Circle cx={nowX} cy={nowY} r={nowSize} fill={colors.accent} />
+      <Path d={koala.ear} {...line} fill={colors.surface} />
       <Path d={koala.body} fill={colors.surface} />
       {[...koala.lines, ...(isSmall ? [] : koala.fur)].map((d) => <Path key={d} d={d} {...line} />)}
       {koala.eyes.map(([x, y, rx, ry]) => <Ellipse key={x} cx={x} cy={y} rx={rx} ry={ry} fill={colors.text} />)}

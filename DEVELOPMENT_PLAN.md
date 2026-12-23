@@ -40,7 +40,7 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - [x] Theme: tokens, fonts, light and dark, contrast tests
 - [x] Database: driver, migrations, repositories, tab lock
 - [x] Date logic, tested in three time zones
-- [x] Navigation: bottom bar and side bar
+- [x] Navigation: every button along the top edge, no navigation bar
 - [x] Month and week views, swiping, dots, Today
 - [x] Day agenda with empty and loading states
 - [x] Create, edit, delete, undo, validation

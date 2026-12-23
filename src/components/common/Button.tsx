@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import type { ComponentType } from 'react';
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native';
 
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -34,7 +35,7 @@ export function Button({ label, icon: Icon, kind = 'primary', busy = false, disa
 interface IconButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   /** Read aloud by screen readers. */
   label: string;
-  icon: LucideIcon;
+  icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   tone?: 'text' | 'muted' | 'primary' | 'danger';
 }
 

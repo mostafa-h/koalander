@@ -9,8 +9,8 @@ import { monthFromIndex, monthGrid, monthIndexOf, weekFromIndex, weekIndexOf } f
 import type { CalendarSystem } from '@/utils/calendarSystem';
 import { shiftDay } from '@/utils/days';
 
-import { DayGrid } from './DayGrid';
 import { Pager } from './Pager';
+import { PoppingGrid } from './PoppingGrid';
 import { WeekdayRow } from './WeekdayRow';
 
 interface Props {
@@ -50,7 +50,7 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calen
             index={week}
             height={rowHeight}
             onIndexChange={(next) => onSelect(shiftDay(selectedDay, (next - week) * 7))}
-            renderPage={(page) => <DayGrid days={weekFromIndex(page, weekStart)} {...shared} />}
+            renderPage={(page, isShown) => <PoppingGrid isShown={isShown} days={weekFromIndex(page, weekStart)} {...shared} />}
           />
         ) : (
           <Pager
@@ -58,9 +58,9 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calen
             index={monthIndexOf(selectedDay, calendar)}
             height={rowHeight * 6}
             onIndexChange={(next) => onShowMonth(monthFromIndex(next, calendar))}
-            renderPage={(page) => {
+            renderPage={(page, isShown) => {
               const month = monthFromIndex(page, calendar);
-              return <DayGrid days={monthGrid(month, weekStart, calendar)} month={month} {...shared} />;
+              return <PoppingGrid isShown={isShown} days={monthGrid(month, weekStart, calendar)} month={month} {...shared} />;
             }}
           />
         )}

@@ -3,7 +3,7 @@ appId: app.koalander
 # Places the widgets on the home screen the way a person would, then opens the app from the clock.
 - launchApp
 - extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
-- tapOn: 'Profile'
+- tapOn: 'Settings'
 - scrollUntilVisible: { element: 'Open clock and date', direction: DOWN }
 - tapOn: 'Open clock and date'
 # Another font means another widget layout. Centered, to be clear of the navigation bar

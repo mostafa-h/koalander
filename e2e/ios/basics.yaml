@@ -17,9 +17,9 @@ appId: app.koalander
 - extendedWaitUntil: { visible: 'Nothing planned', timeout: 15000 }
 - tapOn: 'Undo'
 - extendedWaitUntil: { visible: 'Dentist.*', timeout: 15000 }
-- tapOn: 'Profile'
+- tapOn: 'Settings'
 - tapOn: 'فارسی'
 - extendedWaitUntil: { visible: 'نوع تقویم', timeout: 15000 }
-- tapOn: 'تقویم'
+- tapOn: 'بستن'
 - extendedWaitUntil: { visible: 'امروز، .*', timeout: 15000 }
 - takeScreenshot: maestro-debug/ios-persian

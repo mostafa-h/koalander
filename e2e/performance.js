@@ -30,7 +30,7 @@ const COUNT = 5000;
     };
     const today = () => page.getByRole('heading', { name: /^Today,/ }).waitFor();
     await today();
-    await page.getByLabel('Profile').click();
+    await page.getByRole('button', { name: 'Settings' }).click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Import' }).click()]);
     await time(`import ${COUNT} events`, () => chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) }), () => page.getByText(`Added ${COUNT} items`).waitFor(), 15000);
     await stop();

@@ -39,6 +39,7 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         dayRing: readColor(stored.get('dayRing') ?? ''),
         dayToEdge: stored.get('dayToEdge') === 'true',
         daySwipes: stored.get('daySwipes') === 'true',
+        popSound: stored.get('popSound') !== 'false',
       };
     },
     save(settings) {

@@ -26,7 +26,7 @@ appId: app.koalander
 - tapOn: 'Show one week'
 - assertVisible: 'Show whole month'
 - tapOn: 'Show whole month'
-- swipe: { start: '85%, 40%', end: '15%, 40%', duration: 250 }
+- swipe: { start: '85%, 75%', end: '15%, 75%', duration: 250 }
 - extendedWaitUntil: { visible: 'Today', timeout: 5000 }
 - tapOn: { text: 'Today', index: 0 }
 # Leaving with changes asks first, also for the system back button
@@ -45,10 +45,10 @@ appId: app.koalander
 - tapOn: 'Undo'
 - extendedWaitUntil: { visible: 'Dentist.*', timeout: 10000 }
 # Settings
-- tapOn: 'Profile'
+- tapOn: 'Settings'
 - tapOn: 'Dark'
-- takeScreenshot: maestro-debug/profile
+- takeScreenshot: maestro-debug/settings
 - tapOn: 'Shamsi'
-- tapOn: 'Calendar'
+- tapOn: 'Close'
 - extendedWaitUntil: { visible: 'Today, .* 14\d\d, .*', timeout: 10000 }
 - assertVisible: 'Dentist.*'

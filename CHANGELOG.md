@@ -9,9 +9,11 @@
 - Gregorian and Shamsi (Jalali) calendars, switchable at any time.
 - Occasions: your own yearly days in either calendar, plus optional Iranian and international sets.
 - Occasions from a file or a service, in a documented JSON format; services update themselves.
-- Clock and date screen: a big clock in colors of your choice, and a dial of days. On Android, both are home screen widgets that can be resized.
-- Fonts for the clock: Aladin (the default), Arizonia, Imperial Script, Bitcount and Abril Fatface, plus one with Persian digits.
-- Day dial styles: solid, glass or transparent, with chosen colors for background, text and ring, and an option to reach the edge of the screen.
+- Clock and date screen: a big clock, and a dial of days. On Android, both are home screen widgets that can be resized.
+- A tab for each widget, with its own font, size, colors and background: a color, glass, frost or transparent.
+- Fonts: Aladin (the clock's default), Arizonia, Imperial Script, Bitcount, Abril Fatface and Koalander, a set of digits drawn for this app, plus Persian digits. The day dial also has Inter.
+- The day dial turns: by dragging, tapping a date or the arrow keys in the app, and by tapping a date in the Android widget, which returns to today by itself. As an option, the widget is a stack of days to swipe through.
+- An option for the day widget to reach the edge of the screen.
 - Logo and icons, drawn as SVG: a koala holding the ring of the day, with an orange dot for now.
 - Day agenda with all-day, timed and multi-day events.
 - Create, edit and delete events, with undo, and a warning before losing changes.

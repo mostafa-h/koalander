@@ -10,7 +10,7 @@ import android.widget.RemoteViews
 
 /** A widget that is drawn to fit its size, upright and sideways. */
 abstract class SizedWidget : AppWidgetProvider() {
-  protected abstract fun draw(context: Context, config: WidgetConfig, widthDp: Int, heightDp: Int): RemoteViews
+  protected abstract fun draw(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews
 
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     val config = WidgetConfig.load(context)
@@ -20,8 +20,8 @@ abstract class SizedWidget : AppWidgetProvider() {
       val density = context.resources.displayMetrics.density
       fun option(key: String, fallbackPx: Int) = size.getInt(key).takeIf { it > 0 } ?: (fallbackPx / density).toInt()
       // Android reports the upright size as narrowest and tallest, and the sideways one the other way around.
-      val upright = draw(context, config, option(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, info.minWidth), option(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, info.minHeight))
-      val sideways = draw(context, config, option(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, info.minWidth), option(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, info.minHeight))
+      val upright = draw(context, config, id, option(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, info.minWidth), option(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, info.minHeight))
+      val sideways = draw(context, config, id, option(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, info.minWidth), option(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, info.minHeight))
       manager.updateAppWidget(id, RemoteViews(sideways, upright))
     }
   }

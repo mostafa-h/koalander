@@ -1,4 +1,5 @@
 import type { CategoryColor } from '@/types/event';
+import type { Size } from '@/types/settings';
 
 const count = (n: string, isOne: boolean) => `${n} ${isOne ? 'event' : 'events'}`;
 
@@ -147,12 +148,22 @@ export const en = {
   notUpdated: (when: string) => `Could not update. Showing the list from ${when}.`,
   colorNames: ['Cream', 'White', 'Black', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Purple', 'Pink'] as readonly string[],
   background: 'Background',
-  solid: 'Solid',
+  solid: 'Color',
   glass: 'Glass',
+  frost: 'Frost',
   transparent: 'Transparent',
   backgroundColor: 'Background color',
   textColor: 'Text color',
   ringColor: 'Ring color',
+  clockTab: 'Clock',
+  dateTab: 'Date',
+  size: 'Size',
+  sizes: { small: 'Small', medium: 'Medium', large: 'Large', largest: 'Largest' } as Record<Size, string>,
+  dial: 'Day dial',
+  turnHelp: 'Drag the ring, or tap a date.',
+  swipes: 'Swipe through the days',
+  swipesHelp: 'The widget becomes a stack of cards, a week each way. When off, tap a date to turn the ring.',
+  noBlur: 'Android does not let widgets blur the wallpaper, so glass and frost are see-through layers.',
   toEdge: 'Reach the screen edge',
   toEdgeHelp: 'Put the widget in the first column. Some home screens cut widgets at their own edge.',
   occasionNames: {

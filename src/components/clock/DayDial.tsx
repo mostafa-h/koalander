@@ -1,8 +1,14 @@
-import { Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, Text, View, type KeyDownEvent } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Svg, { Circle } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { useApp } from '@/features/app/AppProvider';
-import { dayInk } from '@/features/clock/dayInk';
+import { DAY_SCALE, dayFace, dayFontFamily } from '@/features/clock/clockFace';
+import { dayCard, dayInk } from '@/features/clock/dayInk';
+import { angleAt, restingDay, STEP } from '@/features/clock/dialMath';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -10,76 +16,185 @@ import { formatDay } from '@/utils/calendarSystem';
 import { fromDayKey, shiftDay } from '@/utils/days';
 import { useToday } from '@/utils/useToday';
 
+import { Backdrop, CORNER } from './Backdrop';
+
 // The measures match modules/home-widgets/.../DayDial.kt.
 const WIDTH = 522;
 const HEIGHT = 700;
 const CENTER = -145;
 const RADIUS = 301;
-const STEP = 25;
+const REACH = 368;
+const CENTER_REACH = 384;
+const DAY_SIZE = 62;
+const CENTER_SIZE = 86;
 const NAMES = 316;
 const fill = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
-const OFFSETS = [-2, -1, 0, 1, 2];
+/** One more day than fits on each side, ready to come into view. */
+const AROUND = [-3, -2, -1, 0, 1, 2, 3];
+const TIMING = { duration: 320, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System };
 
-/** Today beside a large circle that carries the days around it. */
+/** A day beside a large circle that carries the days around it. It turns by dragging, tapping, or the arrow keys. */
 export function DayDial({ width }: { width: number }) {
   const { isDark } = useTheme();
-  const { daySurface: surface, dayBackground, dayText, dayRing } = useApp().settings;
+  const { daySurface, dayBackground, dayText, dayRing, dayFont, daySize } = useApp().settings;
   const language = useLanguage();
+  const { t, isRTL } = language;
   const { calendar } = usePreferences();
   const today = useToday();
   const scale = width / WIDTH;
   const height = HEIGHT * scale;
-  const chosenInk = dayInk(surface, dayBackground, dayText);
+  const chosenInk = dayInk(daySurface, dayBackground, dayText);
   const ink = chosenInk ?? (isDark ? '#F0EEEA' : '#2B2B2B');
-  const faint = chosenInk ? 0.43 : 0.19;
   const ring = dayRing ?? ink;
   const ringStrength = dayRing ? 1 : 0.19;
-  const card = dayBackground ?? (surface === 'glass' ? '#FFFFFF' : isDark ? '#1F1F1E' : '#F0F0F0');
-  const side = language.isRTL ? 'right' : 'left';
-  const turn = language.isRTL ? -1 : 1;
-  const at = (x: number) => (language.isRTL ? WIDTH - x : x);
-  const points = OFFSETS.map((offset) => {
-    const angle = (offset * STEP * Math.PI) / 180;
-    const reach = offset === 0 ? 384 : 368;
-    return { offset, dot: [CENTER + RADIUS * Math.cos(angle), HEIGHT / 2 + RADIUS * Math.sin(angle)] as const, label: [CENTER + reach * Math.cos(angle), HEIGHT / 2 + reach * Math.sin(angle)] as const };
+  const side = isRTL ? 'right' : 'left';
+  const size = DAY_SCALE[daySize];
+  // Larger numbers need more room on both sides.
+  const more = Math.max(0, size - 1);
+
+  /** Days from today: `turn` follows the finger, `nearest` is the day at the middle line. */
+  const turn = useSharedValue(0);
+  const start = useSharedValue({ turn: 0, angle: 0 });
+  const [nearest, setNearest] = useState(0);
+  const day = shiftDay(today, nearest);
+  useAnimatedReaction(() => Math.round(turn.get()), (now, before) => {
+    if (now !== before) scheduleOnRN(setNearest, now);
   });
-  const names = { fontSize: 30 * scale, lineHeight: 38 * scale, color: ink, textAlign: side, writingDirection: language.isRTL ? 'rtl' : 'ltr' } as const;
-  const { month } = calendar.partsOf(today);
+  useEffect(() => () => cancelAnimation(turn), [turn]);
+
+  const turnTo = (offset: number) => turn.set(withTiming(offset, TIMING));
+  /** Degrees from the middle line, and the distance from the center of the circle, in the dial's own measures. */
+  const place = (x: number, y: number) => {
+    'worklet';
+    const across = (isRTL ? width - x : x) / scale - CENTER;
+    const down = (y - height / 2) / scale;
+    return { angle: angleAt(across, down), reach: Math.hypot(across, down) };
+  };
+  const pan = Gesture.Pan()
+    .activeOffsetY([-5, 5])
+    .activeOffsetX([-12, 12])
+    .onStart((event) => {
+      cancelAnimation(turn);
+      start.set({ turn: turn.get(), angle: place(event.x, event.y).angle });
+    })
+    .onUpdate((event) => {
+      const from = start.get();
+      turn.set(from.turn - (place(event.x, event.y).angle - from.angle) / STEP);
+    })
+    .onEnd((event) => {
+      const perSecond = -event.velocityY / scale / REACH / ((STEP * Math.PI) / 180);
+      turn.set(withTiming(restingDay(turn.get(), perSecond), TIMING));
+    });
+  const tap = Gesture.Tap().onEnd((event) => {
+    const { angle, reach } = place(event.x, event.y);
+    const offset = Math.round(angle / STEP);
+    // Only the numbers and their dots answer.
+    if (reach < RADIUS - 24 || reach > REACH + 70 * size) return;
+    turn.set(withTiming(offset === 0 ? 0 : Math.round(turn.get()) + offset, TIMING));
+  });
+
+  const month = language.months[calendar.id][calendar.partsOf(day).month - 1] ?? '';
+  const weekday = language.weekdays[fromDayKey(day).getDay()] ?? '';
+  const names = { color: ink, textAlign: side, writingDirection: isRTL ? 'rtl' : 'ltr' } as const;
+  const namesStart = (NAMES + 130 * more) * scale;
+  const room = width - namesStart - 12 * scale;
+  // Long names are set smaller, by the usual width of a letter.
+  const letters = Math.min(30 * scale * size, room / (Math.max(month.length, weekday.length) * 0.68));
+  const fitted = { fontSize: letters, lineHeight: letters * 1.27 };
+  const said = formatDay(day, calendar, language, { weekday: 'long' });
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={formatDay(today, calendar, language, { weekday: 'long' })} style={{ width, height, borderRadius: 24, overflow: 'hidden' }}>
-      {surface !== 'clear' && <View style={[fill, { backgroundColor: card, opacity: surface === 'glass' ? 0.3 : 1 }]} />}
-      {surface === 'glass' && (
-        <Svg width={width} height={height} style={fill}>
-          <Defs>
-            <LinearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.4} />
-              <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0.08} />
-              <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0.18} />
-            </LinearGradient>
-          </Defs>
-          <Rect x={0.5} y={0.5} width={width - 1} height={height - 1} rx={23.5} fill="url(#shine)" stroke="#FFFFFF" strokeOpacity={0.5} />
-        </Svg>
+    <View style={{ width, height, borderRadius: CORNER, overflow: 'hidden' }}>
+      <Backdrop surface={daySurface} color={dayCard(daySurface, dayBackground, dayText) ?? (isDark ? '#1F1F1E' : '#F0F0F0')} width={width} height={height} />
+      <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+        <View
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={t.dial}
+          aria-valuetext={said}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(event) => turnTo(nearest + (event.nativeEvent.actionName === 'increment' ? 1 : -1))}
+          {...(Platform.OS === 'web' && {
+            tabIndex: 0 as const,
+            'aria-valuenow': nearest,
+            onKeyDown: (event: KeyDownEvent) => {
+              const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: isRTL ? -1 : 1, ArrowLeft: isRTL ? 1 : -1, Home: -nearest }[event.nativeEvent.key];
+              if (step === undefined) return;
+              event.preventDefault();
+              turnTo(nearest + step);
+            },
+          })}
+          style={[fill, Platform.OS === 'web' && { cursor: 'pointer' }]}
+        >
+          <Svg width={width} height={height} style={fill} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
+            <Circle cx={isRTL ? WIDTH - CENTER : CENTER} cy={HEIGHT / 2} r={RADIUS} stroke={ring} strokeOpacity={ringStrength} strokeWidth={dayRing ? 3 : 2} fill="none" />
+          </Svg>
+          {AROUND.map((offset) => nearest + offset).map((offset) => (
+            <DialDay
+              key={offset}
+              offset={offset}
+              turn={turn}
+              text={language.digits(String(calendar.partsOf(shiftDay(today, offset)).day).padStart(2, '0'))}
+              font={dayFontFamily(dayFace(dayFont, isRTL))}
+              ink={ink}
+              faint={chosenInk ? 0.43 : 0.19}
+              ring={ring}
+              ringStrength={ringStrength}
+              isRTL={isRTL}
+              scale={scale}
+              size={size}
+            />
+          ))}
+          <View style={{ position: 'absolute', [side]: namesStart, top: 0, bottom: 0, width: room, justifyContent: 'center' }}>
+            <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[names, fitted, { opacity: 0.92, fontFamily: isRTL ? 'Vazirmatn_600SemiBold' : 'Inter_600SemiBold' }]}>{month}</Text>
+            <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[names, fitted, { opacity: 0.65, fontFamily: isRTL ? 'Vazirmatn_400Regular' : 'Inter_400Regular' }]}>{weekday}</Text>
+          </View>
+        </View>
+      </GestureDetector>
+      {nearest !== 0 && (
+        <Pressable accessibilityRole="button" accessibilityLabel={t.today} onPress={() => turnTo(0)} style={{ position: 'absolute', [side]: namesStart, top: height / 2 + letters * 1.27 - (44 - letters * 1.27) / 2 + 4, minHeight: 44, minWidth: 64, justifyContent: 'center' }}>
+          <Text allowFontScaling={false} numberOfLines={1} style={[names, fitted, { opacity: 0.92, fontFamily: isRTL ? 'Vazirmatn_600SemiBold' : 'Inter_600SemiBold' }]}>{`↺ ${t.today}`}</Text>
+        </Pressable>
       )}
-      <Svg width={width} height={height} style={fill} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
-        <Circle cx={at(CENTER)} cy={HEIGHT / 2} r={RADIUS} stroke={ring} strokeOpacity={ringStrength} strokeWidth={dayRing ? 3 : 2} fill="none" />
-        {points.map(({ offset, dot: [x, y] }) => <Circle key={offset} cx={at(x)} cy={y} r={offset === 0 ? 7 : 5} fill={ring} fillOpacity={offset === 0 ? 0.92 : ringStrength} />)}
-      </Svg>
-      {points.map(({ offset, label: [x, y] }) => {
-        const size = (offset === 0 ? 86 : 62) * scale;
-        return (
-          <Text
-            key={offset}
-            allowFontScaling={false}
-            style={{ position: 'absolute', left: at(x) * scale - size, top: y * scale - size * 0.6, width: size * 2, fontSize: size, lineHeight: size * 1.2, textAlign: 'center', color: ink, opacity: offset === 0 ? 0.92 : faint, fontFamily: language.isRTL ? 'Vazirmatn_700Bold' : 'dial_latin', includeFontPadding: false, transform: [{ rotate: `${turn * offset * STEP}deg` }] }}
-          >
-            {language.digits(String(calendar.partsOf(shiftDay(today, offset)).day).padStart(2, '0'))}
-          </Text>
-        );
-      })}
-      <View style={{ position: 'absolute', [side]: NAMES * scale, top: 0, bottom: 0, width: (WIDTH - NAMES - 12) * scale, justifyContent: 'center' }}>
-        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[names, { opacity: 0.92, fontFamily: language.isRTL ? 'Vazirmatn_600SemiBold' : 'Inter_600SemiBold' }]}>{language.months[calendar.id][month - 1]}</Text>
-        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[names, { opacity: 0.65, fontFamily: language.isRTL ? 'Vazirmatn_400Regular' : 'Inter_400Regular' }]}>{language.weekdays[fromDayKey(today).getDay()]}</Text>
-      </View>
     </View>
+  );
+}
+
+interface DialDayProps {
+  offset: number;
+  turn: SharedValue<number>;
+  text: string;
+  font: string;
+  ink: string;
+  faint: number;
+  ring: string;
+  ringStrength: number;
+  isRTL: boolean;
+  scale: number;
+  size: number;
+}
+
+/** One day on the ring: an arm from the center of the circle, with its dot and number at the end. */
+function DialDay({ offset, turn, text, font, ink, faint, ring, ringStrength, isRTL, scale, size }: DialDayProps) {
+  const way = isRTL ? -1 : 1;
+  const more = Math.max(0, size - 1);
+  const large = CENTER_SIZE * scale * size;
+  const arm = useAnimatedStyle(() => ({ transform: [{ rotate: `${way * (offset - turn.get()) * STEP}deg` }] }));
+  // From 1 at the middle line to 0 a day away.
+  const dot = useAnimatedStyle(() => {
+    const near = Math.max(0, 1 - Math.abs(offset - turn.get()));
+    return { opacity: ringStrength + (Math.max(0.92, ringStrength) - ringStrength) * near, transform: [{ scale: (5 + 2 * near) / 7 }] };
+  });
+  const number = useAnimatedStyle(() => {
+    const near = Math.max(0, 1 - Math.abs(offset - turn.get()));
+    const reach = REACH + 45 * more + (CENTER_REACH - REACH + 20 * more) * near;
+    return { opacity: faint + (0.92 - faint) * near, transform: [{ translateX: way * reach * scale }, { scale: (DAY_SIZE + (CENTER_SIZE - DAY_SIZE) * near) / CENTER_SIZE }] };
+  });
+  return (
+    <Animated.View style={[{ position: 'absolute', [isRTL ? 'right' : 'left']: CENTER * scale, top: (HEIGHT / 2) * scale, width: 0, height: 0 }, arm]}>
+      <Animated.View style={[{ position: 'absolute', left: (way * RADIUS - 7) * scale, top: -7 * scale, width: 14 * scale, height: 14 * scale, borderRadius: 7 * scale, backgroundColor: ring }, dot]} />
+      <Animated.View style={[{ position: 'absolute', left: -large, top: -large * 0.6, width: large * 2 }, number]}>
+        <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: large, lineHeight: large * 1.2, textAlign: 'center', color: ink, fontFamily: font, includeFontPadding: false }}>{text}</Text>
+      </Animated.View>
+    </Animated.View>
   );
 }

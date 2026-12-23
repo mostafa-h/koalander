@@ -1,6 +1,6 @@
 appId: app.koalander
 ---
-# Places the clock on the home screen the way a person would, then opens the app from it.
+# Places the widgets on the home screen the way a person would, then opens the app from the clock.
 - launchApp
 - extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
 - tapOn: 'Profile'
@@ -9,14 +9,17 @@ appId: app.koalander
 # Another font means another widget layout. Centered, to be clear of the navigation bar
 - scrollUntilVisible: { element: 'Bitcount', direction: DOWN, centerElement: true }
 - tapOn: 'Bitcount'
-- scrollUntilVisible: { element: 'Add clock to home screen', direction: DOWN }
+- scrollUntilVisible: { element: 'Add clock to home screen', direction: UP, centerElement: true }
 - takeScreenshot: maestro-debug/clock-screen
 - tapOn: 'Add clock to home screen'
 - extendedWaitUntil: { visible: '(?i)add( to home screen| automatically)?', timeout: 4000 }
 - tapOn: '(?i)add( to home screen| automatically)?'
-- scrollUntilVisible: { element: 'Add day to home screen', direction: DOWN }
-# To the end of the page: the button counts as visible while it is still behind the navigation bar
-- scroll
+- scrollUntilVisible: { element: 'Date', direction: UP }
+- tapOn: 'Date'
+- extendedWaitUntil: { visible: 'Drag the ring, or tap a date.', timeout: 10000 }
+- takeScreenshot: maestro-debug/date-screen
+# Not scrolled to: a swipe from the middle of the screen would turn the dial instead
+- extendedWaitUntil: { visible: 'Add day to home screen', timeout: 5000 }
 - waitForAnimationToEnd
 - tapOn: 'Add day to home screen'
 - extendedWaitUntil: { visible: '(?i)add( to home screen| automatically)?', timeout: 4000 }

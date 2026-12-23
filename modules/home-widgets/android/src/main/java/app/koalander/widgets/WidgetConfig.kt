@@ -9,13 +9,17 @@ import java.util.Calendar
 
 /** How the day widget looks. A color left out follows light and dark. */
 class DayStyle(
-  /** `solid`, `glass` or `clear`. */
-  val surface: String = "solid",
-  val background: Int? = null,
+  val backdrop: Backdrop = Backdrop("solid", null),
   val text: Int? = null,
   val ring: Int? = null,
   /** Reaches past the widget's own space, toward the edge of the screen. */
   val toEdge: Boolean = false,
+  /** The font of the numbers: `inter`, `persian`, or one of those of the clock. */
+  val face: String? = null,
+  /** 1 is the usual size of the text. */
+  val size: Float = 1f,
+  /** Days are cards to swipe through, instead of dates to tap. */
+  val swipes: Boolean = false,
 )
 
 /** What the app last told the widgets. Before its first launch they follow the phone. */
@@ -25,12 +29,22 @@ class WidgetConfig(
   val months: List<String>,
   /** Sunday first. */
   val weekdays: List<String>,
-  /** The font of the clock: `aladin`, `arizonia`, `imperial`, `bitcount`, `latin` or `persian`. */
+  /** The font of the clock: `aladin`, `arizonia`, `imperial`, `bitcount`, `koalander`, `latin` or `persian`. */
   val clockFace: String,
+  /** 1 fills the widget. */
+  val clockSize: Float,
+  val clockBackdrop: Backdrop,
   val clockColor: Int,
   val dotColor: Int,
   val day: DayStyle,
+  /** The word for it, read aloud and shown when the dial is turned. */
+  val today: String,
 ) {
+  fun describe(day: Calendar): String {
+    val date = dateOf(day)
+    return "${weekdays[day.get(Calendar.DAY_OF_WEEK) - 1]} ${digits(date.day)} ${months[date.month - 1]}"
+  }
+
   fun dateOf(day: Calendar): CalendarDate {
     val month = day.get(Calendar.MONTH) + 1
     val date = day.get(Calendar.DAY_OF_MONTH)
@@ -63,11 +77,16 @@ class WidgetConfig(
         weekdays = config.getJSONArray("weekdays").strings(7),
         // Left out by versions of the app before fonts could be chosen.
         clockFace = config.optString("clockFace").ifEmpty { if (config.getString("language") == "fa") "persian" else "aladin" },
+        clockSize = config.size("clockSize"),
+        clockBackdrop = Backdrop(config.optString("clockSurface", "clear"), config.color("clockBackground")),
         clockColor = Color.parseColor(config.getString("clockColor")),
         dotColor = Color.parseColor(config.getString("dotColor")),
-        day = config.optJSONObject("day")?.let { DayStyle(it.getString("surface"), it.color("background"), it.color("text"), it.color("ring"), it.getBoolean("toEdge")) } ?: DayStyle(),
+        day = config.optJSONObject("day")?.let { DayStyle(Backdrop(it.getString("surface"), it.color("background")), it.color("text"), it.color("ring"), it.getBoolean("toEdge"), it.optString("face").ifEmpty { null }, it.size("size"), it.optBoolean("swipes")) } ?: DayStyle(),
+        today = config.optString("today", "Today"),
       )
     }
+
+    private fun JSONObject.size(key: String) = optDouble(key, 1.0).toFloat().coerceIn(0.3f, 1.5f)
 
     private fun JSONObject.color(key: String): Int? = if (isNull(key)) null else Color.parseColor(getString(key))
 
@@ -78,7 +97,7 @@ class WidgetConfig(
 
     private fun default(): WidgetConfig {
       val names = DateFormatSymbols.getInstance()
-      return WidgetConfig(false, false, names.months.take(12), names.weekdays.drop(1), "aladin", Color.parseColor("#FAF9E0"), Color.parseColor("#95C13D"), DayStyle())
+      return WidgetConfig(false, false, names.months.take(12), names.weekdays.drop(1), "aladin", 1f, Backdrop("clear", null), Color.parseColor("#FAF9E0"), Color.parseColor("#95C13D"), DayStyle(), "Today")
     }
   }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What lies behind a widget: a color, and light or grain on top of it. See Backdrop.kt. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+  <ImageView android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_card" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/grain" android:tint="#FFFFFF" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no" />
+  <ImageView android:id="@+id/shine" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_shine" android:visibility="gone" android:importantForAccessibility="no" />
+</merge>

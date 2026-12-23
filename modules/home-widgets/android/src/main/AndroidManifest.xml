@@ -15,5 +15,7 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_day" />
     </receiver>
+    <!-- Hands the home screen one card for each day, when swiping is chosen. -->
+    <service android:name=".DayCards" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
   </application>
 </manifest>

@@ -7,9 +7,15 @@ export interface WidgetConfig {
   weekdays: readonly string[];
   /** Names the widget's layout. */
   clockFace: string;
+  /** 1 fills the widget. */
+  clockSize: number;
+  clockSurface: string;
+  clockBackground: string | null;
   clockColor: string;
   dotColor: string;
-  day: { surface: string; background: string | null; text: string | null; ring: string | null; toEdge: boolean };
+  /** The word for it. */
+  today: string;
+  day: { face: string; size: number; swipes: boolean; surface: string; background: string | null; text: string | null; ring: string | null; toEdge: boolean };
 }
 
 /** Only Android has home screen widgets so far. */

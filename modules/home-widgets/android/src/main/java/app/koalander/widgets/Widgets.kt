@@ -1,15 +1,24 @@
 package app.koalander.widgets
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.widget.RemoteViews
+import java.util.Calendar
 
 /** A widget that is drawn to fit its size, upright and sideways. */
 abstract class SizedWidget : AppWidgetProvider() {
+  protected companion object {
+    const val NEW_DAY = "app.koalander.widgets.NEW_DAY"
+    /** The shortest window Android allows without a special permission. */
+    const val WINDOW_MS = 10 * 60 * 1000L
+  }
+
   protected abstract fun draw(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews
 
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -32,6 +41,19 @@ abstract class SizedWidget : AppWidgetProvider() {
     val manager = AppWidgetManager.getInstance(context)
     val ids = manager.getAppWidgetIds(ComponentName(context, javaClass))
     if (ids.isNotEmpty()) onUpdate(context, manager, ids)
+  }
+
+  protected fun alarms(context: Context) = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+  protected fun alarm(context: Context, action: String): PendingIntent =
+    PendingIntent.getBroadcast(context, 0, Intent(context, javaClass).setAction(action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+  protected fun nextMidnight(): Long = Calendar.getInstance().run {
+    add(Calendar.DAY_OF_MONTH, 1)
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 1)
+    timeInMillis
   }
 
   protected fun RemoteViews.openAppOnTap(context: Context) {

@@ -4,8 +4,14 @@ each named after its font. They are only needed here, so the app does not depend
 
 The clock fonts place digits by position: the first four digits of a text become the staggered
 clock face, so Android's own TextClock can draw it and keep it on time. A colon draws both dots.
+After one of the letters of ROWS the digits stand in a row instead, for the other clock styles.
+
+clock_marks draws what surrounds the digits in those styles. Its texts are a letter and the time, such
+as M1025 for a minute hand pointing at 25. Every text of a style has the same width, so Android gives
+all its layers the same size.
 """
 import sys
+from math import cos, pi, sin
 from pathlib import Path
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -32,6 +38,14 @@ CENTERS = [(292, 178), (560, 415), (163, 568), (468, 822)]
 DOTS, DOT_RADIUS = [(376, 420), (376, 580)], 43
 # Digits wider than this would touch the next one or leave the face.
 WIDEST = 330
+# Digits in a row, by the letter in front: width of the face, height and greatest width of a digit, the middle
+# line from the top, the centers of the digits, and the center and radius of the colon. A face is always 1000 high.
+ROWS = {
+    'L': (2200, 600, 450, 350, (285, 765, 1435, 1915), (1100, 48)),
+    'Q': (1000, 225, 168, 430, (218, 390, 610, 782), (500, 18)),
+    'U': (1000, 290, 225, 430, (378, 622), None),
+    'W': (1900, 470, 360, 280, (270, 650, 1250, 1630), (950, 40)),
+}
 # File name, font, and how much wider than the original it is drawn. Styles with uneven digits have an even set too.
 CLOCKS = [
     ('aladin', 'aladin/400Regular/Aladin_400Regular.ttf', 1.15),
@@ -84,13 +98,24 @@ def even_digits(source):
     return {a: b for i in lookups for sub in table.LookupList.Lookup[i].SubTable for a, b in getattr(sub, 'ExtSubTable', sub).mapping.items()}
 
 
-def dots():
-    pen, k = TTGlyphPen(None), DOT_RADIUS * 0.4142
-    for x, top in DOTS:
-        y, r = 1000 - top, DOT_RADIUS
-        pen.qCurveTo((x + r, y - k), (x + k, y - r), (x - k, y - r), (x - r, y - k), (x - r, y + k), (x - k, y + r), (x + k, y + r), (x + r, y + k), None)
-        pen.closePath()
+def circle(pen, x, top, r, hole=False):
+    """Font outlines run clockwise, and holes the other way around."""
+    y, k = 1000 - top, r * 0.4142
+    if hole:
+        pen = ReverseContourPen(pen)
+    pen.qCurveTo((x + r, y - k), (x + k, y - r), (x - k, y - r), (x - r, y - k), (x - r, y + k), (x - k, y + r), (x + k, y + r), (x + r, y + k), None)
+    pen.closePath()
+
+
+def circles(*all_of_them):
+    pen = TTGlyphPen(None)
+    for one in all_of_them:
+        circle(pen, *one)
     return pen.glyph()
+
+
+def dots():
+    return circles(*((x, top, DOT_RADIUS) for x, top in DOTS))
 
 
 def save(name, family, glyphs, widths, cmap, upem, ascent, descent, source, features=None):
@@ -162,7 +187,117 @@ def clock(name, family, source, first_code, stretch):
     names = [f'd{digit}' for digit in DIGITS] + ['x']
     group = lambda place: '[' + ' '.join(f'{n}.p{place}' if place else n for n in names) + ']'
     rules = '\n'.join([f"  sub {group(p - 1)} {group(0)}' by {group(p)};" for p in (4, 3, 2)] + [f"  sub {group(0)}' by {group(1)};"])
-    save(name, family, out, widths, mapping, 1000, 1000, 0, source, f'feature ccmp {{\n{rules}\n}} ccmp;')
+    rows = add_rows(out, widths, mapping, [box[2] - box[0] for box in boxes], [(box[0] + box[2]) / 2 for box in boxes], scale, middle)
+    save(name, family, out, widths, mapping, 1000, 1000, 0, source, f'feature ccmp {{\n{rows}\n{rules}\n}} ccmp;')
+
+
+def add_rows(out, widths, mapping, sizes, centers, scale, middle):
+    """The digits once more for each of ROWS, as references to the ones that are there."""
+    rules, plain = [], [f'd{digit}' for digit in DIGITS]
+    for letter, (width, height, widest, line, places, colon) in ROWS.items():
+        step = width // 5
+        k = min(height / HEIGHT, widest / (scale * max(sizes)))
+        out[letter], widths[letter], mapping[ord(letter)] = TTGlyphPen(None).glyph(), step, letter
+        blank = f'{letter}.blank'
+        out[blank], widths[blank] = TTGlyphPen(None).glyph(), step
+        before = [letter]
+        for place, x in enumerate(places, 1):
+            names = [f'd{digit}.{letter}{place}' for digit in DIGITS]
+            for digit, glyph in enumerate(names):
+                pen = TTGlyphPen(out)
+                pen.addComponent(f'd{digit}', (k, 0, 0, k, round(x - k * scale * centers[digit] - place * step), round(1000 - line - k * scale * middle)))
+                out[glyph], widths[glyph] = pen.glyph(), step
+            rules.append(f"  sub [{' '.join(before)}] [{' '.join(plain)}]' by [{' '.join(names)}];")
+            before = names
+        if len(places) < 4:
+            rules.append(f"  sub [{' '.join(before + [blank])}] [{' '.join(plain)}]' by {blank};")
+        if colon:
+            x, r = colon
+            gap = height * .24
+            glyph = f'{letter}.colon'
+            out[glyph], widths[glyph] = circles((x - step, line - gap, r), (x - step, line + gap, r)), step
+            rules += [f"  sub {letter} x' by {glyph};", f"  sub [{glyph} {blank}] x' by {blank};"]
+    return '\n'.join(rules)
+
+
+def marks():
+    """Dots, a ring, a disc with the minutes, and hands, each turned to the time by the digits after its letter."""
+    step, tens = 200, range(6)
+    empty = lambda: TTGlyphPen(None).glyph()
+    out, widths, mapping, rules = {'.notdef': empty()}, {'.notdef': 0}, {}, []
+
+    def add(glyph, drawing, width=step):
+        out[glyph], widths[glyph] = drawing, width
+
+    def at(turn, reach, shift=0):
+        """A point on a circle around the middle, for a part of a full turn from the top."""
+        return 500 + reach * sin(2 * pi * turn) - shift * step, 500 - reach * cos(2 * pi * turn)
+
+    def minute(n, shift=0):
+        return (*at(n / 60, 462, shift), 20 if n % 5 == 0 else 13)
+
+    def hand(turn, length, tail, width, shift, hub=0):
+        """A bar with round ends, from behind the middle outward."""
+        pen, r = TTGlyphPen(None), width / 2
+        ux, uy = sin(2 * pi * turn), cos(2 * pi * turn)
+        place = (uy, -ux, ux, uy, 500 - shift * step, 500)
+        k = r * .5523
+        turned = TransformPen(Cu2QuPen(pen, 0.5), place)
+        turned.moveTo((-r, -tail))
+        turned.lineTo((-r, length))
+        turned.curveTo((-r, length + k), (-k, length + r), (0, length + r))
+        turned.curveTo((k, length + r), (r, length + k), (r, length))
+        turned.lineTo((r, -tail))
+        turned.curveTo((r, -tail - k), (k, -tail - r), (0, -tail - r))
+        turned.curveTo((-k, -tail - r), (-r, -tail - k), (-r, -tail))
+        turned.closePath()
+        if hub:
+            circle(pen, 500 - shift * step, 500, hub)
+        return pen.glyph()
+
+    for digit in DIGITS:
+        add(f'd{digit}', empty())
+        mapping.update({code: f'd{digit}' for code in codes(digit)})
+    any_digit = '[' + ' '.join(f'd{digit}' for digit in DIGITS) + ']'
+    ring = TTGlyphPen(None)
+    circle(ring, 500, 500, 386)
+    circle(ring, 500, 500, 374, hole=True)
+    static = {'F': circles(*(minute(n) for n in range(60))), 'O': ring.glyph(), 'C': circles(*((*at(n / 12, 440), 32 if n % 3 == 0 else 20) for n in range(12)))}
+    for letter in 'FOCRDNPHM':
+        add(letter, static.get(letter) or empty())
+        mapping[ord(letter)] = letter
+    texts = {'N': TTFont(GOOGLE / 'inter/700Bold/Inter_700Bold.ttf'), 'P': TTFont(GOOGLE / 'vazirmatn/700Bold/Vazirmatn_700Bold.ttf')}
+    for letter, source in texts.items():
+        glyphs, cmap = source.getGlyphSet(), source.getBestCmap()
+        k, first = 1000 / source['head'].unitsPerEm * .118, 0x30 if letter == 'N' else 0x6F0
+        for digit in DIGITS:
+            original = cmap[first + digit]
+            add(f'{letter}{digit}', draw(glyphs, original, (k, 0, 0, k, 0, 0)))
+            widths[f'{letter}{digit}'] = round(k * glyphs[original].width)
+    for ten in tens:
+        add(f'R.t{ten}', circles(*(minute(n, 3) for n in range(10 * ten))))
+        rules.append(f"  sub R {any_digit} {any_digit} d{ten}' by R.t{ten};")
+        for digit in DIGITS:
+            n = 10 * ten + digit
+            add(f'R.{n}', circles(*(minute(m, 4) for m in range(10 * ten, n + 1))))
+            rules.append(f"  sub R.t{ten} d{digit}' by R.{n};")
+            x, top = at(n / 60, 380, 4)
+            add(f'D.{n}', circles((x, top, 105)))
+            add(f'M.{n}', hand(n / 60, 350, 70, 26, 4, 46))
+            for letter in 'DM':
+                rules.append(f"  sub {letter} {any_digit} {any_digit} d{ten} d{digit}' by {letter}.{n};")
+            for letter in texts:
+                pen = TTGlyphPen(out)
+                left, right = f'{letter}{ten}', f'{letter}{digit}'
+                x0 = x - (widths[left] + widths[right]) / 2
+                pen.addComponent(left, (1, 0, 0, 1, round(x0), round(1000 - top - 42)))
+                pen.addComponent(right, (1, 0, 0, 1, round(x0 + widths[left]), round(1000 - top - 42)))
+                add(f'{letter}.{n}', pen.glyph())
+                rules.append(f"  sub {letter} {any_digit} {any_digit} d{ten} d{digit}' by {letter}.{n};")
+        for hour in range(1, 13):
+            add(f'H.{hour}.{ten}', hand((hour + (ten * 10 + 5) / 60) / 12, 215, 70, 58, 3))
+            rules.append(f"  sub H d{hour // 10} d{hour % 10} d{ten}' by H.{hour}.{ten};")
+    save('clock_marks.ttf', 'Koalander Clock Marks', out, widths, mapping, 1000, 1000, 0, texts['N'], 'feature ccmp {\n' + '\n'.join(rules) + '\n} ccmp;')
 
 
 def dial(name, family, source):
@@ -207,4 +342,5 @@ if __name__ == '__main__':
     for number, (name, path, _) in enumerate(CLOCKS, 1):
         dial(f'dial_{"abril" if name == "latin" else name}.ttf', f'Koalander Dial {number}', TTFont(Path(sys.argv[1]) / path))
     dial('dial_koalander.ttf', 'Koalander Dial Own', own_digits())
+    marks()
     inter_dial()

@@ -1,3 +1,6 @@
+import type { WidgetPlan } from '@/features/clock/widgetPlans';
+import type { DayKey } from '@/types/event';
+
 export type WidgetKind = 'clock' | 'day';
 
 export interface WidgetConfig {
@@ -13,12 +16,17 @@ export interface WidgetConfig {
   clockBackground: string | null;
   clockColor: string;
   dotColor: string;
+  clockStyle: string;
   /** The word for it. */
   today: string;
-  day: { face: string; size: number; swipes: boolean; surface: string; background: string | null; text: string | null; ring: string | null; toEdge: boolean };
+  /** What only some styles say. `more` and `daysLeft` have # for the number. */
+  words: { narrowWeekdays: readonly string[]; otherMonths: readonly string[]; weekStart: number; nothingPlanned: string; allDone: string; more: string; daysLeft: string };
+  /** Only what the person chose to show. */
+  plans: Record<DayKey, WidgetPlan[]>;
+  day: { style: string; face: string; size: number; swipes: boolean; surface: string; background: string | null; text: string | null; ring: string | null; toEdge: boolean };
 }
 
-/** Only Android has home screen widgets so far. */
-export function configureWidgets(_config: WidgetConfig): void {}
+/** Takes a `WidgetConfig` as JSON. Only Android has home screen widgets so far. */
+export function configureWidgets(_json: string): void {}
 export const canAddWidgets = (): boolean => false;
 export const addWidget = (_kind: WidgetKind): boolean => false;

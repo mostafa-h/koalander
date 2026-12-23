@@ -32,6 +32,7 @@
         "./modules/home-widgets/android/src/main/res/font/clock_imperial.ttf",
         "./modules/home-widgets/android/src/main/res/font/clock_koalander.ttf",
         "./modules/home-widgets/android/src/main/res/font/clock_latin.ttf",
+        "./modules/home-widgets/android/src/main/res/font/clock_marks.ttf",
         "./modules/home-widgets/android/src/main/res/font/clock_persian.ttf",
         "./modules/home-widgets/android/src/main/res/font/dial_abril.ttf",
         "./modules/home-widgets/android/src/main/res/font/dial_aladin.ttf",

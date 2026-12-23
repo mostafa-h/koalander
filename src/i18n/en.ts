@@ -1,5 +1,5 @@
 import type { CategoryColor } from '@/types/event';
-import type { Size } from '@/types/settings';
+import type { ClockStyle, DayStyle, Size } from '@/types/settings';
 
 const count = (n: string, isOne: boolean) => `${n} ${isOne ? 'event' : 'events'}`;
 
@@ -134,7 +134,18 @@ export const en = {
   notOccasions: 'That is not a Koalander occasions list.',
   clock: 'Clock and date',
   openClock: 'Open clock and date',
-  clockSummary: 'Big clock, day dial',
+  clockSummary: 'Widgets in twelve styles',
+  style: 'Style',
+  clockStyles: { stacked: 'Staggered', line: 'One line', ring: 'Minute dots', orbit: 'Orbit', hands: 'Hands', week: 'With the week' } as Record<ClockStyle, string>,
+  dayStyles: { dial: 'Ring', number: 'Big number', month: 'Month', duo: 'Two calendars', agenda: 'Agenda', year: 'Year' } as Record<DayStyle, string>,
+  secondColor: 'Second color',
+  showPlans: 'Show events and occasions',
+  showPlansHelp: 'Under the date. Anyone who sees your home screen can read them.',
+  showDotsHelp: 'A dot under each day with something planned.',
+  agendaHelp: 'The agenda shows your events and occasions on your home screen, where others may read them.',
+  allDone: 'Nothing more today',
+  more: '# more',
+  daysLeft: '# days left',
   font: 'Font',
   persianDigits: 'Persian digits',
   digitColor: 'Digits',
@@ -167,6 +178,7 @@ export const en = {
   turnHelp: 'Drag the ring, or tap a date.',
   swipes: 'Swipe through the days',
   swipesHelp: 'The widget becomes a stack of cards, a week each way. When off, tap a date to turn the ring.',
+  swipeCardsHelp: 'The widget becomes a stack of cards, a week each way.',
   noBlur: 'Android does not let widgets blur the wallpaper, so glass and frost are see-through layers.',
   toEdge: 'Reach the screen edge',
   toEdgeHelp: 'Put the widget in the first column. Some home screens cut widgets at their own edge.',

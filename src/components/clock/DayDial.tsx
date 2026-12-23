@@ -8,10 +8,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useApp } from '@/features/app/AppProvider';
 import { DAY_SCALE, dayFace, dayFontFamily } from '@/features/clock/clockFace';
 import { dayCard, dayInk } from '@/features/clock/dayInk';
+import type { WidgetPlan } from '@/features/clock/widgetPlans';
 import { angleAt, restingDay, STEP } from '@/features/clock/dialMath';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { DayKey } from '@/types/event';
 import { formatDay } from '@/utils/calendarSystem';
 import { fromDayKey, shiftDay } from '@/utils/days';
 import { useToday } from '@/utils/useToday';
@@ -28,13 +30,14 @@ const CENTER_REACH = 384;
 const DAY_SIZE = 62;
 const CENTER_SIZE = 86;
 const NAMES = 316;
+const LOWEST = 330;
 const fill = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 /** One more day than fits on each side, ready to come into view. */
 const AROUND = [-3, -2, -1, 0, 1, 2, 3];
 const TIMING = { duration: 320, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System };
 
 /** A day beside a large circle that carries the days around it. It turns by dragging, tapping, or the arrow keys. */
-export function DayDial({ width }: { width: number }) {
+export function DayDial({ width, plansOn }: { width: number; plansOn: (day: DayKey) => WidgetPlan[] }) {
   const { isDark } = useTheme();
   const { daySurface, dayBackground, dayText, dayRing, dayFont, daySize } = useApp().settings;
   const language = useLanguage();
@@ -101,6 +104,17 @@ export function DayDial({ width }: { width: number }) {
   // Long names are set smaller, by the usual width of a letter.
   const letters = Math.min(30 * scale * size, room / (Math.max(month.length, weekday.length) * 0.68));
   const fitted = { fontSize: letters, lineHeight: letters * 1.27 };
+  const plans = plansOn(day);
+  // As in DayDial.kt: plans stay large enough to read, and end before the numbers come closer.
+  const planSize = Math.min(34, Math.max(28, 11.5 / scale));
+  const plansTop = (nearest === 0 ? 58 : 92) * size;
+  const heightOf = (plan: WidgetPlan) => planSize * (plan.time === '' ? 1.45 : 2.4);
+  let shown = 0;
+  for (let y = plansTop; shown < plans.length; shown++) {
+    const plan = plans[shown];
+    if (!plan || (y += heightOf(plan)) > LOWEST) break;
+  }
+  const hidden = plans.length - shown;
   const said = formatDay(day, calendar, language, { weekday: 'long' });
   return (
     <View style={{ width, height, borderRadius: CORNER, overflow: 'hidden' }}>
@@ -110,7 +124,7 @@ export function DayDial({ width }: { width: number }) {
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={t.dial}
-          aria-valuetext={said}
+          aria-valuetext={[said, ...plans.map((plan) => plan.title)].join(language.listSeparator)}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(event) => turnTo(nearest + (event.nativeEvent.actionName === 'increment' ? 1 : -1))}
           {...(Platform.OS === 'web' && {
@@ -147,6 +161,30 @@ export function DayDial({ width }: { width: number }) {
           <View style={{ position: 'absolute', [side]: namesStart, top: 0, bottom: 0, width: room, justifyContent: 'center' }}>
             <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[names, fitted, { opacity: 0.92, fontFamily: isRTL ? 'Vazirmatn_600SemiBold' : 'Inter_600SemiBold' }]}>{month}</Text>
             <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={[names, fitted, { opacity: 0.65, fontFamily: isRTL ? 'Vazirmatn_400Regular' : 'Inter_400Regular' }]}>{weekday}</Text>
+          </View>
+          <View style={{ position: 'absolute', [side]: namesStart, top: height / 2 + plansTop * scale, width: room }}>
+            {plans.slice(0, shown).map((plan, i) => {
+              const strong = { fontSize: planSize * scale, lineHeight: planSize * scale * 1.3, opacity: 0.92, fontFamily: isRTL ? 'Vazirmatn_600SemiBold' : 'Inter_600SemiBold' };
+              const plain = { fontSize: planSize * scale * 0.83, lineHeight: planSize * scale, opacity: 0.65, fontFamily: isRTL ? 'Vazirmatn_400Regular' : 'Inter_400Regular' };
+              // A little smaller, before it is cut short.
+              const title = Math.max(0.78, Math.min(1, (room - (plan.isOccasion ? planSize * scale * 1.08 : 0)) / (plan.title.length * planSize * scale * 0.57)));
+              const isMore = hidden > 0 && i === shown - 1;
+              return (
+                <View key={`${i}${plan.title}`} style={{ height: heightOf(plan) * scale }}>
+                  {isMore ? (
+                    <Text allowFontScaling={false} numberOfLines={1} style={[names, strong, plain]}>{t.more.replace('#', language.digits(hidden + 1))}</Text>
+                  ) : (
+                    <>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: planSize * scale * 0.4 }}>
+                        {plan.isOccasion && <View style={{ width: planSize * scale * 0.68, height: planSize * scale * 0.68, borderRadius: planSize * scale, borderWidth: 4 * scale, borderColor: ring }} />}
+                        <Text allowFontScaling={false} numberOfLines={1} style={[names, strong, { flexShrink: 1, fontSize: planSize * scale * title }]}>{plan.title}</Text>
+                      </View>
+                      {plan.time !== '' && <Text allowFontScaling={false} numberOfLines={1} style={[names, plain]}>{plan.time}</Text>}
+                    </>
+                  )}
+                </View>
+              );
+            })}
           </View>
         </View>
       </GestureDetector>

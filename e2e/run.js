@@ -360,6 +360,39 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await shows(0);
     pass('turn the day dial by tapping, dragging and with the keyboard');
 
+    step = 'widget styles';
+    const style = (name) => dialog.getByRole('radiogroup', { name: 'Style' }).getByRole('radio', { name, exact: true });
+    const fonts = dialog.getByRole('radiogroup', { name: 'Font' });
+    const face = (name) => dialog.getByRole('img', { name, exact: true });
+    // The plans stay private until they are asked for.
+    await style('Big number').click();
+    await face('Big number').waitFor();
+    assert.equal(await dial.count(), 0);
+    assert.equal(await face('Big number').getByText('Koala day').count(), 0);
+    await dialog.getByRole('switch', { name: 'Show events and occasions' }).click();
+    await face('Big number').getByText('Koala day').waitFor();
+    for (const name of ['Month', 'Two calendars', 'Agenda', 'Year']) {
+      await style(name).click();
+      await face(name).waitFor();
+    }
+    await face('Year').getByText(/^\d+ days left$/).waitFor();
+    await style('Agenda').click();
+    await face('Agenda').getByText('Koala day').waitFor();
+    assert.equal(await dialog.getByRole('switch', { name: 'Show events and occasions' }).count(), 0);
+    await dialog.getByRole('tab', { name: 'Clock' }).click();
+    for (const name of ['One line', 'Minute dots', 'Orbit', 'With the week', 'Hands']) {
+      await style(name).click();
+      await dialog.getByRole('img', { name: /^\d{1,2}:\d{2}/ }).waitFor();
+      assert.equal(await fonts.count(), name === 'Hands' ? 0 : 1);
+    }
+    await style('Staggered').click();
+    await dialog.getByRole('tab', { name: 'Date' }).click();
+    assert.equal(await style('Agenda').getAttribute('aria-checked'), 'true');
+    await style('Ring').click();
+    await shows(0);
+    assert.match(await dial.getAttribute('aria-valuetext'), /Koala day/);
+    pass('choose among the styles of both widgets, with plans only when asked for');
+
     step = 'clock look';
     await dialog.getByRole('radiogroup', { name: 'Ring color' }).getByRole('radio', { name: 'Orange' }).click();
     await dialog.getByRole('radiogroup', { name: 'Text color' }).getByRole('radio', { name: 'Yellow' }).click();

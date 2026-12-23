@@ -1,4 +1,4 @@
-import type { ClockFont, DayFont, Size } from '@/types/settings';
+import type { ClockFont, ClockStyle, DayFont, DayStyle, Size } from '@/types/settings';
 
 export type ClockFace = ClockFont | 'persian';
 export type DayFace = DayFont | 'persian';
@@ -7,6 +7,9 @@ export type DayFace = DayFont | 'persian';
 export const clockFace = (font: ClockFont | null, isPersian: boolean): ClockFace => font ?? (isPersian ? 'persian' : 'aladin');
 export const dayFace = (font: DayFont | null, isPersian: boolean): DayFace => font ?? (isPersian ? 'persian' : 'inter');
 
+/** The width of each clock, for its height. As in scripts/make-fonts.py. */
+export const CLOCK_RATIO: Record<ClockStyle, number> = { stacked: 0.74, line: 2.2, ring: 1, orbit: 1, hands: 1, week: 1.9 };
+
 /** The font file with the numbers of the day dial. */
 export function dayFontFamily(face: DayFace): string {
   if (face === 'persian') return 'Vazirmatn_700Bold';
@@ -14,6 +17,11 @@ export function dayFontFamily(face: DayFace): string {
   return face === 'latin' ? 'dial_abril' : `dial_${face}`;
 }
 
+/** A month or a year looks the same on the next card. */
+export const canSwipe = (style: DayStyle): boolean => style !== 'month' && style !== 'year';
+
 /** The clock fills its widget at most; the dial has room to grow. */
 export const CLOCK_SCALE: Record<Size, number> = { small: 0.55, medium: 0.7, large: 0.85, largest: 1 };
+/** The other styles of the date are pictures that fill their widget at most. */
+export const DAY_FIT: Record<Size, number> = { small: 0.7, medium: 0.85, large: 0.93, largest: 1 };
 export const DAY_SCALE: Record<Size, number> = { small: 0.8, medium: 1, large: 1.2, largest: 1.4 };

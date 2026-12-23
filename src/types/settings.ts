@@ -20,6 +20,14 @@ export type Size = (typeof SIZES)[number];
 export const AGENDA_STYLES = ['times', 'hours'] as const;
 export type AgendaStyle = (typeof AGENDA_STYLES)[number];
 
+/** How the clock widget shows the time. All but the first also show the date. */
+export const CLOCK_STYLES = ['stacked', 'line', 'ring', 'orbit', 'hands', 'week'] as const;
+export type ClockStyle = (typeof CLOCK_STYLES)[number];
+
+/** How the date widget shows the day. */
+export const DAY_STYLES = ['dial', 'number', 'month', 'duo', 'agenda', 'year'] as const;
+export type DayStyle = (typeof DAY_STYLES)[number];
+
 export interface Settings {
   theme: ThemePreference;
   weekStart: WeekStart | null;
@@ -39,6 +47,7 @@ export interface Settings {
   /** Colors of the big clock, as `#RRGGBB`. */
   clockColor: string;
   clockDotColor: string;
+  clockStyle: ClockStyle;
   /** The day dial. A color of `null` follows the rest of the look. */
   dayFont: DayFont | null;
   daySize: Size;
@@ -50,9 +59,12 @@ export interface Settings {
   dayToEdge: boolean;
   /** Android: days are cards to swipe through, instead of dates to tap. */
   daySwipes: boolean;
+  dayStyle: DayStyle;
+  /** Show events and occasions on the date widget, where others may see them. */
+  dayPlans: boolean;
   /** Pops along with the circles of the calendar. */
   popSound: boolean;
   agendaStyle: AgendaStyle;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, agendaStyle: 'times' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, agendaStyle: 'times', clockStyle: 'stacked', dayStyle: 'dial', dayPlans: false };

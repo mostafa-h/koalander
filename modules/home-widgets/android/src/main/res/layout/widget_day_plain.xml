@@ -6,4 +6,11 @@
   <ImageView android:id="@+id/ring" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:scaleType="fitCenter" android:tint="@color/widget_ink" android:importantForAccessibility="no" />
   <ImageView android:id="@+id/dial" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:scaleType="fitCenter" android:tint="@color/widget_ink" />
   <ImageView android:id="@+id/top" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:scaleType="fitCenter" android:tint="@color/widget_ink" android:visibility="gone" android:importantForAccessibility="no" />
+  <TextView android:id="@+id/back" android:layout_width="match_parent" android:layout_height="30dp" android:layout_gravity="bottom" android:gravity="center" android:textSize="13dp" android:textStyle="bold" android:maxLines="1" android:textColor="@color/widget_ink" android:visibility="gone" android:importantForAccessibility="no" />
+  <!-- What turns the pages, when chosen. -->
+  <LinearLayout android:id="@+id/pager" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:layoutDirection="ltr" android:baselineAligned="false" android:visibility="gone">
+    <FrameLayout android:id="@+id/left" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="35" />
+    <FrameLayout android:id="@+id/middle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="30" />
+    <FrameLayout android:id="@+id/right" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="35" />
+  </LinearLayout>
 </FrameLayout>

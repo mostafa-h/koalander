@@ -26,7 +26,6 @@ class DayWidget : SizedWidget() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     super.onUpdate(context, manager, ids)
     val config = WidgetConfig.load(context)
-    if (config.day.swipes) manager.notifyAppWidgetViewDataChanged(ids, R.id.cards)
     // Does not wake a sleeping phone: the date is then corrected as soon as it wakes.
     alarms(context).setWindow(AlarmManager.RTC, nextMidnight(), WINDOW_MS, alarm(context, NEW_DAY))
     config.nextEnd()?.let { alarms(context).setWindow(AlarmManager.RTC, it, WINDOW_MS, alarm(context, PLAN_OVER)) } ?: alarms(context).cancel(alarm(context, PLAN_OVER))
@@ -47,7 +46,7 @@ class DayWidget : SizedWidget() {
   }
 
   override fun draw(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews {
-    if (config.day.swipes) return stack(context, id, widthDp, heightDp)
+    if (config.day.style != "dial" && config.day.pages) return pages(context, config, id, widthDp, heightDp)
     if (config.day.style != "dial") return card(context, config, day(0), widthDp, heightDp).apply { openAppOnTap(context) }
     val offset = Turns.of(context, id)
     val views = card(context, config, day(offset), widthDp, heightDp, if (config.day.toEdge) EDGE_DP else 0, offset != 0)
@@ -60,30 +59,44 @@ class DayWidget : SizedWidget() {
     // The names beside the dial lead back to today as well: they say so while it is turned.
     for ((zone, days) in ZONES) {
       if (days == 0 && offset == 0) continue
-      views.setContentDescription(zone, if (days == 0) config.today else config.describe(day(offset + days)))
-      val intent = Intent(context, DayWidget::class.java).setAction(TURN).setData(Uri.parse("koalander-widget:$id/$zone"))
-        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra(DAYS, days)
-      views.setOnClickPendingIntent(zone, PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+      views.turnOnTap(context, config, id, zone, days, offset)
     }
     return views
   }
 
-  private fun stack(context: Context, id: Int, widthDp: Int, heightDp: Int): RemoteViews {
-    val views = RemoteViews(context.packageName, R.layout.widget_day_swipe)
-    val cards = Intent(context, DayCards::class.java).putExtra(DayCards.WIDTH, widthDp).putExtra(DayCards.HEIGHT, heightDp)
-      .setData(Uri.parse("koalander-cards:$id/$widthDp/$heightDp"))
-    @Suppress("DEPRECATION")
-    views.setRemoteAdapter(R.id.cards, cards)
-    views.setDisplayedChild(R.id.cards, 0)
-    appIntent(context)?.let {
-      views.setPendingIntentTemplate(R.id.cards, PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-    }
+  /** One card at a time: its sides lead to the day before and after, and its middle opens the app or, on another day, leads back. */
+  private fun pages(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews {
+    val offset = Turns.of(context, id)
+    val views = card(context, config, day(offset), widthDp, heightDp)
+    views.openAppOnTap(context)
+    views.setViewVisibility(R.id.pager, View.VISIBLE)
+    val left = if (config.isPersian) 1 else -1
+    views.turnOnTap(context, config, id, R.id.left, left, offset)
+    views.turnOnTap(context, config, id, R.id.right, -left, offset)
+    if (offset == 0) return views
+    views.turnOnTap(context, config, id, R.id.middle, 0, offset)
+    // Room for the way back, which also tells that this is not today.
+    val density = context.resources.displayMetrics.density
+    val rim = (DayFaces.PADDING_DP * density).toInt()
+    for (picture in listOf(R.id.dial, R.id.ring, R.id.top)) views.setViewPadding(picture, rim, rim, rim, (BACK_DP * density).toInt())
+    views.setViewVisibility(R.id.back, View.VISIBLE)
+    views.setTextViewText(R.id.back, "↺ ${config.today}")
+    config.day.text?.let { views.setTextColor(R.id.back, it) }
     return views
+  }
+
+  private fun RemoteViews.turnOnTap(context: Context, config: WidgetConfig, id: Int, zone: Int, days: Int, offset: Int) {
+    setContentDescription(zone, if (days == 0) config.today else config.describe(day(offset + days)))
+    val intent = Intent(context, DayWidget::class.java).setAction(TURN).setData(Uri.parse("koalander-widget:$id/$zone"))
+      .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra(DAYS, days)
+    setOnClickPendingIntent(zone, PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
   }
 
   companion object {
     /** The reach of the edge layouts: the difference of their two margins, doubled. */
     private const val EDGE_DP = 40
+    /** The space below the card for the way back to today. */
+    private const val BACK_DP = 30f
     /** Keeps the pictures well within what Android accepts from a widget. */
     private const val MOST_PIXELS = 900 * 900
     private const val PLAN_OVER = "app.koalander.widgets.PLAN_OVER"
@@ -95,10 +108,10 @@ class DayWidget : SizedWidget() {
     private fun day(offset: Int) = Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, offset) }
 
     /** One day in the chosen style. */
-    fun card(context: Context, config: WidgetConfig, day: Calendar, widthDp: Int, heightDp: Int, edgeDp: Int = 0, isTurned: Boolean = false, maxPixels: Int = MOST_PIXELS): RemoteViews {
+    fun card(context: Context, config: WidgetConfig, day: Calendar, widthDp: Int, heightDp: Int, edgeDp: Int = 0, isTurned: Boolean = false): RemoteViews {
       val style = config.day
       if (style.style != "dial") {
-        val sketch = DayFaces(context, config, day, widthDp, heightDp, maxPixels).draw()
+        val sketch = DayFaces(context, config, day, widthDp, heightDp, MOST_PIXELS).draw()
         return RemoteViews(context.packageName, R.layout.widget_day_plain).apply {
           sketch.applyTo(this, R.id.dial, R.id.ring, R.id.top, style.text, style.ring ?: style.accent)
           style.backdrop.applyTo(this, context, widthDp, heightDp)
@@ -110,7 +123,7 @@ class DayWidget : SizedWidget() {
         else -> if (edgeDp > 0) R.layout.widget_day_left_edge else R.layout.widget_day_left
       }
       val views = RemoteViews(context.packageName, layout)
-      val dial = DayDial(context, config, day, widthDp, heightDp, edgeDp, isTurned, maxPixels)
+      val dial = DayDial(context, config, day, widthDp, heightDp, edgeDp, isTurned, MOST_PIXELS)
       views.setImageViewBitmap(R.id.dial, dial.text())
       views.setImageViewBitmap(R.id.ring, dial.ring())
       style.text?.let { views.setInt(R.id.dial, "setColorFilter", it) }

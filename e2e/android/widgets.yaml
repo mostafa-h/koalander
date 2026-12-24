@@ -25,7 +25,8 @@ appId: app.koalander
 - extendedWaitUntil: { visible: '(?i)add( to home screen| automatically)?', timeout: 4000 }
 - tapOn: '(?i)add( to home screen| automatically)?'
 - pressKey: Home
-- extendedWaitUntil: { visible: '\d{4}', timeout: 15000 }
+# The time is a picture, and the status bar has one too
+- extendedWaitUntil: { visible: { id: 'app.koalander:id/clock' }, timeout: 15000 }
 - takeScreenshot: maestro-debug/widgets
-- tapOn: '\d{4}'
+- tapOn: { id: 'app.koalander:id/clock' }
 - extendedWaitUntil: { visible: 'Clock and date', timeout: 15000 }

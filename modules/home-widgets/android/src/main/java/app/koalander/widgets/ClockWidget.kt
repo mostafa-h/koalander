@@ -4,45 +4,49 @@ import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.os.Build
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
-import java.util.Locale
+import kotlin.concurrent.thread
 import kotlin.math.min
 
 /**
- * Android's own TextClock keeps the time, so nothing has to run each minute. The layout fits it to the space it gets.
- * Other styles add more of them, one over the other: fonts turn the time into dots and hands (see scripts/make-fonts.py).
+ * The time as a picture, drawn again every minute. Android's own TextClock would need nothing to run, but
+ * a launcher shows it without our fonts, which are what places the digits (see scripts/make-fonts.py).
  */
 class ClockWidget : SizedWidget() {
   override fun onReceive(context: Context, intent: Intent) {
     when (intent.action) {
-      NEW_DAY, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> refresh(context)
+      // Away from the main thread, where the app may be in the middle of an animation.
+      MINUTE -> {
+        val result: PendingResult? = goAsync()
+        thread { try { refresh(context) } finally { result?.finish() } }
+      }
+      Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> refresh(context)
       else -> super.onReceive(context, intent)
     }
   }
 
-  override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+  // One at a time, so that an older look can never be drawn over a newer one.
+  override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = synchronized(LOCK) {
+    // Does not wake a sleeping phone: the time is then corrected as soon as it wakes.
+    if (keepsTime(context)) alarms(context).setExact(AlarmManager.RTC, (System.currentTimeMillis() / MINUTE_MS + 1) * MINUTE_MS, alarm(context, MINUTE))
     super.onUpdate(context, manager, ids)
-    // For the date that most styles show.
-    if (WidgetConfig.load(context).clockStyle != "stacked") alarms(context).setWindow(AlarmManager.RTC, nextMidnight(), WINDOW_MS, alarm(context, NEW_DAY))
   }
 
-  override fun onDisabled(context: Context) = alarms(context).cancel(alarm(context, NEW_DAY))
+  override fun onDisabled(context: Context) = alarms(context).cancel(alarm(context, MINUTE))
+
+  /** Only Android 12 lets people take this permission away. */
+  private fun keepsTime(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms(context).canScheduleExactAlarms()
 
   override fun draw(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews {
-    // A widget cannot be handed a font, so each has a layout of its own.
-    val layout = when (config.clockFace) {
-      "arizonia" -> R.layout.widget_clock_arizonia
-      "imperial" -> R.layout.widget_clock_imperial
-      "bitcount" -> R.layout.widget_clock_bitcount
-      "koalander" -> R.layout.widget_clock_koalander
-      "latin" -> R.layout.widget_clock_latin
-      "persian" -> R.layout.widget_clock_persian
-      else -> R.layout.widget_clock_aladin
-    }
-    val views = RemoteViews(context.packageName, layout)
+    val views = RemoteViews(context.packageName, R.layout.widget_clock)
     config.clockBackdrop.applyTo(views, context, widthDp, heightDp)
     // The digits fill what the padding leaves. A height that cannot be true for this width is not believed.
     val density = context.resources.displayMetrics.density
@@ -51,64 +55,66 @@ class ClockWidget : SizedWidget() {
     val across = padding(widthDp)
     val down = padding(min(heightDp, widthDp * 3 / 2))
     views.setViewPadding(R.id.face, across, down, across, down)
-    // Digits of the Arabic script do not join a letter in front of them, which the other styles need.
-    if (config.clockStyle == "stacked" || "%d".format(Locale.getDefault(), 0) == "\u0660") {
-      views.setTextColor(R.id.time, config.clockColor)
-      views.setTextColor(R.id.dots, config.dotColor)
+    if (keepsTime(context)) {
+      val now = Calendar.getInstance()
+      views.setImageViewBitmap(R.id.clock, face(context, config, now, widthDp - 2 * across / density, heightDp - 2 * down / density))
+      views.setContentDescription(R.id.clock, DateFormat.getTimeFormat(context).format(now.time))
     } else {
-      style(context, views, config, widthDp - 2 * across / density, heightDp - 2 * down / density)
+      views.setViewVisibility(R.id.clock, View.GONE)
+      views.setViewVisibility(R.id.plain, View.VISIBLE)
+      views.setTextColor(R.id.plain, config.clockColor)
     }
     views.openAppOnTap(context)
     return views
   }
 
-  private fun style(context: Context, views: RemoteViews, config: WidgetConfig, widthDp: Float, heightDp: Float) {
+  /** The layers match src/components/clock/TimeFace.tsx: texts that our fonts turn into digits, dots and hands. */
+  private fun face(context: Context, config: WidgetConfig, now: Calendar, widthDp: Float, heightDp: Float): Bitmap {
+    val hour = now.get(Calendar.HOUR_OF_DAY)
+    val hour12 = (hour + 11) % 12 + 1
+    fun digits(hour: Int) = (hour * 100 + now.get(Calendar.MINUTE)).toString().padStart(4, '0')
+    val time = digits(if (DateFormat.is24HourFormat(context)) hour else hour12)
     val ink = config.clockColor
-    // Still there to say the time aloud.
-    views.setTextColor(R.id.time, Color.TRANSPARENT)
-    views.setViewVisibility(R.id.dots, View.GONE)
-
-    /** Shows the glyphs for the time that follow a letter. */
-    fun clock(view: Int, letter: String, color: Int, is12: Boolean = false) {
-      views.setViewVisibility(view, View.VISIBLE)
-      views.setCharSequence(view, "setFormat12Hour", "'$letter'hhmm")
-      views.setCharSequence(view, "setFormat24Hour", if (is12) "'$letter'hhmm" else "'$letter'HHmm")
-      views.setTextColor(view, color)
-    }
-    fun row(letter: String, colon: Int?) {
-      clock(R.id.row, letter, ink)
-      if (colon == null) return
-      views.setViewVisibility(R.id.dots, View.VISIBLE)
-      views.setTextViewText(R.id.dots, "${letter}xxxx")
-      views.setTextColor(R.id.dots, colon)
-    }
+    val accent = config.dotColor
     val quiet = Color.argb(90, Color.red(ink), Color.green(ink), Color.blue(ink))
-    when (config.clockStyle) {
-      "ring" -> { clock(R.id.mark_quiet, "F", quiet); clock(R.id.mark_accent, "R", config.dotColor); row("Q", ink) }
-      "orbit" -> {
-        clock(R.id.mark_quiet, "O", quiet)
-        clock(R.id.mark_accent, "D", config.dotColor)
-        clock(R.id.mark_top, if (config.isPersian) "P" else "N", Sketch.readableOn(config.dotColor))
-        row("U", null)
+    val font = context.resources.getFont(
+      when (config.clockFace) {
+        "arizonia" -> R.font.clock_arizonia
+        "imperial" -> R.font.clock_imperial
+        "bitcount" -> R.font.clock_bitcount
+        "koalander" -> R.font.clock_koalander
+        "latin" -> R.font.clock_latin
+        "persian" -> R.font.clock_persian
+        else -> R.font.clock_aladin
       }
-      "hands" -> { clock(R.id.mark_quiet, "C", quiet); clock(R.id.mark_ink, "H", ink, is12 = true); clock(R.id.mark_accent, "M", config.dotColor) }
-      "week" -> row("W", config.dotColor)
-      else -> row("L", config.dotColor)
+    )
+    return words(context, config, now, widthDp, heightDp).paint(ink, accent) { canvas ->
+      fun layer(font: Typeface, text: String, color: Int) =
+        canvas.drawText(text, 0f, EM, Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = font; textSize = EM; this.color = color })
+      val marks by lazy { context.resources.getFont(R.font.clock_marks) }
+      fun mark(letter: String, color: Int, digits: String = time) = layer(marks, letter + digits, color)
+      fun row(letter: String, colon: Int?) {
+        if (colon != null) layer(font, "${letter}xxxx", colon)
+        layer(font, letter + time, ink)
+      }
+      when (config.clockStyle) {
+        "line" -> row("L", accent)
+        "ring" -> { mark("F", quiet); mark("R", accent); row("Q", ink) }
+        "orbit" -> { mark("O", quiet); mark("D", accent); mark(if (config.isPersian) "P" else "N", Sketch.readableOn(accent)); row("U", null) }
+        "hands" -> { mark("C", quiet); mark("H", ink, digits(hour12)); mark("M", accent) }
+        "week" -> row("W", accent)
+        else -> row("", accent)
+      }
     }
-    val words = words(context, config, widthDp, heightDp)
-    views.setViewVisibility(R.id.words, View.VISIBLE)
-    views.setViewVisibility(R.id.words_accent, View.VISIBLE)
-    words.applyTo(views, R.id.words, R.id.words_accent, R.id.words_top, ink, config.dotColor)
   }
 
   /** The date, placed around the digits. The measures match src/components/clock/TimeFace.tsx. */
-  private fun words(context: Context, config: WidgetConfig, widthDp: Float, heightDp: Float): Sketch {
+  private fun words(context: Context, config: WidgetConfig, today: Calendar, widthDp: Float, heightDp: Float): Sketch {
     val fonts = Fonts(context, config.isPersian, null)
-    val today = Calendar.getInstance()
     val weekday = config.weekdays[today.get(Calendar.DAY_OF_WEEK) - 1]
     val date = config.dateOf(today)
     val short = "${config.number(date.day)} ${config.months[date.month - 1]}"
-    val width = when (config.clockStyle) { "line" -> 2200f; "week" -> 1900f; else -> 1000f }
+    val width = when (config.clockStyle) { "line" -> 2200f; "week" -> 1900f; "stacked" -> 740f; else -> 1000f }
     val sketch = Sketch(context.resources.displayMetrics.density, widthDp.coerceAtLeast(20f), heightDp.coerceAtLeast(20f), width, 1000f, config.isPersian, MOST_PIXELS)
     fun lines(first: Float, second: Float, size: Float, room: Float) {
       sketch.ink.text(weekday, width / 2, first, size, fonts.strong, align = Sketch.Align.CENTER, room = room, fits = true)
@@ -126,12 +132,17 @@ class ClockWidget : SizedWidget() {
         (if (order == 0) sketch.accent else sketch.ink).disc(x, 820f, 112f, if (order > 0) Sketch.FAINT else 255)
         (if (order == 0) sketch.top else sketch.ink).text(config.number(config.dateOf(day).day), x, 820f, 104f, fonts.strong, align = Sketch.Align.CENTER, cut = order < 0)
       }
-      else -> sketch.ink.text("$weekday $short", width / 2, 850f, 160f, fonts.plain, align = Sketch.Align.CENTER, room = 1900f, fits = true)
+      "line" -> sketch.ink.text("$weekday $short", width / 2, 850f, 160f, fonts.plain, align = Sketch.Align.CENTER, room = 1900f, fits = true)
     }
     return sketch
   }
 
   private companion object {
     const val MOST_PIXELS = 700 * 700
+    const val MINUTE = "app.koalander.widgets.MINUTE"
+    const val MINUTE_MS = 60 * 1000L
+    /** The clock fonts are this high, all of it above the baseline. */
+    const val EM = 1000f
+    val LOCK = Any()
   }
 }

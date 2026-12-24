@@ -22,7 +22,7 @@
 - Clock and date screen: a big clock, and a dial of days. On Android, both are home screen widgets that can be resized.
 - A tab for each widget, with its own font, size, colors and background: a color, glass, frost or transparent.
 - Fonts: Aladin (the clock's default), Arizonia, Imperial Script, Bitcount, Abril Fatface and Koalander, a set of digits drawn for this app, plus Persian digits. The day dial also has Inter.
-- The day dial turns: by dragging, tapping a date or the arrow keys in the app, and by tapping a date in the Android widget, which returns to today by itself. As an option, the widget is a stack of days to swipe through.
+- The day dial turns: by dragging, tapping a date or the arrow keys in the app, and by tapping a date in the Android widget, which returns to today by itself. Big number, two calendars and agenda can change the day with a tap on their sides, as an option.
 - An option for the day widget to reach the edge of the screen.
 - Logo and icons, drawn as SVG: a koala holding the ring of the day, with an orange dot for now.
 - Day agenda with all-day, timed and multi-day events.

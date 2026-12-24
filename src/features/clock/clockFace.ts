@@ -17,8 +17,8 @@ export function dayFontFamily(face: DayFace): string {
   return face === 'latin' ? 'dial_abril' : `dial_${face}`;
 }
 
-/** A month or a year looks the same on the next card. */
-export const canSwipe = (style: DayStyle): boolean => style !== 'month' && style !== 'year';
+/** The dial turns by itself, and a month or a year looks the same on the next day. */
+export const hasPages = (style: DayStyle): boolean => style !== 'dial' && style !== 'month' && style !== 'year';
 
 /** The clock fills its widget at most; the dial has room to grow. */
 export const CLOCK_SCALE: Record<Size, number> = { small: 0.55, medium: 0.7, large: 0.85, largest: 1 };

@@ -20,6 +20,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
   const pass = (text) => console.log(`PASS ${text}`);
   const button = (label, options) => app.page.getByRole('button', { name: label, ...options });
   const row = (label) => app.page.getByRole('button', { name: label });
+  const cell = (date) => app.page.getByTestId(`day-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`);
   const closed = () => app.page.getByRole('dialog').waitFor({ state: 'detached' });
   // Other screens open on top of the settings.
   const back = async (from) => {
@@ -50,7 +51,14 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
   try {
     await launch();
     console.log('address', app.page.url());
+    // Nothing is shown until a date is chosen, and the same date hides it again.
+    assert.equal(await app.page.getByText('Nothing planned').count(), 0);
+    await cell(today).click();
     await app.page.getByText('Nothing planned').waitFor();
+    assert.equal(await cell(today).getAttribute('aria-selected'), 'true');
+    await cell(today).click();
+    await app.page.getByText('Nothing planned').waitFor({ state: 'detached' });
+    assert.equal(await cell(today).getAttribute('aria-selected'), 'false');
 
     step = 'create';
     await openDay();
@@ -211,7 +219,6 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await closeSettings('تنظیمات', 'بستن');
     await app.page.getByRole('heading', { name: `امروز، ${tehran({ weekday: 'long' }, today)} ${inPersian(today)}` }).waitFor();
     // The week runs from right to left, and so do the arrow keys.
-    const cell = (date) => app.page.getByTestId(`day-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`);
     const dayOne = new Date(today);
     while (dayOne.getDay() !== 6) dayOne.setDate(dayOne.getDate() + 1);
     const dayTwo = new Date(dayOne.getFullYear(), dayOne.getMonth(), dayOne.getDate() + 1);
@@ -259,7 +266,10 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.stop();
     await launch();
     await app.page.getByLabel(/Koala day/).first().waitFor();
-    await app.page.getByText('Koala day', { exact: true }).waitFor();
+    const koalaDay = app.page.getByText('Koala day', { exact: true });
+    assert.equal(await koalaDay.count(), 0);
+    await cell(today).click();
+    await koalaDay.waitFor();
     pass('add a yearly occasion, still there after a restart');
 
     step = 'occasions from a file and a service';
@@ -294,6 +304,63 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     assert.equal(await app.page.getByText('Team lunch', { exact: true }).count(), 0);
     service.close();
     pass('occasions from a file and a service, updated, and kept when the service fails');
+
+    step = 'how a day opens';
+    const opensAs = async (place) => {
+      await button('Settings').click();
+      await app.page.getByRole('radiogroup', { name: 'How a day opens' }).getByRole('radio', { name: place }).click();
+    };
+    const koala = () => app.page.getByText('Koala day', { exact: true });
+    if (await koala().count()) await app.page.keyboard.press('Escape');
+    await koala().waitFor({ state: 'detached' });
+    await opensAs('Layer');
+    assert.equal(await app.page.getByRole('switch', { name: 'Always show the day' }).count(), 0);
+    await closeSettings();
+    if (name === 'web') {
+      // Only a narrow window needs a layer; a wide one has room beside the calendar.
+      const wide = app.page.viewportSize();
+      await app.page.setViewportSize({ width: 390, height: 844 });
+      await cell(today).click();
+      await app.page.getByRole('dialog').getByText('Koala day', { exact: true }).waitFor();
+      await app.page.keyboard.press('Escape');
+      await closed();
+      await cell(today).click();
+      await app.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+      await closed();
+      await cell(today).click();
+      await app.page.getByRole('dialog').waitFor();
+      await app.page.waitForTimeout(400);
+      const top = (await app.page.getByRole('dialog').boundingBox()).y + 10;
+      await app.page.mouse.move(195, top);
+      await app.page.mouse.down();
+      for (let y = 0; y <= 160; y += 20) await app.page.mouse.move(195, top + y);
+      await app.page.mouse.up();
+      await closed();
+      await app.page.setViewportSize(wide);
+    }
+    await opensAs('In place');
+    await closeSettings();
+    await cell(today).click();
+    await koala().waitFor();
+    // Another month lets go of the day.
+    await button('Next month').click();
+    await koala().waitFor({ state: 'detached' });
+    assert.equal(await app.page.getByText('Nothing planned').count(), 0);
+    await button('Today').click();
+    await button('Settings').click();
+    await app.page.getByRole('switch', { name: 'Always show the day' }).click();
+    await closeSettings();
+    await koala().waitFor();
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    dialog = app.page.getByRole('dialog').last();
+    await koala().waitFor();
+    await opensAs('Bubble');
+    await app.page.getByRole('switch', { name: 'Always show the day' }).click();
+    await closeSettings();
+    await koala().waitFor({ state: 'detached' });
+    pass('open a day as a bubble, a layer or in place, only when chosen or always');
 
     // Only Android has the widgets and leads to their page; it is the same page everywhere.
     step = 'widgets';

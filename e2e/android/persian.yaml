@@ -2,7 +2,7 @@ appId: app.koalander
 ---
 # run.sh clears the app's data first: clearing and launching in one step sometimes never starts the app.
 - launchApp
-- extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
+- extendedWaitUntil: { visible: 'Today, .*', timeout: 60000 }
 - tapOn: 'Settings'
 - tapOn: 'فارسی'
 - extendedWaitUntil: { visible: 'نوع تقویم', timeout: 10000 }
@@ -18,4 +18,4 @@ appId: app.koalander
 # Remembered after a restart
 - stopApp
 - launchApp
-- extendedWaitUntil: { visible: 'برنامه‌ای ندارید', timeout: 30000 }
+- extendedWaitUntil: { visible: 'امروز، .*', timeout: 30000 }

@@ -1,21 +1,17 @@
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateHero } from '@/components/calendar/DateHero';
+import { DayPanel } from '@/components/calendar/DayPanel';
 import { MonthSection } from '@/components/calendar/MonthSection';
-import { OccasionList } from '@/components/calendar/OccasionList';
 import { TopBar } from '@/components/calendar/TopBar';
-import { AppText } from '@/components/common/AppText';
-import { Button } from '@/components/common/Button';
-import { EmptyState, LoadingState } from '@/components/common/States';
-import { AgendaRow } from '@/components/events/AgendaRow';
-import { HourStrip } from '@/components/events/HourStrip';
+import { DayEvents } from '@/components/events/DayEvents';
 import { useApp } from '@/features/app/AppProvider';
 import { useCalendarKeys } from '@/features/calendar/useCalendarKeys';
 import { useCategories } from '@/features/categories/useCategories';
-import { useDayEvents, useEventsByDay } from '@/features/events/useEvents';
+import { useEventsByDay } from '@/features/events/useEvents';
 import { useOccasionsByDay } from '@/features/occasions/useOccasions';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -24,21 +20,21 @@ import { themedStyles, useIsWide } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import type { DayKey } from '@/types/event';
 import { monthGrid, shiftMonth } from '@/utils/calendar';
-import { shiftDay } from '@/utils/days';
+import { fromDayKey, shiftDay } from '@/utils/days';
 import { useToday } from '@/utils/useToday';
 
 export default function CalendarScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const { t, digits } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const isWide = useIsWide();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { weekStart, calendar } = usePreferences();
-  const { selectedDay, isCollapsed, select, showMonth, moveMonth, goToToday, toggleCollapsed } = useCalendarStore();
+  const { selectedDay, isChosen, isCollapsed, select, toggle, release, moveTo, showMonth, moveMonth, goToToday, toggleCollapsed } = useCalendarStore();
   const categories = useCategories();
-  const { agendaStyle } = useApp().settings;
+  const { dayPlace, alwaysShowDay } = useApp().settings;
   const collapsed = isCollapsed && !isWide;
 
   // The neighbouring months are loaded too, so their dots are ready before a swipe ends.
@@ -46,7 +42,6 @@ export default function CalendarScreen() {
   const to = monthGrid(shiftMonth(selectedDay, 1, calendar), weekStart, calendar)[41] ?? selectedDay;
   const month = useEventsByDay(from, to);
   const occasions = useOccasionsByDay(from, to);
-  const agenda = useDayEvents(selectedDay);
 
   const create = (day: DayKey = selectedDay) => router.push({ pathname: '/event/new', params: { day } });
   const search = () => router.push('/search');
@@ -60,29 +55,13 @@ export default function CalendarScreen() {
   const isTiny = height < 700;
 
   const topBar = <TopBar showsToday={selectedDay !== today} onToday={goToToday} onMove={(months) => moveMonth(months, calendar)} onSearch={search} onCreate={() => create()} onSettings={() => router.push('/settings')} />;
-  const dayList = (
-    <ScrollView style={styles.agenda} contentContainerStyle={[styles.agendaContent, isWide && styles.agendaWide]}>
-      {isWide && agenda.events.length > 0 && (
-        <AppText variant="heading" style={styles.count}>{t.events(digits(agenda.events.length), agenda.events.length === 1)}</AppText>
-      )}
-      <OccasionList occasions={occasions.get(selectedDay) ?? []} />
-      {agenda.failed ? (
-        <EmptyState title={t.dayFailed} message={t.reopen} />
-      ) : !agenda.isCurrent ? (
-        agenda.data === undefined ? <LoadingState /> : null
-      ) : agenda.events.length === 0 ? (
-        <EmptyState isPlain title={t.nothingPlanned} message={selectedDay < today ? t.pastDay : t.quietDay}>
-          {(isWide || !isShort) && <Button kind="outline" label={t.addEvent} onPress={() => create()} />}
-        </EmptyState>
-      ) : (
-        <>
-          {agendaStyle === 'hours' && <HourStrip events={agenda.events} categories={categories} day={selectedDay} />}
-          {agenda.events.map((event) => (
-            <AgendaRow key={event.id} event={event} day={selectedDay} category={categories.find((c) => c.id === event.categoryId)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: event.id } })} />
-          ))}
-        </>
-      )}
-    </ScrollView>
+  // A layer would hide the calendar for good.
+  const isAlways = alwaysShowDay && (dayPlace !== 'layer' || isWide);
+  const column = (fromDayKey(selectedDay).getDay() - weekStart + 7.5) % 7;
+  const dayPanel = (
+    <DayPanel day={isAlways || isChosen ? selectedDay : null} place={dayPlace} isWide={isWide} from={(isRTL ? 7 - column : column) / 7} onClose={isAlways ? undefined : release}>
+      {(day) => <DayEvents day={day} isWide={isWide} hasRoom={isWide || !isShort || dayPlace === 'layer'} onCreate={create} />}
+    </DayPanel>
   );
   const calendarSection = (
     <>
@@ -91,6 +70,7 @@ export default function CalendarScreen() {
       <MonthSection
         isCollapsed={collapsed}
         selectedDay={selectedDay}
+        isChosen={isAlways || isChosen}
         today={today}
         weekStart={weekStart}
         calendar={calendar}
@@ -98,7 +78,8 @@ export default function CalendarScreen() {
         events={month.days}
         categories={categories}
         occasions={occasions}
-        onSelect={select}
+        onSelect={toggle}
+        onMoveTo={moveTo}
         onShowMonth={(month) => showMonth(month, calendar)}
         onCreateOn={createOn}
       />
@@ -113,14 +94,14 @@ export default function CalendarScreen() {
           <View style={styles.screen} />
           {calendarSection}
         </View>
-        {dayList}
+        <View style={styles.screen}>{dayPanel}</View>
       </View>
     );
   }
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.side}>{topBar}</View>
-      {dayList}
+      <View style={styles.screen}>{dayPlace !== 'layer' && dayPanel}</View>
       {/* Within reach of the thumb: the calendar along the bottom edge, and the chosen date on top of it. */}
       <View style={[styles.side, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={collapsed ? t.showMonth : t.showWeek} aria-expanded={!collapsed} onPress={toggleCollapsed} hitSlop={{ top: 6, bottom: 6 }} style={styles.fold}>
@@ -128,6 +109,7 @@ export default function CalendarScreen() {
         </Pressable>
         {calendarSection}
       </View>
+      {dayPlace === 'layer' && dayPanel}
     </View>
   );
 }
@@ -139,8 +121,4 @@ const useStyles = themedStyles((c) => ({
   calendarWide: { width: '50%', maxWidth: 540, padding: space.xxl, paddingTop: space.md, borderEndWidth: 1, borderColor: c.border },
   fold: { height: 28, alignItems: 'center', justifyContent: 'center' },
   foldIcon: { color: c.muted },
-  agenda: { flex: 1 },
-  agendaContent: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.md },
-  agendaWide: { padding: space.xxl, paddingTop: space.xxl, maxWidth: 680 },
-  count: { paddingBottom: space.sm },
 }));

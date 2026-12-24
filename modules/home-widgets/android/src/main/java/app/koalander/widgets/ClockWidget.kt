@@ -64,7 +64,7 @@ class ClockWidget : SizedWidget() {
       views.setViewVisibility(R.id.plain, View.VISIBLE)
       views.setTextColor(R.id.plain, config.clockColor)
     }
-    views.openAppOnTap(context)
+    views.openAppOnTap(context, "clock")
     return views
   }
 
@@ -112,8 +112,8 @@ class ClockWidget : SizedWidget() {
   private fun words(context: Context, config: WidgetConfig, today: Calendar, widthDp: Float, heightDp: Float): Sketch {
     val fonts = Fonts(context, config.isPersian, null)
     val weekday = config.weekdays[today.get(Calendar.DAY_OF_WEEK) - 1]
-    val date = config.dateOf(today)
-    val short = "${config.number(date.day)} ${config.months[date.month - 1]}"
+    val date = config.clockDateOf(today)
+    val short = "${config.number(date.day)} ${config.clockMonths[date.month - 1]}"
     val width = when (config.clockStyle) { "line" -> 2200f; "week" -> 1900f; "stacked" -> 740f; else -> 1000f }
     val sketch = Sketch(context.resources.displayMetrics.density, widthDp.coerceAtLeast(20f), heightDp.coerceAtLeast(20f), width, 1000f, config.isPersian, MOST_PIXELS)
     fun lines(first: Float, second: Float, size: Float, room: Float) {
@@ -125,12 +125,12 @@ class ClockWidget : SizedWidget() {
       "orbit" -> lines(650f, 722f, 62f, 440f)
       "hands" -> lines(690f, 762f, 58f, 480f)
       "week" -> for (i in 0 until 7) {
-        val day = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i - (today.get(Calendar.DAY_OF_WEEK) - 1 - config.weekStart + 7) % 7) }
+        val day = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i - (today.get(Calendar.DAY_OF_WEEK) - 1 - config.clockWeekStart + 7) % 7) }
         val x = 140f + i * 270f
         val order = Plan.key(day).compareTo(Plan.key(today))
-        sketch.ink.text(config.narrowWeekdays[(config.weekStart + i) % 7], x, 620f, 78f, fonts.plain, Sketch.MUTED, Sketch.Align.CENTER)
+        sketch.ink.text(config.narrowWeekdays[(config.clockWeekStart + i) % 7], x, 620f, 78f, fonts.plain, Sketch.MUTED, Sketch.Align.CENTER)
         (if (order == 0) sketch.accent else sketch.ink).disc(x, 820f, 112f, if (order > 0) Sketch.FAINT else 255)
-        (if (order == 0) sketch.top else sketch.ink).text(config.number(config.dateOf(day).day), x, 820f, 104f, fonts.strong, align = Sketch.Align.CENTER, cut = order < 0)
+        (if (order == 0) sketch.top else sketch.ink).text(config.number(config.clockDateOf(day).day), x, 820f, 104f, fonts.strong, align = Sketch.Align.CENTER, cut = order < 0)
       }
       "line" -> sketch.ink.text("$weekday $short", width / 2, 850f, 160f, fonts.plain, align = Sketch.Align.CENTER, room = 1900f, fits = true)
     }

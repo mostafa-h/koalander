@@ -47,10 +47,10 @@ class DayWidget : SizedWidget() {
 
   override fun draw(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews {
     if (config.day.style != "dial" && config.day.pages) return pages(context, config, id, widthDp, heightDp)
-    if (config.day.style != "dial") return card(context, config, day(0), widthDp, heightDp).apply { openAppOnTap(context) }
+    if (config.day.style != "dial") return card(context, config, day(0), widthDp, heightDp).apply { openAppOnTap(context, "day") }
     val offset = Turns.of(context, id)
     val views = card(context, config, day(offset), widthDp, heightDp, if (config.day.toEdge) EDGE_DP else 0, offset != 0)
-    views.openAppOnTap(context)
+    views.openAppOnTap(context, "day")
 
     views.setViewVisibility(R.id.zones, View.VISIBLE)
     // In a narrow widget the dial is lower than the widget, and the zones move together with its dates.
@@ -68,7 +68,7 @@ class DayWidget : SizedWidget() {
   private fun pages(context: Context, config: WidgetConfig, id: Int, widthDp: Int, heightDp: Int): RemoteViews {
     val offset = Turns.of(context, id)
     val views = card(context, config, day(offset), widthDp, heightDp)
-    views.openAppOnTap(context)
+    views.openAppOnTap(context, "day")
     views.setViewVisibility(R.id.pager, View.VISIBLE)
     val left = if (config.isPersian) 1 else -1
     views.turnOnTap(context, config, id, R.id.left, left, offset)

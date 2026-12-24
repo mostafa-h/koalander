@@ -1,10 +1,11 @@
 import type { WidgetPlan } from '@/features/clock/widgetPlans';
 import type { DayKey } from '@/types/event';
 
-export type WidgetKind = 'clock' | 'day';
-
 export interface WidgetConfig {
+  /** That of the date widget, which `months` belongs to. */
   calendar: string;
+  clockCalendar: string;
+  clockWeekStart: number;
   language: string;
   months: readonly string[];
   weekdays: readonly string[];
@@ -28,6 +29,3 @@ export interface WidgetConfig {
 
 /** Takes a `WidgetConfig` as JSON. Only Android has home screen widgets so far. */
 export function configureWidgets(_json: string): void {}
-export const canAddWidgets = (): boolean => false;
-export const addWidget = (_kind: WidgetKind): boolean => false;
-export const countWidgets = (_kind: WidgetKind): number => 0;

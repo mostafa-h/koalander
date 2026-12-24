@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
 import java.util.Calendar
@@ -56,8 +57,9 @@ abstract class SizedWidget : AppWidgetProvider() {
     timeInMillis
   }
 
-  protected fun RemoteViews.openAppOnTap(context: Context) {
-    val open = appIntent(context) ?: return
+  protected fun RemoteViews.openAppOnTap(context: Context, tab: String) {
+    // Opens the widget's own page: see src/app/clock.tsx. The app has only this scheme, so nothing else can answer.
+    val open = appIntent(context)?.setAction(Intent.ACTION_VIEW)?.setData(Uri.parse("koalander://clock?tab=$tab")) ?: return
     setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
   }
 }

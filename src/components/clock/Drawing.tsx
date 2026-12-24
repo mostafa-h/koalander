@@ -17,8 +17,6 @@ interface Label {
   /** What is wider is cut short, or made smaller if it `fits`. */
   room: number;
   fits?: boolean;
-  /** Shown in front of the text, quieter. */
-  before?: string;
 }
 
 /**
@@ -80,7 +78,7 @@ export function DrawingView({ drawing, width, colors }: { drawing: Drawing; widt
         ))}
         {drawing.rules.length > 0 && <Path stroke={colors.ink} strokeOpacity={FAINT} strokeWidth={1.5} d={drawing.rules.map((y) => `M0 ${y}H${drawing.width}`).join('')} />}
       </Svg>
-      {drawing.labels.map(({ text, x, y, size, font, color = 'ink', opacity = FULL, align = 'start', room, fits = false, before }) => {
+      {drawing.labels.map(({ text, x, y, size, font, color = 'ink', opacity = FULL, align = 'start', room, fits = false }) => {
         const letters = (fits ? Math.min(size, room / (text.length * LETTER)) : size) * scale;
         const start = align === 'start' ? x : align === 'center' ? x - room / 2 : x - room;
         return (
@@ -90,7 +88,6 @@ export function DrawingView({ drawing, width, colors }: { drawing: Drawing; widt
             numberOfLines={1}
             style={{ position: 'absolute', [near]: start * scale, top: y * scale - letters * 0.75, width: room * scale, fontFamily: font, fontSize: letters, lineHeight: letters * 1.5, includeFontPadding: false, textAlign: align === 'center' ? 'center' : align === 'start' ? near : far, writingDirection: isRTL ? 'rtl' : 'ltr', color: colors[color], opacity }}
           >
-            {before !== undefined && <Text style={{ fontFamily: isRTL ? 'Vazirmatn_400Regular' : 'Inter_400Regular', opacity: MUTED }}>{`${before}  `}</Text>}
             {text}
           </Text>
         );

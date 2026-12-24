@@ -59,6 +59,8 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         sound: SOUNDS.find((sound) => sound === stored.get('sound')) ?? DEFAULT_SETTINGS.sound,
         agendaStyle: AGENDA_STYLES.find((style) => style === stored.get('agendaStyle')) ?? DEFAULT_SETTINGS.agendaStyle,
         clockStyle: CLOCK_STYLES.find((style) => style === stored.get('clockStyle')) ?? DEFAULT_SETTINGS.clockStyle,
+        clockCalendar: CALENDARS.find((id) => id === stored.get('clockCalendar')) ?? DEFAULT_SETTINGS.clockCalendar,
+        dayCalendar: CALENDARS.find((id) => id === stored.get('dayCalendar')) ?? DEFAULT_SETTINGS.dayCalendar,
         dayStyle: DAY_STYLES.find((style) => style === stored.get('dayStyle')) ?? DEFAULT_SETTINGS.dayStyle,
         dayPlans: stored.get('dayPlans') === 'true',
         scheme: stored.get('scheme') ?? DEFAULT_SETTINGS.scheme,

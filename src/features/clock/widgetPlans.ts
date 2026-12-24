@@ -48,6 +48,3 @@ export function plansByDay(events: Map<DayKey, CalendarEvent[]>, occasions: Map<
   const days = [...new Set([...events.keys(), ...occasions.keys()])].sort();
   return Object.fromEntries(days.map((day) => [day, plansOf(day, events.get(day) ?? [], occasions.get(day) ?? [], hour24, language)]));
 }
-
-/** What is not over yet. */
-export const stillAhead = (plans: WidgetPlan[], now: number): WidgetPlan[] => plans.filter((plan) => plan.ends === null || plan.ends > now);

@@ -269,7 +269,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await new Promise((resolve) => service.listen(0, '127.0.0.1', resolve));
     await button('Settings').click();
     await app.page.getByLabel('Edit occasions').click();
-    const dialog = app.page.getByRole('dialog').last();
+    let dialog = app.page.getByRole('dialog').last();
     const choosing = app.page.waitForEvent('filechooser');
     await button('Import file').click();
     await (await choosing).setFiles({ name: 'days.json', mimeType: 'application/json', buffer: Buffer.from(list('Club', 'Club meeting')) });
@@ -283,7 +283,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await dialog.getByText('Office', { exact: true }).waitFor();
     answer = list('Office', 'Team dinner');
     await button('Update Office').click();
-    await app.page.getByText('Up to date').waitFor();
+    await app.page.getByText('Up to date', { exact: true }).waitFor();
     answer = '';
     await button('Update Office').click();
     await dialog.getByText(/^Could not update/).waitFor();
@@ -295,130 +295,66 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     service.close();
     pass('occasions from a file and a service, updated, and kept when the service fails');
 
-    step = 'clock';
-    await button('Settings').click();
-    await app.page.getByLabel('Open clock and date').click();
-    await dialog.getByRole('radiogroup', { name: 'Digits' }).getByRole('radio', { name: 'Pink' }).click();
-    assert.equal(await dialog.getByRole('radio', { name: 'Aladin' }).getAttribute('aria-checked'), 'true');
-    await dialog.getByRole('radio', { name: 'Bitcount' }).click();
-    await app.page.getByLabel('Color code').nth(1).fill('#08f');
-    const colors = async () => {
-      const clock = app.page.getByRole('img', { name: /^\d{1,2}:\d{2}/ });
-      await clock.waitFor();
-      return clock.locator('div').evaluateAll((parts) => parts.filter((part) => part.childElementCount === 0).map((part) => getComputedStyle(part).color));
+    // Only Android has the widgets and leads to their page; it is the same page everywhere.
+    step = 'widgets';
+    const openWidgets = async (tab) => {
+      await app.page.goto(new URL(`/clock?tab=${tab}`, app.page.url()).href);
+      await dialog.getByRole('tab', { name: tab === 'day' ? 'Date' : 'Clock', selected: true }).waitFor();
     };
-    assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
-    assert.equal(await dialog.getByRole('radiogroup', { name: 'Background color' }).count(), 0);
-    await dialog.getByRole('radio', { name: 'Frost' }).click();
-    await dialog.getByRole('radiogroup', { name: 'Background color' }).getByRole('radio', { name: 'Black' }).click();
-    const clockHeight = async () => (await app.page.getByRole('img', { name: /^\d{1,2}:\d{2}/ }).boundingBox()).height;
-    const full = await clockHeight();
-    await dialog.getByRole('radio', { name: 'Medium' }).click();
-    assert.ok((await clockHeight()) < full * 0.8);
-
-    step = 'day dial';
-    await dialog.getByRole('tab', { name: 'Date' }).click();
-    await dialog.getByRole('radio', { name: 'Koalander' }).click();
-    await dialog.getByRole('radio', { name: 'Large', exact: true }).click();
-    await dialog.getByRole('radio', { name: 'Transparent' }).click();
-    await dialog.getByRole('radio', { name: 'Glass' }).click();
-    const dial = dialog.getByRole('slider', { name: 'Day dial' });
-    // The weekday tells the days apart in either calendar.
-    const shows = async (days) => {
-      const date = new Date();
-      date.setDate(date.getDate() + days);
-      const said = date.toLocaleDateString('en-GB', { weekday: 'long' });
-      const deadline = Date.now() + 5000;
-      while (!(await dial.getAttribute('aria-valuetext')).startsWith(said)) {
-        assert.ok(Date.now() < deadline, `the dial shows ${await dial.getAttribute('aria-valuetext')}, not ${said}`);
-        await app.page.waitForTimeout(50);
-      }
-      await app.page.waitForTimeout(400);
-    };
-    await dial.scrollIntoViewIfNeeded();
-    const box = await dial.boundingBox();
-    // A place on the dial, by the angle from its middle line. The measures are those of DayDial.tsx.
-    const at = (degrees) => {
-      const angle = (degrees * Math.PI) / 180;
-      return [box.x + ((-145 + 380 * Math.cos(angle)) * box.width) / 522, box.y + box.height / 2 + (380 * Math.sin(angle) * box.width) / 522];
-    };
-    await shows(0);
-    await app.page.mouse.click(...at(25));
-    await shows(1);
-    await app.page.mouse.click(...at(-50));
-    await shows(-1);
-    await dialog.getByRole('button', { name: 'Today', exact: true }).click();
-    await shows(0);
-    // Dragged by a little more than two days, and let go at rest: it settles on the second.
-    await app.page.mouse.move(...at(25));
-    await app.page.mouse.down();
-    for (let degrees = 25; degrees >= -30; degrees -= 5) {
-      await app.page.mouse.move(...at(degrees));
-      await app.page.waitForTimeout(16);
-    }
-    await app.page.waitForTimeout(300);
-    await app.page.mouse.move(...at(-30));
-    await app.page.mouse.up();
-    await shows(2);
-    await dial.press('ArrowUp');
-    await shows(1);
-    await dial.press('Home');
-    await shows(0);
-    pass('turn the day dial by tapping, dragging and with the keyboard');
-
-    step = 'widget styles';
     const style = (name) => dialog.getByRole('radiogroup', { name: 'Style' }).getByRole('radio', { name, exact: true });
-    const fonts = dialog.getByRole('radiogroup', { name: 'Font' });
-    const face = (name) => dialog.getByRole('img', { name, exact: true });
-    // The plans stay private until they are asked for.
-    await style('Big number').click();
-    await face('Big number').waitFor();
-    assert.equal(await dial.count(), 0);
-    assert.equal(await face('Big number').getByText('Koala day').count(), 0);
-    await dialog.getByRole('switch', { name: 'Show events and occasions' }).click();
-    await face('Big number').getByText('Koala day').waitFor();
-    for (const name of ['Month', 'Two calendars', 'Agenda', 'Year']) {
+    const group = (name) => dialog.getByRole('radiogroup', { name, exact: true });
+    const choose = async (choices) => {
+      for (const [name, choice] of choices) await group(name).getByRole('radio', { name: choice, exact: true }).click();
+    };
+    const chosen = async (choices) => {
+      for (const [name, choice] of choices) assert.equal(await group(name).getByRole('radio', { name: choice, exact: true }).getAttribute('aria-checked'), 'true', `${name}: ${choice}`);
+    };
+    await button('Settings').click();
+    await app.page.getByRole('dialog').getByText('Backup', { exact: true }).waitFor();
+    assert.equal(await app.page.getByLabel('Open clock and date').count(), 0);
+    await closeSettings();
+    await openWidgets('clock');
+    await chosen([['Font', 'Aladin'], ['Style', 'Staggered']]);
+    assert.equal(await group('Calendar system').count(), 0);
+    assert.equal(await group('Background color').count(), 0);
+    for (const name of ['Orbit', 'With the week', 'Hands', 'One line']) {
       await style(name).click();
-      await face(name).waitFor();
+      await group('Calendar system').waitFor();
+      assert.equal(await group('Font').count(), name === 'Hands' ? 0 : 1);
     }
-    await face('Year').getByText(/^\d+ days left$/).waitFor();
-    await style('Agenda').click();
-    await face('Agenda').getByText('Koala day').waitFor();
-    assert.equal(await dialog.getByRole('switch', { name: 'Show events and occasions' }).count(), 0);
-    await dialog.getByRole('tab', { name: 'Clock' }).click();
-    for (const name of ['One line', 'Minute dots', 'Orbit', 'With the week', 'Hands']) {
-      await style(name).click();
-      await dialog.getByRole('img', { name: /^\d{1,2}:\d{2}/ }).waitFor();
-      assert.equal(await fonts.count(), name === 'Hands' ? 0 : 1);
-    }
-    await style('Staggered').click();
-    await dialog.getByRole('tab', { name: 'Date' }).click();
-    assert.equal(await style('Agenda').getAttribute('aria-checked'), 'true');
-    await style('Ring').click();
-    await shows(0);
-    assert.match(await dial.getAttribute('aria-valuetext'), /Koala day/);
-    pass('choose among the styles of both widgets, with plans only when asked for');
+    await dialog.getByLabel('Color code').nth(1).fill('#08f');
+    const clockLook = [['Font', 'Bitcount'], ['Digits', 'Pink'], ['Size', 'Medium'], ['Background', 'Frost'], ['Background color', 'Black'], ['Calendar system', 'Gregorian']];
+    await choose(clockLook);
 
-    step = 'clock look';
-    await dialog.getByRole('radiogroup', { name: 'Ring color' }).getByRole('radio', { name: 'Orange' }).click();
-    await dialog.getByRole('radiogroup', { name: 'Text color' }).getByRole('radio', { name: 'Yellow' }).click();
+    // Each widget has a calendar of its own, and the app keeps the one it has.
+    await dialog.getByRole('tab', { name: 'Date' }).click();
+    const dayIn = (calendar) => new Intl.DateTimeFormat(`en-u-ca-${calendar}`, { day: '2-digit' }).format(new Date());
+    const drawn = () => style('Big number').innerText();
+    await choose([['Calendar system', 'Shamsi']]);
+    await waitUntil(async () => (await drawn()).startsWith(dayIn('persian').padStart(2, '0')));
+    await choose([['Calendar system', 'Gregorian']]);
+    await waitUntil(async () => (await drawn()).startsWith(dayIn('gregory').padStart(2, '0')));
+    for (const name of ['Big number', 'Month', 'Two calendars']) {
+      await style(name).click();
+      assert.equal(await dialog.getByRole('switch', { name: 'Show events and occasions' }).count(), 1);
+    }
+    await style('Agenda').click();
+    assert.equal(await dialog.getByRole('switch', { name: 'Show events and occasions' }).count(), 0);
+    const dayLook = [['Style', 'Ring'], ['Font', 'Koalander'], ['Size', 'Large'], ['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Calendar system', 'Shamsi']];
+    await choose(dayLook);
     await app.page.waitForTimeout(500);
     await app.stop();
     await launch();
-    await button('Settings').click();
-    await app.page.getByLabel('Open clock and date').click();
-    assert.deepEqual(await colors(), ['rgb(0, 136, 255)', 'rgb(227, 89, 127)']);
-    const chosen = async (choices) => {
-      for (const [group, choice] of choices) {
-        assert.equal(await app.page.getByRole('dialog').last().getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name: choice, exact: true }).getAttribute('aria-checked'), 'true', `${group}: ${choice}`);
-      }
-    };
-    await chosen([['Font', 'Bitcount'], ['Size', 'Medium'], ['Background', 'Frost'], ['Background color', 'Black']]);
-    await app.page.getByRole('dialog').last().getByRole('tab', { name: 'Date' }).click();
-    await chosen([['Font', 'Koalander'], ['Size', 'Large'], ['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Background color', 'Automatic']]);
+    dialog = app.page.getByRole('dialog').last();
+    await openWidgets('clock');
+    await chosen([...clockLook, ['Style', 'One line']]);
+    assert.equal(await dialog.getByLabel('Color code').nth(1).inputValue(), '#0088FF');
+    await openWidgets('day');
+    await chosen([...dayLook, ['Background color', 'Automatic']]);
+    // Closed, the calendar is behind it.
     await back('Clock and date');
-    await closeSettings();
-    pass('choose the look of each widget in its own tab, remembered after a restart');
+    await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
+    pass('choose the look and calendar of each widget on its own page, remembered after a restart');
 
     step = 'colors';
     await button('Settings').click();

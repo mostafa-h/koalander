@@ -46,6 +46,9 @@ class WidgetConfig(
   /** `stacked`, `line`, `ring`, `orbit`, `hands` or `week`. */
   val clockStyle: String = "stacked",
   private val words: Words = Words(),
+  /** The clock widget may have another calendar than the date widget. */
+  private val clockIsShamsi: Boolean = isShamsi,
+  val clockWeekStart: Int = words.weekStart,
   /** What is planned, by day: only what the person chose to show on the home screen. */
   private val plans: Map<String, List<Plan>> = emptyMap(),
 ) {
@@ -100,6 +103,8 @@ class WidgetConfig(
   fun describeWithPlans(day: Calendar): String = (listOf(describe(day)) + plansOf(day).map { listOf(it.title, it.time).filter(String::isNotEmpty).joinToString(" ") }).joinToString(", ")
 
   fun dateOf(day: Calendar) = dateIn(day, isShamsi)
+  val clockMonths get() = if (clockIsShamsi == isShamsi) months else otherMonths
+  fun clockDateOf(day: Calendar) = dateIn(day, clockIsShamsi)
   fun otherDateOf(day: Calendar) = dateIn(day, !isShamsi)
 
   private fun dateIn(day: Calendar, shamsi: Boolean): CalendarDate {
@@ -148,6 +153,8 @@ class WidgetConfig(
         words = config.optJSONObject("words")?.let {
           Words(it.getJSONArray("narrowWeekdays").strings(7), it.getJSONArray("otherMonths").strings(12), it.getInt("weekStart"), it.getString("nothingPlanned"), it.getString("allDone"), it.getString("more"), it.getString("daysLeft"))
         } ?: Words(),
+        clockIsShamsi = config.optString("clockCalendar", config.getString("calendar")) == "shamsi",
+        clockWeekStart = config.optInt("clockWeekStart"),
         plans = config.optJSONObject("plans")?.let { all -> all.keys().asSequence().associateWith { day -> all.getJSONArray(day).let { list -> List(list.length()) { Plan.parse(list.getJSONObject(it)) } } } } ?: emptyMap(),
       )
     }

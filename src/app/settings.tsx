@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Download, Upload } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Button } from '@/components/common/Button';
@@ -98,15 +98,18 @@ export default function SettingsScreen() {
           <Forward size={18} color={colors.muted} strokeWidth={1.6} />
         </Pressable>
       </Section>
-      <Section title={t.clock}>
-        <Pressable accessibilityRole="link" accessibilityLabel={t.openClock} onPress={() => router.push('/clock')} style={styles.row}>
-          <View style={styles.dots}>
-            {[settings.clockColor, settings.clockDotColor].map((color, index) => <View key={index} style={[styles.dot, styles.edge, { backgroundColor: color }]} />)}
-          </View>
-          <AppText style={styles.grow} numberOfLines={1}>{t.clockSummary}</AppText>
-          <Forward size={18} color={colors.muted} strokeWidth={1.6} />
-        </Pressable>
-      </Section>
+      {/* Only Android has the widgets. */}
+      {Platform.OS === 'android' && (
+        <Section title={t.clock}>
+          <Pressable accessibilityRole="link" accessibilityLabel={t.openClock} onPress={() => router.push('/clock')} style={styles.row}>
+            <View style={styles.dots}>
+              {[settings.clockColor, settings.clockDotColor].map((color, index) => <View key={index} style={[styles.dot, styles.edge, { backgroundColor: color }]} />)}
+            </View>
+            <AppText style={styles.grow} numberOfLines={1}>{t.clockSummary}</AppText>
+            <Forward size={18} color={colors.muted} strokeWidth={1.6} />
+          </Pressable>
+        </Section>
+      )}
       <Section title={t.backup} note={t.backupHelp}>
         <View style={styles.buttons}>
           <Button kind="outline" icon={Download} label={t.export} busy={busy === 'export'} disabled={busy !== null} onPress={exportBackup} />

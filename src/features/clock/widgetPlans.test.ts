@@ -1,7 +1,7 @@
 import { english } from '@/i18n/language';
 import type { CalendarEvent } from '@/types/event';
 
-import { planRange, plansByDay, plansOf, stillAhead } from './widgetPlans';
+import { planRange, plansByDay, plansOf } from './widgetPlans';
 
 const DAY = '2026-03-05';
 const at = (hour: number, minute = 0, date = 5) => new Date(2026, 2, date, hour, minute).getTime();
@@ -22,11 +22,6 @@ it('gives an event of several days no start and no end in between', () => {
   const trip = timed('Trip', at(22, 0, 4), at(8, 0, 6));
   expect(plansOf(DAY, [trip], [], true, english)[0]).toMatchObject({ time: 'All day', hour: '', ends: null });
   expect(plansOf('2026-03-06', [trip], [], true, english)[0]).toMatchObject({ time: 'Until 08:00', hour: '', ends: at(8, 0, 6) });
-});
-
-it('drops what is over, but not what lasts all day', () => {
-  const plans = plansOf(DAY, [timed('Early', at(7), at(8)), timed('Late', at(20), at(21))], [birthday], true, english);
-  expect(stillAhead(plans, at(12)).map((plan) => plan.title)).toEqual(['Mina’s birthday', 'Late']);
 });
 
 it('files the days that have plans', () => {

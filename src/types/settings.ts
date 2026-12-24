@@ -60,7 +60,10 @@ export interface Settings {
   clockColor: string;
   clockDotColor: string;
   clockStyle: ClockStyle;
-  /** The day dial. A color of `null` follows the rest of the look. */
+  /** The calendar of each widget. `null` is that of the app. */
+  clockCalendar: CalendarId | null;
+  dayCalendar: CalendarId | null;
+  /** The date widget. A color of `null` follows the rest of the look. */
   dayFont: DayFont | null;
   daySize: Size;
   daySurface: Surface;
@@ -69,7 +72,7 @@ export interface Settings {
   dayRing: string | null;
   /** Android: reach past the widget, toward the edge of the screen. */
   dayToEdge: boolean;
-  /** Android: days are cards to swipe through, instead of dates to tap. */
+  /** Android: taps on the sides of the date widget lead to other days. The dial always turns. */
   daySwipes: boolean;
   dayStyle: DayStyle;
   /** Show events and occasions on the date widget, where others may see them. */
@@ -84,4 +87,4 @@ export interface Settings {
   appIcon: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', clockStyle: 'stacked', dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'moss' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'moss' };

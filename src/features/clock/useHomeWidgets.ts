@@ -13,11 +13,14 @@ import { useWidgetPlans } from './useWidgetPlans';
 /** Tells the home screen widgets about the language, the calendar, the chosen look and, if wanted, the plans. */
 export function useHomeWidgets(): void {
   const { settings } = useApp();
-  const { calendar, weekStart } = usePreferences();
+  const clock = usePreferences(settings.clockCalendar);
+  const { calendar, weekStart } = usePreferences(settings.dayCalendar);
   const { id, isRTL, months, weekdays, narrowWeekdays, t } = useLanguage();
   const plans = useWidgetPlans();
   const config: WidgetConfig | null = plans && {
     calendar: calendar.id,
+    clockCalendar: clock.calendar.id,
+    clockWeekStart: clock.weekStart,
     language: id,
     months: months[calendar.id],
     weekdays,

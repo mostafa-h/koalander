@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { CLOCK_RATIO, type ClockFace } from '@/features/clock/clockFace';
+import { useApp } from '@/features/app/AppProvider';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import type { DayKey } from '@/types/event';
@@ -63,7 +64,7 @@ function Layer({ font, text, color, opacity = 1, height, width }: { font: string
 /** The date, placed around the digits. */
 function useWords(style: Props['style']): Drawing {
   const today = useToday();
-  const { calendar, weekStart } = usePreferences();
+  const { calendar, weekStart } = usePreferences(useApp().settings.clockCalendar);
   const { digits, isRTL, months, weekdays, narrowWeekdays } = useLanguage();
   const [strong, plain] = isRTL ? ['Vazirmatn_600SemiBold', 'Vazirmatn_400Regular'] : ['Inter_600SemiBold', 'Inter_400Regular'];
   const dayOf = (day: DayKey) => digits(calendar.partsOf(day).day);

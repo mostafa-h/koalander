@@ -2,7 +2,7 @@ appId: app.koalander
 ---
 # Opens the page of each widget the way a tap on it does. Placing widgets differs between home screens and is tried by hand.
 - launchApp
-- extendedWaitUntil: { visible: 'Nothing planned', timeout: 60000 }
+- extendedWaitUntil: { visible: 'Today, .*', timeout: 60000 }
 - openLink: koalander://clock?tab=day
 - extendedWaitUntil: { visible: 'Two calendars', timeout: 15000 }
 - takeScreenshot: maestro-debug/date-screen
@@ -10,7 +10,7 @@ appId: app.koalander
 - extendedWaitUntil: { visible: 'Staggered', timeout: 15000 }
 - takeScreenshot: maestro-debug/clock-screen
 - back
-- extendedWaitUntil: { visible: 'Nothing planned', timeout: 15000 }
+- extendedWaitUntil: { visible: 'Today, .*', timeout: 15000 }
 # From the app itself, and with the app closed
 - tapOn: 'Settings'
 - scrollUntilVisible: { element: 'Open clock and date', direction: DOWN }

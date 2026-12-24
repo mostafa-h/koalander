@@ -1,4 +1,4 @@
-import type { Sound , ClockStyle, DayStyle, Size } from '@/types/settings';
+import type { ClockStyle, DayPlace, DayStyle, Size, Sound } from '@/types/settings';
 
 import type { CategoryColor } from '@/types/event';
 
@@ -11,6 +11,10 @@ export const en = {
   agendaStyle: 'Events of the day',
   bigTimes: 'Big times',
   hourCircles: 'Hours as circles',
+  dayPlace: 'How a day opens',
+  dayPlaces: { bubble: 'Bubble', layer: 'Layer', plain: 'In place' } as Record<DayPlace, string>,
+  alwaysShowDay: 'Always show the day',
+  alwaysShowDayHelp: 'When off, events and occasions appear when you tap a date. Tap it again to hide them.',
   sound: 'Sound',
   popSound: 'Play when the days appear',
   chooseSound: 'Choose a sound',

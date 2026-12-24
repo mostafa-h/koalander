@@ -16,6 +16,7 @@ import { WeekdayRow } from './WeekdayRow';
 interface Props {
   isCollapsed: boolean;
   selectedDay: DayKey;
+  isChosen: boolean;
   today: DayKey;
   weekStart: WeekStart;
   calendar: CalendarSystem;
@@ -24,12 +25,13 @@ interface Props {
   categories: Category[];
   occasions: Map<DayKey, DayOccasion[]>;
   onSelect: (day: DayKey) => void;
+  onMoveTo: (day: DayKey) => void;
   onShowMonth: (month: DayKey) => void;
   onCreateOn: (day: DayKey) => void;
 }
 
 /** Swipeable months that fold down to swipeable weeks. */
-export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calendar, rowHeight, events, categories, occasions, onSelect, onShowMonth, onCreateOn }: Props) {
+export function MonthSection({ isCollapsed, selectedDay, isChosen, today, weekStart, calendar, rowHeight, events, categories, occasions, onSelect, onMoveTo, onShowMonth, onCreateOn }: Props) {
   const fullHeight = isCollapsed ? rowHeight : rowHeight * 6;
   const height = useSharedValue(fullHeight);
   useEffect(() => {
@@ -37,7 +39,7 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calen
   }, [fullHeight, height]);
   const clip = useAnimatedStyle(() => ({ height: height.get(), overflow: 'hidden' }));
 
-  const shared = { calendar, selectedDay, today, rowHeight, events, categories, occasions, onPressDay: onSelect, onLongPressDay: onCreateOn };
+  const shared = { calendar, selectedDay, isChosen, today, rowHeight, events, categories, occasions, onPressDay: onSelect, onLongPressDay: onCreateOn };
   const week = weekIndexOf(selectedDay, weekStart);
 
   return (
@@ -49,7 +51,7 @@ export function MonthSection({ isCollapsed, selectedDay, today, weekStart, calen
             key={`weeks-${weekStart}`}
             index={week}
             height={rowHeight}
-            onIndexChange={(next) => onSelect(shiftDay(selectedDay, (next - week) * 7))}
+            onIndexChange={(next) => onMoveTo(shiftDay(selectedDay, (next - week) * 7))}
             renderPage={(page, isShown) => <PoppingGrid isShown={isShown} days={weekFromIndex(page, weekStart)} {...shared} />}
           />
         ) : (

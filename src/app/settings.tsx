@@ -8,6 +8,8 @@ import { Button } from '@/components/common/Button';
 import { ModalFrame } from '@/components/common/ModalFrame';
 import { Segmented } from '@/components/common/Segmented';
 import { ThemedSwitch } from '@/components/common/ThemedSwitch';
+import { TileField } from '@/components/common/TileField';
+import { DayPlaceSample } from '@/components/events/DayPlaceSample';
 import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
@@ -19,7 +21,7 @@ import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import type { AgendaStyle, CalendarId, LanguageId, ThemePreference, WeekStart } from '@/types/settings';
+import { DAY_PLACES, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
 
 import { version } from '../../package.json';
 
@@ -70,6 +72,16 @@ export default function SettingsScreen() {
       </Section>
       <Section title={t.agendaStyle}>
         <Segmented label={t.agendaStyle} options={agendaStyles} value={settings.agendaStyle} onChange={(agendaStyle) => updateSettings({ agendaStyle })} />
+        <TileField label={t.dayPlace} options={DAY_PLACES.map((value) => ({ value, label: t.dayPlaces[value] }))} value={settings.dayPlace} onChange={(dayPlace) => updateSettings({ dayPlace })} sample={(place, color, accent) => <DayPlaceSample place={place} color={color} accent={accent} />} />
+        {settings.dayPlace !== 'layer' && (
+          <View style={styles.switch}>
+            <View style={styles.grow}>
+              <AppText>{t.alwaysShowDay}</AppText>
+              <AppText variant="small" color="muted">{t.alwaysShowDayHelp}</AppText>
+            </View>
+            <ThemedSwitch label={t.alwaysShowDay} value={settings.alwaysShowDay} onChange={(alwaysShowDay) => updateSettings({ alwaysShowDay })} />
+          </View>
+        )}
       </Section>
       {hasPopSound && (
         <Section title={t.sound}>

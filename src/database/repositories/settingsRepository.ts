@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { MOST_OWN, type Scheme } from '@/theme/palettes';
-import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SOUNDS, SURFACES, type Settings } from '@/types/settings';
+import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_PLACES, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SOUNDS, SURFACES, type Settings } from '@/types/settings';
 import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
@@ -58,6 +58,8 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         popSound: stored.get('popSound') !== 'false',
         sound: SOUNDS.find((sound) => sound === stored.get('sound')) ?? DEFAULT_SETTINGS.sound,
         agendaStyle: AGENDA_STYLES.find((style) => style === stored.get('agendaStyle')) ?? DEFAULT_SETTINGS.agendaStyle,
+        dayPlace: DAY_PLACES.find((place) => place === stored.get('dayPlace')) ?? DEFAULT_SETTINGS.dayPlace,
+        alwaysShowDay: stored.get('alwaysShowDay') === 'true',
         clockStyle: CLOCK_STYLES.find((style) => style === stored.get('clockStyle')) ?? DEFAULT_SETTINGS.clockStyle,
         clockCalendar: CALENDARS.find((id) => id === stored.get('clockCalendar')) ?? DEFAULT_SETTINGS.clockCalendar,
         dayCalendar: CALENDARS.find((id) => id === stored.get('dayCalendar')) ?? DEFAULT_SETTINGS.dayCalendar,

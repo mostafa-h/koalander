@@ -25,6 +25,10 @@ export type Size = (typeof SIZES)[number];
 export const AGENDA_STYLES = ['times', 'hours'] as const;
 export type AgendaStyle = (typeof AGENDA_STYLES)[number];
 
+/** How a day comes into view: out of its circle, as a layer over the calendar, or in the space above it. */
+export const DAY_PLACES = ['bubble', 'layer', 'plain'] as const;
+export type DayPlace = (typeof DAY_PLACES)[number];
+
 /** How the clock widget shows the time. All but the first also show the date. */
 export const CLOCK_STYLES = ['stacked', 'line', 'ring', 'orbit', 'hands', 'week'] as const;
 export type ClockStyle = (typeof CLOCK_STYLES)[number];
@@ -81,10 +85,13 @@ export interface Settings {
   popSound: boolean;
   sound: Sound;
   agendaStyle: AgendaStyle;
+  dayPlace: DayPlace;
+  /** Show events and occasions before a date is chosen. A layer never does. */
+  alwaysShowDay: boolean;
   /** The app's colors: the name of a ready-made pair, or of one in `ownSchemes`. */
   scheme: string;
   ownSchemes: readonly Scheme[];
   appIcon: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'moss' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', dayPlace: 'bubble', alwaysShowDay: false, clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'moss' };

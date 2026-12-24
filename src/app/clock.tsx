@@ -18,13 +18,13 @@ import { ModalFrame } from '@/components/common/ModalFrame';
 import { Segmented } from '@/components/common/Segmented';
 import { ThemedSwitch } from '@/components/common/ThemedSwitch';
 import { useApp } from '@/features/app/AppProvider';
-import { canSwipe, CLOCK_RATIO, CLOCK_SCALE, clockFace, DAY_FIT, dayFace, dayFontFamily, type ClockFace, type DayFace } from '@/features/clock/clockFace';
+import { CLOCK_RATIO, CLOCK_SCALE, clockFace, DAY_FIT, dayFace, dayFontFamily, hasPages, type ClockFace, type DayFace } from '@/features/clock/clockFace';
+import { useAddWidget } from '@/features/clock/useAddWidget';
 import { clockCard, dayCard, dayInk } from '@/features/clock/dayInk';
 import { useWidgetPlans } from '@/features/clock/useWidgetPlans';
 import { stillAhead, type WidgetPlan } from '@/features/clock/widgetPlans';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { addWidget, canAddWidgets, type WidgetKind } from '@/services/homeWidgets';
-import { useToastStore } from '@/store/toastStore';
+import { canAddWidgets, type WidgetKind } from '@/services/homeWidgets';
 import { accentOnCard } from '@/theme/palettes';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -152,8 +152,8 @@ function DayTab() {
       <ColorField allowsAuto label={t.textColor} value={settings.dayText} onChange={(dayText) => updateSettings({ dayText })} />
       <ColorField allowsAuto label={isDial ? t.ringColor : t.secondColor} value={settings.dayRing} onChange={(dayRing) => updateSettings({ dayRing })} />
       <BackgroundField surface={settings.daySurface} color={settings.dayBackground} onSurface={(daySurface) => updateSettings({ daySurface })} onColor={(dayBackground) => updateSettings({ dayBackground })} />
-      {Platform.OS === 'android' && canSwipe(dayStyle) && <SwitchRow label={t.swipes} help={isDial ? t.swipesHelp : t.swipeCardsHelp} value={settings.daySwipes} onChange={(daySwipes) => updateSettings({ daySwipes })} />}
-      {Platform.OS === 'android' && isDial && !settings.daySwipes && <SwitchRow label={t.toEdge} help={t.toEdgeHelp} value={settings.dayToEdge} onChange={(dayToEdge) => updateSettings({ dayToEdge })} />}
+      {Platform.OS === 'android' && hasPages(dayStyle) && <SwitchRow label={t.pages} help={t.pagesHelp} value={settings.daySwipes} onChange={(daySwipes) => updateSettings({ daySwipes })} />}
+      {Platform.OS === 'android' && isDial && <SwitchRow label={t.toEdge} help={t.toEdgeHelp} value={settings.dayToEdge} onChange={(dayToEdge) => updateSettings({ dayToEdge })} />}
     </>
   );
 }
@@ -161,10 +161,10 @@ function DayTab() {
 /** Only where the app can offer a widget; elsewhere on Android it says how to add one. */
 function AddButton({ kind }: { kind: WidgetKind }) {
   const { t } = useLanguage();
-  const showToast = useToastStore((s) => s.show);
+  const add = useAddWidget();
   return (
     <>
-      {canAddWidgets() && <Button kind="outline" icon={Plus} label={kind === 'clock' ? t.addClock : t.addDay} onPress={() => addWidget(kind) || showToast(t.addWidgetHelp)} />}
+      {canAddWidgets() && <Button kind="outline" icon={Plus} label={kind === 'clock' ? t.addClock : t.addDay} onPress={() => add(kind)} />}
       {Platform.OS === 'android' && <AppText variant="small" color="muted">{t.addWidgetHelp}</AppText>}
     </>
   );

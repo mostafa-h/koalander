@@ -8,7 +8,7 @@ export interface WidgetConfig {
   language: string;
   months: readonly string[];
   weekdays: readonly string[];
-  /** Names the widget's layout. */
+  /** Names the font of the digits. */
   clockFace: string;
   /** 1 fills the widget. */
   clockSize: number;
@@ -23,10 +23,11 @@ export interface WidgetConfig {
   words: { narrowWeekdays: readonly string[]; otherMonths: readonly string[]; weekStart: number; nothingPlanned: string; allDone: string; more: string; daysLeft: string };
   /** Only what the person chose to show. */
   plans: Record<DayKey, WidgetPlan[]>;
-  day: { style: string; face: string; size: number; swipes: boolean; surface: string; background: string | null; text: string | null; ring: string | null; accent: string; toEdge: boolean };
+  day: { style: string; face: string; size: number; pages: boolean; surface: string; background: string | null; text: string | null; ring: string | null; accent: string; toEdge: boolean };
 }
 
 /** Takes a `WidgetConfig` as JSON. Only Android has home screen widgets so far. */
 export function configureWidgets(_json: string): void {}
 export const canAddWidgets = (): boolean => false;
 export const addWidget = (_kind: WidgetKind): boolean => false;
+export const countWidgets = (_kind: WidgetKind): number => 0;

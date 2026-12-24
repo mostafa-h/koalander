@@ -18,8 +18,8 @@ class DayStyle(
   val face: String? = null,
   /** 1 is the usual size of the text. */
   val size: Float = 1f,
-  /** Days are cards to swipe through, instead of dates to tap. */
-  val swipes: Boolean = false,
+  /** Taps on the sides lead to other days. The dial always turns, by its dates. */
+  val pages: Boolean = false,
   /** `dial`, `number`, `month`, `duo`, `agenda` or `year`. */
   val style: String = "dial",
   /** The accent of the app, for the styles that need a second color when none is chosen. */
@@ -142,7 +142,7 @@ class WidgetConfig(
         clockBackdrop = Backdrop(config.optString("clockSurface", "clear"), config.color("clockBackground")),
         clockColor = Color.parseColor(config.getString("clockColor")),
         dotColor = Color.parseColor(config.getString("dotColor")),
-        day = config.optJSONObject("day")?.let { DayStyle(Backdrop(it.getString("surface"), it.color("background")), it.color("text"), it.color("ring"), it.getBoolean("toEdge"), it.optString("face").ifEmpty { null }, it.size("size"), it.optBoolean("swipes"), it.optString("style", "dial"), it.color("accent") ?: DayStyle().accent) } ?: DayStyle(),
+        day = config.optJSONObject("day")?.let { DayStyle(Backdrop(it.getString("surface"), it.color("background")), it.color("text"), it.color("ring"), it.getBoolean("toEdge"), it.optString("face").ifEmpty { null }, it.size("size"), it.optBoolean("pages"), it.optString("style", "dial"), it.color("accent") ?: DayStyle().accent) } ?: DayStyle(),
         today = config.optString("today", "Today"),
         clockStyle = config.optString("clockStyle", "stacked"),
         words = config.optJSONObject("words")?.let {

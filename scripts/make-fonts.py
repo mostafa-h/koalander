@@ -3,7 +3,7 @@ Needs: pip install fonttools, and a folder with the unpacked @expo-google-fonts 
 each named after its font. They are only needed here, so the app does not depend on them.
 
 The clock fonts place digits by position: the first four digits of a text become the staggered
-clock face, so Android's own TextClock can draw it and keep it on time. A colon draws both dots.
+clock face, and any text view can draw it. A colon draws both dots.
 After one of the letters of ROWS the digits stand in a row instead, for the other clock styles.
 
 clock_marks draws what surrounds the digits in those styles. Its texts are a letter and the time, such

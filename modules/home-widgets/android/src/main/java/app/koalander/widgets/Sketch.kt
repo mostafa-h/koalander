@@ -81,6 +81,20 @@ class Sketch(density: Float, widthDp: Float, heightDp: Float, val width: Float, 
       canvas.drawLine(across(from), y, across(to), y, Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = line; alpha = strength })
   }
 
+  /** All in one picture, in its final colors, with more drawn on top. */
+  fun paint(inkColor: Int, accentColor: Int, more: (Canvas) -> Unit): Bitmap {
+    val picture = Bitmap.createBitmap(ink.bitmap.width, ink.bitmap.height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(picture)
+    // A mask is drawn in the color of the paint.
+    fun layer(mask: Layer, color: Int) = canvas.drawBitmap(mask.bitmap, 0f, 0f, Paint().apply { this.color = color })
+    layer(ink, inkColor)
+    layer(accent, accentColor)
+    if (hasTop) layer(top, readableOn(accentColor))
+    canvas.scale(scale, scale)
+    more(canvas)
+    return picture
+  }
+
   /** Hands the masks to the widget's pictures, each with its color. */
   fun applyTo(views: RemoteViews, inkView: Int, accentView: Int, topView: Int, inkColor: Int?, accentColor: Int) {
     views.setImageViewBitmap(inkView, ink.bitmap)
@@ -96,7 +110,6 @@ class Sketch(density: Float, widthDp: Float, heightDp: Float, val width: Float, 
   companion object {
     /** As the text on the app's own colored circles. */
     fun readableOn(color: Int) = if (Color.luminance(color) > .25f) Color.parseColor("#1A1A1A") else Color.WHITE
-
 
     /** From the baseline to the middle of a digit, for its size. */
     const val MIDDLE = 0.36f

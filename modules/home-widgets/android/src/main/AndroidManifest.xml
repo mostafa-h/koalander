@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The clock widget is drawn again as each minute begins, which needs exact alarms. From Android 13 on, calendar apps have a permission of their own. -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
   <application>
     <!-- The widgets need fonts from resources, which came with Android 8. -->
     <receiver android:name=".ClockWidget" android:exported="false" android:enabled="@bool/widgets_supported" android:label="@string/widget_clock">
@@ -17,7 +20,5 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_day" />
     </receiver>
-    <!-- Hands the home screen one card for each day, when swiping is chosen. -->
-    <service android:name=".DayCards" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
   </application>
 </manifest>

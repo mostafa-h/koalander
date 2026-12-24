@@ -23,10 +23,13 @@ class HomeWidgetsModule : Module() {
 
     Function("canAdd") { Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported }
 
-    // Android asks the person before anything is placed.
+    Function("count") { kind: String -> AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, widget(kind))).size }
+
+    // The home screen asks the person before anything is placed. It does not tell when it does nothing.
     Function("add") { kind: String ->
-      val widget = if (kind == "clock") ClockWidget::class.java else DayWidget::class.java
-      Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, widget), null, null)
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, widget(kind)), null, null)
     }
   }
+
+  private fun widget(kind: String) = if (kind == "clock") ClockWidget::class.java else DayWidget::class.java
 }

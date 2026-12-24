@@ -6,7 +6,7 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { configureWidgets, type WidgetConfig } from '@/services/homeWidgets';
 import { accentOnCard, findScheme } from '@/theme/palettes';
 
-import { canSwipe, CLOCK_SCALE, clockFace, DAY_FIT, DAY_SCALE, dayFace } from './clockFace';
+import { CLOCK_SCALE, clockFace, DAY_FIT, DAY_SCALE, dayFace, hasPages } from './clockFace';
 import { clockCard, dayCard, dayInk } from './dayInk';
 import { useWidgetPlans } from './useWidgetPlans';
 
@@ -35,7 +35,7 @@ export function useHomeWidgets(): void {
       style: settings.dayStyle,
       face: dayFace(settings.dayFont, isRTL),
       size: settings.dayStyle === 'dial' ? DAY_SCALE[settings.daySize] : DAY_FIT[settings.daySize],
-      swipes: settings.daySwipes && canSwipe(settings.dayStyle),
+      pages: settings.daySwipes && hasPages(settings.dayStyle),
       surface: settings.daySurface,
       background: dayCard(settings.daySurface, settings.dayBackground, settings.dayText),
       text: dayInk(settings.daySurface, settings.dayBackground, settings.dayText),

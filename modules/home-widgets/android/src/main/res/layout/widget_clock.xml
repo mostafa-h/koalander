@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The time is a picture: a launcher shows our texts, but never in our fonts. The plain clock is for when Android does not let us keep the time. See ClockWidget.kt. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <include layout="@layout/widget_backdrop" />
+  <FrameLayout android:id="@+id/face" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="4dp">
+    <ImageView android:id="@+id/clock" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <TextClock android:id="@+id/plain" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:visibility="gone"
+      android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16dp" android:autoSizeMaxTextSize="300dp" android:autoSizeStepGranularity="2dp"
+      android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:format12Hour="hh\nmm" android:format24Hour="HH\nmm" android:maxLines="2" />
+  </FrameLayout>
+</FrameLayout>

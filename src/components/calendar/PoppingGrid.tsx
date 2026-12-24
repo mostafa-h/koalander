@@ -15,7 +15,7 @@ const LEAVE_MS = 300;
 export function PoppingGrid({ isShown, ...grid }: Omit<ComponentProps<typeof DayGrid>, 'pop'> & { isShown: boolean }) {
   const isStill = useReducedMotion();
   const isFocused = useIsFocused();
-  const { popSound } = useApp().settings;
+  const { popSound, sound } = useApp().settings;
   const count = grid.days.length;
   const end = popsLast(count);
   const pop = useSharedValue(isStill ? end : 0);
@@ -28,7 +28,7 @@ export function PoppingGrid({ isShown, ...grid }: Omit<ComponentProps<typeof Day
     }
     pop.set(0);
     pop.set(withTiming(end, { duration: end, easing: Easing.linear }));
-    if (popSound) playPops(count);
+    if (popSound) playPops(sound, count > 7);
   });
   useEffect(() => {
     if (isShown) show();

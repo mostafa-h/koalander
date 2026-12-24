@@ -1,36 +1,52 @@
-import { popNotes } from '@/features/calendar/pops';
+import type { Sound } from '@/types/settings';
 
-import settings from '../../assets/pops.json';
+import file from '../../assets/sounds.mp3';
+import places from '../../assets/sounds.json';
 
 export const hasPopSound = true;
-const VOLUME = 0.16;
+/** A sound that is later than this no longer goes with the circles. */
+const LATE_MS = 250;
+const VOLUME = 0.5;
 
 let context: AudioContext | undefined;
-let last: GainNode | undefined;
+let data: Promise<ArrayBuffer> | undefined;
+let sounds: Promise<AudioBuffer> | undefined;
+let playing: AudioBufferSourceNode | undefined;
+let turn = 0;
 
-export function playPops(count: number): void {
+/** All sounds are in one file, so once it is here they also work offline. */
+export function preparePops(_sound?: Sound): void {
+  data ??= fetch(file).then((response) => {
+    if (!response.ok) throw new Error(`Sounds: ${response.status}`);
+    return response.arrayBuffer();
+  });
+  // Tried again the next time.
+  data.catch(() => (data = undefined));
+}
+
+export function playPops(sound: Sound, isMonth: boolean): void {
   // Browsers keep pages silent until the first click or key.
   if (!navigator.userActivation?.hasBeenActive) return;
   context ??= new AudioContext();
   const audio = context;
   if (audio.state !== 'running') void audio.resume();
-  last?.disconnect();
-  const output = audio.createGain();
-  output.gain.value = VOLUME;
-  output.connect(audio.destination);
-  last = output;
-  for (const { at, pitch } of popNotes(count)) {
-    const start = audio.currentTime + 0.02 + at;
-    const tone = audio.createOscillator();
-    const volume = audio.createGain();
-    // A bubble: the pitch shoots up while it fades.
-    tone.frequency.setValueAtTime(pitch, start);
-    tone.frequency.exponentialRampToValueAtTime(pitch * 2.2, start + settings.length);
-    volume.gain.setValueAtTime(0.0001, start);
-    volume.gain.exponentialRampToValueAtTime(1, start + 0.004);
-    volume.gain.exponentialRampToValueAtTime(0.001, start + settings.length);
-    tone.connect(volume).connect(output);
-    tone.start(start);
-    tone.stop(start + settings.length);
-  }
+  preparePops();
+  sounds ??= data?.then((bytes) => audio.decodeAudioData(bytes.slice(0)));
+  const mine = ++turn;
+  const asked = performance.now();
+  const isFirst = playing === undefined;
+  playing?.stop();
+  sounds?.then(
+    (buffer) => {
+      if (mine !== turn || (!isFirst && performance.now() - asked > LATE_MS)) return;
+      const [start = 0, length = 0] = places[sound][isMonth ? 'month' : 'week'];
+      playing = audio.createBufferSource();
+      playing.buffer = buffer;
+      const volume = audio.createGain();
+      volume.gain.value = VOLUME;
+      playing.connect(volume).connect(audio.destination);
+      playing.start(0, start, length);
+    },
+    () => (sounds = undefined),
+  );
 }

@@ -1,7 +1,13 @@
 import { requireNativeModule } from 'expo';
 
-/** modules/pop-sound, with sounds made by scripts/make-pops.js */
-const native = requireNativeModule<{ play(isMonth: boolean): void }>('PopSound');
+import type { Sound } from '@/types/settings';
+
+/** modules/pop-sound */
+const native = requireNativeModule<{ prepare(sound: string): void; play(sound: string): void }>('PopSound');
 
 export const hasPopSound = true;
-export const playPops = (count: number): void => native.play(count > 7);
+export function preparePops(sound: Sound): void {
+  native.prepare(`sound_${sound}_month`);
+  native.prepare(`sound_${sound}_week`);
+}
+export const playPops = (sound: Sound, isMonth: boolean): void => native.play(`sound_${sound}_${isMonth ? 'month' : 'week'}`);

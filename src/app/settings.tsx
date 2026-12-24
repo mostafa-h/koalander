@@ -77,6 +77,10 @@ export default function SettingsScreen() {
             <AppText style={styles.grow}>{t.popSound}</AppText>
             <ThemedSwitch label={t.popSound} value={settings.popSound} onChange={(popSound) => updateSettings({ popSound })} />
           </View>
+          <Pressable accessibilityRole="link" accessibilityLabel={t.chooseSound} onPress={() => router.push('/sounds')} style={styles.row}>
+            <AppText style={styles.grow} numberOfLines={1}>{settings.popSound ? t.sounds[settings.sound][0] : t.silent}</AppText>
+            <Forward size={18} color={colors.muted} strokeWidth={1.6} />
+          </Pressable>
         </Section>
       )}
       <Section title={t.categories}>

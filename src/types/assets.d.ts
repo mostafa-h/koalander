@@ -9,3 +9,8 @@ declare module '*.png' {
   const source: ImageSourcePropType;
   export default source;
 }
+
+declare module '*.mp3' {
+  const url: string;
+  export default url;
+}

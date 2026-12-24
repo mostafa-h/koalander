@@ -1,4 +1,8 @@
-/** iOS has no pop sound yet. */
+import type { Sound } from '@/types/settings';
+
+/** iOS has no sounds yet. */
 export const hasPopSound = false;
-/** Plays with the circles of a month or a week. */
-export function playPops(_count: number): void {}
+/** Loads a sound ahead of its first use. */
+export function preparePops(_sound: Sound): void {}
+/** Plays with the circles of a month or a week, instead of what was still playing. */
+export function playPops(_sound: Sound, _isMonth: boolean): void {}

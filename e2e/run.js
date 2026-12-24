@@ -457,6 +457,44 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await back('Colors');
     await closeSettings();
 
+    step = 'sounds';
+    await button('Settings').click();
+    await app.page.getByLabel('Choose a sound').click();
+    const sounds = app.page.getByRole('dialog', { name: 'Sound', exact: true });
+    // What is really played: from where in the file, and whether there is anything to hear.
+    await app.page.evaluate(() => {
+      window.heard = [];
+      const start = window.AudioBufferSourceNode.prototype.start;
+      window.AudioBufferSourceNode.prototype.start = function (when, from, length) {
+        const { sampleRate } = this.buffer;
+        const part = this.buffer.getChannelData(0).subarray(from * sampleRate, (from + length) * sampleRate);
+        window.heard.push({ from, loudest: part.reduce((most, value) => Math.max(most, Math.abs(value)), 0) });
+        return start.call(this, when, from, length);
+      };
+    });
+    const heard = () => app.page.evaluate(() => window.heard);
+    const plays = sounds.getByRole('button', { name: /^Play / });
+    await plays.last().waitFor();
+    assert.equal(await plays.count(), 48);
+    for (const [i, play] of (await plays.all()).entries()) {
+      await play.click();
+      await waitUntil(async () => (await heard()).length === i + 1);
+    }
+    assert.equal(new Set((await heard()).map(({ from }) => from)).size, 48);
+    assert.ok((await heard()).every(({ loudest }) => loudest > 0.15), 'every sound can be heard');
+    await sounds.getByRole('radio', { name: 'Silent' }).click();
+    assert.equal(await sounds.getByRole('radio', { name: 'Silent' }).getAttribute('aria-checked'), 'true');
+    await sounds.getByRole('radio', { name: 'Classic bubble' }).click();
+    await waitUntil(async () => (await heard()).length === 49);
+    await back('Sound');
+    await app.page.getByLabel('Choose a sound').getByText('Classic bubble').waitFor();
+    await closeSettings();
+    await button('Next month').click();
+    await waitUntil(async () => (await heard()).length === 50);
+    assert.equal((await heard())[49].from, (await heard())[48].from);
+    await app.page.keyboard.press('t');
+    pass('hear every sound, silence them, and choose one for the calendar');
+
     step = 'phone layout';
     if (name === 'web') {
       const wide = app.page.viewportSize();
@@ -474,7 +512,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       assert.ok(Math.max(...days) > 844 - 70, 'the calendar is along the bottom edge');
       await button('Settings').click();
       await app.page.getByRole('radio', { name: 'Hours as circles' }).click();
-      const sound = app.page.getByRole('switch', { name: 'Pop when the days appear' });
+      const sound = app.page.getByRole('switch', { name: 'Play when the days appear' });
       assert.equal(await sound.isChecked(), true);
       await sound.click();
       await app.page.waitForFunction(() => document.querySelector('[role=switch]').checked === false);

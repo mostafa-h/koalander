@@ -1,6 +1,7 @@
 import { DEFAULT_SCHEME, type Scheme } from '@/theme/palettes';
 
 import icons from '../../assets/icons.json';
+import sounds from '../../assets/sounds.json';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 /** 0 = Sunday, 1 = Monday, 6 = Saturday. `null` follows the calendar and the device. */
@@ -34,6 +35,10 @@ export type DayStyle = (typeof DAY_STYLES)[number];
 
 /** The app icons, each a launcher entry on Android. */
 export const APP_ICONS = icons.map((icon) => icon.id);
+
+/** What the circles of the calendar sound like, made by scripts/make-sounds.js. */
+export type Sound = keyof typeof sounds;
+export const SOUNDS = Object.keys(sounds) as Sound[];
 
 export interface Settings {
   theme: ThemePreference;
@@ -71,6 +76,7 @@ export interface Settings {
   dayPlans: boolean;
   /** Pops along with the circles of the calendar. */
   popSound: boolean;
+  sound: Sound;
   agendaStyle: AgendaStyle;
   /** The app's colors: the name of a ready-made pair, or of one in `ownSchemes`. */
   scheme: string;
@@ -78,4 +84,4 @@ export interface Settings {
   appIcon: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, agendaStyle: 'times', clockStyle: 'stacked', dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'moss' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', clockStyle: 'stacked', dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'moss' };

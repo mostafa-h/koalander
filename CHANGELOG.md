@@ -5,6 +5,7 @@
 ### Added
 - Bold look built around one large date and a grid of dots showing days gone and days ahead.
 - Main screen for one hand: all buttons along the top edge, the calendar along the bottom, the chosen date on top of it and the day's events in between.
+- 24 sounds for the circles of the calendar, or none, with a page to hear and choose them.
 - The app's colors can be changed: ten palettes of a neutral with one bold accent, and up to twelve of your own. All other shades follow from those two, for light and dark, and stay readable.
 - Thirteen app icons to choose from on Android, and for the tab in a browser.
 - The date widget uses the app's accent unless it has a color of its own.

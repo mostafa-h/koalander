@@ -16,19 +16,3 @@ export function popScale(ms: number): number {
   const t = Math.max(0, Math.min(1, ms / GROW_MS)) - 1;
   return SEED + (1 - SEED) * (1 + 2.5 * t * t * t + 1.5 * t * t);
 }
-
-export interface Pop {
-  /** Seconds from the first circle. */
-  at: number;
-  pitch: number;
-}
-
-/** The sound that goes with the circles: pitches climb, with a small bounce. Not one for every circle, which would blur into a buzz. */
-export function popNotes(count: number): Pop[] {
-  const { stagger, every } = rhythmOf(count);
-  const total = Math.ceil(count / every);
-  return Array.from({ length: total }, (_, i) => ({
-    at: (i * every * stagger) / 1000,
-    pitch: (settings.low + ((settings.high - settings.low) * i) / (total - 1)) * (i % 2 === 0 ? 1 : 1.12),
-  }));
-}

@@ -1,5 +1,6 @@
+import type { Sound , ClockStyle, DayStyle, Size } from '@/types/settings';
+
 import type { CategoryColor } from '@/types/event';
-import type { ClockStyle, DayStyle, Size } from '@/types/settings';
 
 const count = (n: string, isOne: boolean) => `${n} ${isOne ? 'event' : 'events'}`;
 
@@ -11,7 +12,40 @@ export const en = {
   bigTimes: 'Big times',
   hourCircles: 'Hours as circles',
   sound: 'Sound',
-  popSound: 'Pop when the days appear',
+  popSound: 'Play when the days appear',
+  chooseSound: 'Choose a sound',
+  silent: 'Silent',
+  silentHelp: 'The days appear without a sound',
+  playMonth: 'Month',
+  playWeek: 'Week',
+  play: 'Play',
+  /** Its name, and what it is like. */
+  sounds: {
+    pop: ['Pop', 'The first one'],
+    wrap: ['Bubble wrap', 'Dry little snaps, each a bit different'],
+    water: ['Water drops', 'Round and wet, with a soft echo'],
+    marimba: ['Marimba', 'Warm wooden bars, climbing'],
+    kalimba: ['Kalimba', 'A thumb piano, it rings a little longer'],
+    santur: ['Santur', 'Hammered strings in a Persian scale'],
+    glass: ['Glass', 'High and clear, like small bells'],
+    piano: ['Felt piano', 'Soft and quiet'],
+    pebbles: ['Pebbles', 'Small stones clicking together'],
+    clockwork: ['Clockwork', 'Tick and tock, like a watch'],
+    pencil: ['Pencil', 'Quiet taps on paper'],
+    arcade: ['Arcade', 'A little 8-bit game'],
+    soap: ['Soap bubble', 'Tiny and airy, a wet little snap'],
+    bubble: ['Classic bubble', 'Round and clean, like in a cartoon'],
+    big: ['Big bubble', 'Deeper and fuller'],
+    underwater: ['Underwater', 'Bubbles rising in a glass of water'],
+    lips: ['Lip pop', 'The pop you make with your mouth'],
+    gum: ['Bubble gum', 'A sticky snap, then a soft body'],
+    fizz: ['Fizz', 'Lots of tiny bubbles, like soda'],
+    cork: ['Cork', 'Small bottles being opened'],
+    rising: ['Up they go', 'Bubbles that get smaller and higher'],
+    bouncy: ['Bouncy', 'Rubbery, down and up again'],
+    one: ['One bubble', 'Just one good pop for the whole page'],
+    three: ['Three bubbles', 'Small, medium, large, then quiet'],
+  } as Readonly<Record<Sound, readonly [string, string]>>,
   close: 'Close',
   save: 'Save',
   loading: 'Loading',

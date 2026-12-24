@@ -10,10 +10,10 @@ import expo.modules.kotlin.modules.ModuleDefinition
 /** Pops for the circles of the calendar. A system sound, so it is quiet when the phone is, and leaves music playing. */
 class PopSoundModule : Module() {
   private var pool: SoundPool? = null
-  private var month = 0
-  private var week = 0
+  /** The number of each sound in the pool, by the name of its file. */
+  private val numbers = mutableMapOf<String, Int>()
   private val ready = mutableSetOf<Int>()
-  /** Asked for before it was loaded, right after launch. */
+  /** Asked for before it was loaded. */
   private var waiting = 0
   private var playing = 0
 
@@ -23,11 +23,15 @@ class PopSoundModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("PopSound")
 
-    Function("play") { isMonth: Boolean ->
+    Function("prepare") { sound: String ->
+      synchronized(ready) { load(sound) }
+      Unit
+    }
+
+    Function("play") { sound: String ->
       synchronized(ready) {
-        val sounds = pool ?: load()
-        val sound = if (isMonth) month else week
-        if (sound in ready) start(sounds, sound) else waiting = sound
+        val number = load(sound)
+        if (number in ready) start(number) else waiting = number
       }
     }
 
@@ -35,33 +39,39 @@ class PopSoundModule : Module() {
       synchronized(ready) {
         pool?.release()
         pool = null
+        numbers.clear()
         ready.clear()
       }
     }
   }
 
-  private fun load(): SoundPool {
-    val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-    val sounds = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(attributes).build()
-    sounds.setOnLoadCompleteListener { _, sound, status ->
-      synchronized(ready) {
-        if (status == 0) ready.add(sound)
-        if (status == 0 && sound == waiting) start(sounds, sound)
-      }
-    }
-    month = sounds.load(context, R.raw.pops_month, 1)
-    week = sounds.load(context, R.raw.pops_week, 1)
-    pool = sounds
-    return sounds
+  /** 0, which plays nothing, when there is no such sound. */
+  private fun load(sound: String): Int = numbers.getOrPut(sound) {
+    val file = context.resources.getIdentifier(sound, "raw", context.packageName)
+    if (file == 0) 0 else open().load(context, file, 1)
   }
 
-  private fun start(sounds: SoundPool, sound: Int) {
+  private fun open(): SoundPool = pool ?: SoundPool.Builder()
+    .setMaxStreams(2)
+    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+    .build()
+    .also {
+      it.setOnLoadCompleteListener { _, number, status ->
+        synchronized(ready) {
+          if (status == 0) ready.add(number)
+          if (status == 0 && number == waiting) start(number)
+        }
+      }
+      pool = it
+    }
+
+  private fun start(number: Int) {
     waiting = 0
-    sounds.stop(playing)
-    playing = sounds.play(sound, VOLUME, VOLUME, 1, 0, 1f)
+    pool?.stop(playing)
+    playing = pool?.play(number, VOLUME, VOLUME, 1, 0, 1f) ?: 0
   }
 
   private companion object {
-    const val VOLUME = 0.4f
+    const val VOLUME = 0.5f
   }
 }

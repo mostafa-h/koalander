@@ -23,6 +23,7 @@ import { useHomeWidgets } from '@/features/clock/useHomeWidgets';
 import { useOccasionSync } from '@/features/occasions/useOccasionSync';
 import { LanguageProvider, useStrings } from '@/i18n/LanguageProvider';
 import { chooseIcon } from '@/services/appIcon';
+import { preparePops } from '@/services/popSound';
 import { findScheme } from '@/theme/palettes';
 import { ThemeProvider, useIsWide, useTheme } from '@/theme/ThemeProvider';
 
@@ -112,7 +113,7 @@ function Themed() {
 function Navigation() {
   const { colors, isDark } = useTheme();
   const isWide = useIsWide();
-  const { appIcon } = useApp().settings;
+  const { appIcon, popSound, sound } = useApp().settings;
   useHomeWidgets();
   useOccasionSync();
   const base = isDark ? DarkTheme : DefaultTheme;
@@ -128,6 +129,9 @@ function Navigation() {
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', colors.background));
   }, [colors.background, colors.accentInk, isDark]);
   useEffect(() => chooseIcon(appIcon), [appIcon]);
+  useEffect(() => {
+    if (popSound) preparePops(sound);
+  }, [popSound, sound]);
 
   return (
     <NavigationTheme value={{ ...base, colors: { ...base.colors, background: colors.background, card: colors.background, text: colors.text, border: colors.border, primary: colors.primary } }}>

@@ -62,11 +62,11 @@ function diagnoseWindows() {
   );
 }
 
-async function windowsTarget({ env } = {}) {
+async function windowsTarget() {
   const exe = path.join(root, 'src-tauri', 'target', 'release', 'koalander.exe');
   return {
     async start() {
-      const app = spawn(exe, [], { stdio: 'inherit', env: { ...process.env, ...env } });
+      const app = spawn(exe, [], { stdio: 'inherit' });
       let browser;
       for (let attempt = 0; !browser; attempt++) {
         try {
@@ -99,4 +99,4 @@ async function windowsTarget({ env } = {}) {
   };
 }
 
-module.exports = { createTarget: (name, options) => (name === 'windows' ? windowsTarget(options) : webTarget(options)) };
+module.exports = { createTarget: (name, options) => (name === 'windows' ? windowsTarget() : webTarget(options)) };

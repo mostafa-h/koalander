@@ -427,7 +427,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     };
     await button('Settings').click();
     await app.page.getByRole('dialog').getByText('Backup', { exact: true }).waitFor();
-    assert.equal(await app.page.getByLabel('Open clock and date').count(), 0);
+    assert.equal(await app.page.getByLabel('Open clock and date').count(), name === 'windows' ? 1 : 0);
     await closeSettings();
     await openWidgets('clock');
     await chosen([['Font', 'Aladin'], ['Style', 'Staggered']]);

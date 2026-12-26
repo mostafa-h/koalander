@@ -23,6 +23,13 @@ interface Props {
   isSelected: boolean;
   isToday: boolean;
   isPast: boolean;
+  /** Its color in a gradient, and that of what is written on it. */
+  shade?: string;
+  onShade?: string;
+  /** Today, while no day is chosen in a gradient. */
+  isFilled: boolean;
+  /** Has the color of the chosen day, but the days around it look alike. */
+  isOutlined: boolean;
   isOutside: boolean;
   isFocusable: boolean;
   /** One entry per event; null for an event without a category. */
@@ -42,13 +49,13 @@ const MARKS = 8;
 /** Circles smaller than this need smaller numbers. */
 const ROOMY = 30;
 
-export const DayCell = memo(function DayCell({ day, number, name, size, height, width, corner, isSelected, isToday, isPast, isOutside, isFocusable, marks, occasions, pop, turnMs, onPress, onLongPress }: Props) {
+export const DayCell = memo(function DayCell({ day, number, name, size, height, width, corner, isSelected, isToday, isPast, shade, onShade, isFilled, isOutlined, isOutside, isFocusable, marks, occasions, pop, turnMs, onPress, onLongPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { t, digits, listSeparator } = useLanguage();
   // Where the days are close together, the marks are on them, in a color that can be seen there.
   const isInside = height - size < MARKS;
-  const onTop = isSelected ? colors.onAccent : isPast && !isOutside ? colors.onPrimary : null;
+  const onTop = isSelected || isFilled ? colors.onAccent : onShade !== undefined ? onShade : isPast && !isOutside ? colors.onPrimary : null;
   const inside = isInside ? onTop : null;
   const popping = useAnimatedStyle(() => ({ transform: [{ scale: pop ? popScale(pop.get() - turnMs) : 1 }] }));
   const count = marks.length === 0 ? t.noEvents : t.events(digits(marks.length), marks.length === 1);
@@ -64,12 +71,12 @@ export const DayCell = memo(function DayCell({ day, number, name, size, height, 
       style={({ pressed }) => [styles.cell, width === undefined ? styles.shared : { width }, { height }, pressed && styles.pressed]}
     >
       <Animated.View style={[styles.content, popping]}>
-        <View style={[styles.circle, { width: size, height: size, borderRadius: corner }, isOutside ? styles.outside : isPast ? styles.past : styles.future, isToday && styles.today, isSelected && styles.selected]}>
+        <View style={[styles.circle, { width: size, height: size, borderRadius: corner }, isOutside ? styles.outside : isPast ? styles.past : styles.future, shade !== undefined && { backgroundColor: shade }, isToday && styles.today, (isSelected || isFilled) && styles.selected, isOutlined && styles.outlined]}>
           <AppText
             variant="small"
             maxFontSizeMultiplier={1.2}
-            color={isSelected ? 'onAccent' : isOutside ? 'muted' : isPast ? 'onPrimary' : 'text'}
-            style={[(isToday || isSelected) && styles.strong, size < ROOMY && { fontSize: size * 0.43, lineHeight: size * 0.6 }]}
+            color={isSelected || isFilled ? 'onAccent' : isOutside ? 'muted' : isPast ? 'onPrimary' : 'text'}
+            style={[(isToday || isSelected) && styles.strong, onShade !== undefined && !isSelected && { color: onShade }, size < ROOMY && { fontSize: size * 0.43, lineHeight: size * 0.6 }]}
           >
             {digits(number)}
           </AppText>
@@ -95,6 +102,7 @@ const useStyles = themedStyles((c) => ({
   outside: { borderColor: c.border },
   today: { borderWidth: 2, borderColor: c.accentInk },
   selected: { backgroundColor: c.accent, borderColor: c.accent },
+  outlined: { borderWidth: 2, borderColor: c.text },
   strong: { fontFamily: font.semibold },
   pressed: { opacity: 0.5 },
   dots: { flexDirection: 'row', gap: 3, height: 5, marginTop: 3 },

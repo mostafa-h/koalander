@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
+import { GradientSample } from '@/components/calendar/GradientSample';
 import { Button } from '@/components/common/Button';
 import { ModalFrame } from '@/components/common/ModalFrame';
 import { Segmented } from '@/components/common/Segmented';
@@ -14,6 +15,7 @@ import { DayPlaceSample } from '@/components/events/DayPlaceSample';
 import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
+import { shadeOf } from '@/features/appearance/dayFill';
 import { CORNERS } from '@/features/appearance/dayShape';
 import { measureMonth, widestGap } from '@/features/calendar/measures';
 import { useCalendarSpace } from '@/features/calendar/useCalendarSpace';
@@ -26,7 +28,7 @@ import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import { DAY_PLACES, DAY_SHAPES, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
+import { DAY_PLACES, DAY_SHAPES, GRADIENTS, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
 
 import { version } from '../../package.json';
 
@@ -52,6 +54,10 @@ export default function SettingsScreen() {
   const own = useOwnOccasions();
   const sources = useOccasionSources();
   const occasionSummary = [settings.iranianOccasions && t.iranianOccasions, settings.internationalOccasions && t.internationalOccasions, ...sources.filter((s) => s.isShown).map((s) => nameIn(s.content.name, language)), ...own.map((o) => o.name)].filter(Boolean).join(listSeparator);
+  const chooseFill = (kind: 'solid' | 'gradient') => {
+    if (kind === 'solid') updateSettings({ dayFill: 'solid' });
+    else if (settings.dayFill === 'solid') updateSettings({ dayFill: 'gentle' });
+  };
   const { busy, exportBackup, importBackup } = useBackup();
 
   return (
@@ -86,6 +92,10 @@ export default function SettingsScreen() {
             );
           })}
         </View>
+      </Section>
+      <Section title={t.dayFill}>
+        <Segmented label={t.dayFill} options={[{ value: 'solid', label: t.oneColor }, { value: 'gradient', label: t.gradient }]} value={settings.dayFill === 'solid' ? 'solid' : 'gradient'} onChange={chooseFill} />
+        {settings.dayFill !== 'solid' && <TileField label={t.gradientStyle} options={GRADIENTS.map((value) => ({ value, label: t.gradients[value] }))} value={settings.dayFill} onChange={(dayFill) => updateSettings({ dayFill })} sample={(fill) => <GradientSample fill={fill} />} />}
       </Section>
       <GapSection />
       <Section title={t.agendaStyle}>
@@ -157,7 +167,9 @@ function GapSection() {
   const { t, digits } = useLanguage();
   const { settings, updateSettings } = useApp();
   const { width, row } = useCalendarSpace();
-  const { dayGap, dayShape } = settings;
+  const { colors } = useTheme();
+  const { dayGap, dayShape, dayFill } = settings;
+  const colorOf = (day: number) => (dayFill === 'solid' ? (day < 4 ? colors.primary : day > 4 ? colors.secondary : null) : shadeOf(dayFill, colors, day, 4, 7)) ?? colors.accent;
   const usual = measureMonth(width, row, null);
   const { size, column = width / 7 } = measureMonth(width, row, dayGap);
   const most = widestGap(width);
@@ -165,7 +177,7 @@ function GapSection() {
   return (
     <Section title={t.dayGap}>
       <View aria-hidden importantForAccessibility="no-hide-descendants" style={styles.week}>
-        {[0, 1, 2, 3, 4, 5, 6].map((day) => <View key={day} style={{ width: size, height: size, marginHorizontal: (column - size) / 2, borderRadius: size * CORNERS[dayShape], backgroundColor: day < 3 ? styles.past.color : day === 3 ? styles.chosen.backgroundColor : styles.sample.backgroundColor }} />)}
+        {[1, 2, 3, 4, 5, 6, 7].map((day) => <View key={day} style={{ width: size, height: size, marginHorizontal: (column - size) / 2, borderRadius: size * CORNERS[dayShape], backgroundColor: colorOf(day) }} />)}
       </View>
       <View style={styles.switch}>
         <View style={styles.grow}>
@@ -203,7 +215,6 @@ const useStyles = themedStyles((c) => ({
   shape: { minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' },
   sample: { width: SAMPLE, height: SAMPLE, backgroundColor: c.secondary },
   chosen: { backgroundColor: c.accent },
-  past: { color: c.primary },
   week: { flexDirection: 'row', justifyContent: 'center', overflow: 'hidden' },
   amount: { minWidth: 52, textAlign: 'center' },
   buttons: { flexDirection: 'row', gap: space.md },

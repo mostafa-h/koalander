@@ -32,6 +32,11 @@ export type DayPlace = (typeof DAY_PLACES)[number];
 /** The days of the calendar, from full circles to sharp squares. */
 export const DAY_SHAPES = ['circle', 'softest', 'soft', 'slight', 'square'] as const;
 export type DayShape = (typeof DAY_SHAPES)[number];
+/** How the colors of the days change over a month, when they are not all the same. */
+export const GRADIENTS = ['gentle', 'fade', 'light', 'two', 'accent', 'reverse'] as const;
+export type Gradient = (typeof GRADIENTS)[number];
+export const DAY_FILLS = ['solid', ...GRADIENTS] as const;
+export type DayFill = (typeof DAY_FILLS)[number];
 /** In pixels. */
 export const WIDEST_GAP = 40;
 
@@ -98,6 +103,7 @@ export interface Settings {
   /** Show events and occasions before a date is chosen. A layer never does. */
   alwaysShowDay: boolean;
   dayShape: DayShape;
+  dayFill: DayFill;
   /** The space between the days in pixels. `null` spreads them over the width. */
   dayGap: number | null;
   /** The app's colors: the name of a ready-made pair, or of one in `ownSchemes`. */
@@ -106,4 +112,4 @@ export interface Settings {
   appIcon: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', dayPlace: 'bubble', alwaysShowDay: false, dayShape: 'circle', dayGap: null, clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, clockLanguage: null, dayLanguage: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'orange' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', dayPlace: 'bubble', alwaysShowDay: false, dayShape: 'circle', dayFill: 'solid', dayGap: null, clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, clockLanguage: null, dayLanguage: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'orange' };

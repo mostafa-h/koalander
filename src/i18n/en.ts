@@ -1,4 +1,4 @@
-import type { ClockStyle, DayPlace, DayShape, DayStyle, Size, Sound } from '@/types/settings';
+import type { ClockStyle, DayPlace, DayShape, DayStyle, Gradient, Size, Sound } from '@/types/settings';
 
 import type { CategoryColor } from '@/types/event';
 
@@ -13,6 +13,11 @@ export const en = {
   hourCircles: 'Hours as circles',
   dayShape: 'Shape of the days',
   dayShapes: { circle: 'Circle', softest: 'Very round corners', soft: 'Round corners', slight: 'Slightly round corners', square: 'Square' } as Record<DayShape, string>,
+  dayFill: 'Color of the days',
+  oneColor: 'Solid',
+  gradient: 'Gradient',
+  gradientStyle: 'Kind of gradient',
+  gradients: { gentle: 'Gentle', fade: 'Rise and fade', light: 'Rise, then light', two: 'Two colors', accent: 'All accent', reverse: 'The other way' } as Record<Gradient, string>,
   dayGap: 'Space between the days',
   pixels: (n: string) => `${n} px`,
   spreadDays: 'Spread them evenly',

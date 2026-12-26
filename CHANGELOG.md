@@ -9,6 +9,7 @@
 - Three ways for a day to open, each animated: a bubble that grows from its date, a layer over the calendar, or in place.
 - The days can be circles, squares, or one of three shapes in between.
 - The arrow that folds the month shows only while the chosen day has something in it, or to open a folded month again.
+- The days can be solid or a gradient over the month, in six kinds: stronger toward today and fading after it, in one color or two, or the other way around.
 - The space between the days can be set from 0 to 40 pixels, or as much as the screen has room for. Where it leaves too little room, the circles get smaller.
 - Windows, as a trial: the clock and the date on the desktop, in every style, switched on under Clock and date in the settings. The date can show the day's plans.
 - Windows: a title bar in the colors of the app, with buttons of its own to minimize, maximize and close.

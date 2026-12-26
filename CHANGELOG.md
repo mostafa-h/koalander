@@ -12,7 +12,7 @@
 - The days can be solid or a gradient over the month, in six kinds: stronger toward today and fading after it, in one color or two, or the other way around.
 - The space between the days can be set from 0 to 40 pixels, or as much as the screen has room for. Where it leaves too little room, the circles get smaller.
 - Windows, as a trial: the clock and the date on the desktop, in every style, switched on under Clock and date in the settings. The date can show the day's plans.
-- Windows: a title bar in the colors of the app, with buttons of its own to minimize, maximize and close.
+- Windows: a title bar in the colors of the app, with buttons of its own to minimize, maximize and close. The window opens in the middle, and never larger than the screen.
 - Each widget can speak English or Persian, whatever the app speaks.
 - Settings are saved at once: only what changed is written, so closing the app right after a choice no longer loses it.
 - 24 sounds for the circles of the calendar, or none, with a page to hear and choose them.

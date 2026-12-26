@@ -81,6 +81,31 @@ it('stores settings and ignores unknown values', async () => {
   expect(await a.settings.load()).toEqual({ theme: 'light', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', dayPlace: 'bubble', alwaysShowDay: false, dayShape: 'circle', clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, dayStyle: 'dial', dayPlans: false, scheme: 'orange', ownSchemes: [], appIcon: 'moss' });
 });
 
+it('writes only the settings that changed, and again after a failure', async () => {
+  const driver = await openMigratedTestDriver();
+  const writes: (string | number | null)[][] = [];
+  let isBroken = false;
+  const settings = createSettingsRepository({
+    ...driver,
+    run: async (sql, params = []) => {
+      if (isBroken) throw new Error('disk full');
+      writes.push(params);
+      await driver.run(sql, params);
+    },
+  });
+  const start = await settings.load();
+  await settings.save(start);
+  writes.length = 0;
+  // Quick taps do not wait for each other.
+  await Promise.all([settings.save({ ...start, daySize: 'small' }), settings.save({ ...start, daySize: 'large' }), settings.save({ ...start, daySize: 'large' })]);
+  expect(writes).toEqual([['daySize', 'small'], ['daySize', 'large']]);
+  isBroken = true;
+  await expect(settings.save({ ...start, daySize: 'medium' })).rejects.toThrow('disk full');
+  isBroken = false;
+  await settings.save({ ...start, daySize: 'medium', theme: 'dark' });
+  expect(await settings.load()).toEqual({ ...start, daySize: 'medium', theme: 'dark' });
+});
+
 it('reads backups made before occasions existed', () => {
   expect(parseBackup('{"format":"koalander-backup","version":1,"exportedAt":"","categories":[],"events":[]}').occasions).toEqual([]);
 });

@@ -65,20 +65,21 @@ Platforms, in priority order: Android, Windows, iOS, web.
 The clock and the date on the Windows desktop, looking like those on Android. Each is a small window without a frame, made by the Tauri app, that stays behind other windows and out of the taskbar. The Widgets Board of Windows 11 was passed over: it allows only Microsoft's plain cards, and needs another installer.
 
 How it fits what is there:
-- **Widgets never open the database**, which allows one open connection. The calendar hands its settings over through the browser storage both windows share (`desktopClock.web.ts`), so widgets can also draw without it. Plans will take the same way.
-- **Drawn by the code of the app.** `TimeFace.tsx` and `DayFaces.tsx` draw the clock and all dates but the turning dial, which has to be added.
+- **Widgets never open the database**, which allows one open connection. The calendar hands its settings over through the browser storage both windows share (`desktopWidgets.web.ts`), so widgets can also draw without it. Plans take the same way.
+- **Drawn by the code of the app.** `TimeFace.tsx`, `DayFaces.tsx` and `DayDial.tsx` draw the clock and all dates.
 - **Settings stay in "Clock and date"**, which Windows shows too, with switches for what is on this computer's desktop.
 
 Steps, each finished and approved before the next:
-1. [ ] **Trial.** One clock window, to learn on real Windows whether it stays behind other windows, is see-through, and what "Show desktop" (Win+D) does to it. Windows hides ordinary windows then, so it may have to be brought back or tied to the desktop. If neither works well, stop here and decide again. Built: `desktop_clock.rs` and `src/app/desktop-clock.tsx`. Measured on GitHub's Windows: a window that belongs to the desktop ("Program Manager") stays behind the calendar and stays in sight with "Show desktop"; "always on bottom" vanishes there. The first is kept, and can be dragged. Whenever another window comes forward the clock is put behind again. Still open: a look on a real PC, and whether pressing Win+D a second time brings the other windows back there: on GitHub's Windows the calendar stayed minimized until it was opened.
-2. [ ] **Clock and date**, with every style, font, color and calendar, solid, clear or glass. Drag to move, pull a corner to resize, lock in place. Positions are remembered, also when a screen is unplugged. A click opens that widget's page.
+1. [ ] **Trial.** One clock window, to learn on real Windows whether it stays behind other windows, is see-through, and what "Show desktop" (Win+D) does to it. Windows hides ordinary windows then, so it may have to be brought back or tied to the desktop. If neither works well, stop here and decide again. Built: `desktop_widgets.rs`, `src/app/desktop-clock.tsx` and `src/app/desktop-date.tsx`. Measured on GitHub's Windows: a window that belongs to the desktop ("Program Manager") stays behind the calendar and stays in sight with "Show desktop"; "always on bottom" vanishes there. The first is kept, and can be dragged. Whenever another window comes forward the clock is put behind again. Still open: a look on a real PC, and whether pressing Win+D a second time brings the other windows back there: on GitHub's Windows the calendar stayed minimized until it was opened.
+2. [ ] **Clock and date.** Done on request during the trial: the date window, with every style, language and plans. Left: positions, locking, corners and clicks. With every style, font, color and calendar, solid, clear or glass. Drag to move, pull a corner to resize, lock in place. Positions are remembered, also when a screen is unplugged. A click opens that widget's page.
 3. [ ] **Always there.** An icon beside the Windows clock to open the calendar, add an event, hide the widgets or quit. Closing the calendar keeps the widgets, and says so the first time. Starting with Windows is a switch, off until chosen.
-4. [ ] **The rest.** Turning the dial and changing the day, plans on the date widget, frost if Windows can blur behind a small window, Persian, high-contrast and scaled screens, memory and battery use.
+4. [ ] **The rest.** Turning the dial and changing the day, frost if Windows can blur behind a small window, high-contrast and scaled screens, memory and battery use.
 
 New parts: Tauri's own tray support and its official autostart plugin. No change to the database. Checks: the shared drawing in a browser, the windows themselves in the Windows job on GitHub (started by hand), and the look on a real PC.
 
 ## Known for later stages
 
+- The app's own title bar on Windows does not open the snap layouts when the pointer rests on its maximize button. Win+Z and Win with the arrows still do.
 - Tauri's notification plugin ignores schedules on desktop, so Stage 2 needs native Windows code or a tray process, such as the one planned for the desktop widgets.
 - A closed web page cannot show local reminders; that needs a push server, so it waits for Stage 6a.
 - Android calendar apps may use `USE_EXACT_ALARM` under Google Play's policy.

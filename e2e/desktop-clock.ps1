@@ -1,4 +1,4 @@
-# Tries out the clock on a real Windows desktop and prints what happened as JSON. Used by desktop-clock.js.
+# Tries out the clock and the date on a real Windows desktop and prints what happened as JSON. Used by desktop-clock.js.
 param([string]$Name)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -47,18 +47,21 @@ public static class Win {
 '@
 
 $clock = [Win]::Find('Koalander clock')
+$date = [Win]::Find('Koalander date')
 $calendar = [Win]::Find('Koalander')
 if ($clock -eq [IntPtr]::Zero) { throw 'There is no clock window' }
+if ($date -eq [IntPtr]::Zero) { throw 'There is no date window' }
 if ($calendar -eq [IntPtr]::Zero) { throw 'There is no calendar window' }
 $results = [ordered]@{ owner = [Win]::Describe([Win]::GetWindow($clock, 4)) }
 
-function Get-Place { $rect = New-Object Win+Rect; [void][Win]::GetWindowRect($clock, [ref]$rect); $rect }
-function Get-Middle { $rect = Get-Place; @([int](($rect.Left + $rect.Right) / 2), [int](($rect.Top + $rect.Bottom) / 2)) }
+function Get-Place($window = $clock) { $rect = New-Object Win+Rect; [void][Win]::GetWindowRect($window, [ref]$rect); $rect }
+function Get-Middle($window = $clock) { $rect = Get-Place $window; @([int](($rect.Left + $rect.Right) / 2), [int](($rect.Top + $rect.Bottom) / 2)) }
 # What a person would see where the clock is.
 function Watch([string]$step) {
   Start-Sleep -Milliseconds 1500
   $middle = Get-Middle
-  $script:results[$step] = [ordered]@{ seen = [Win]::At($middle[0], $middle[1]); minimized = [Win]::IsIconic($clock); visible = [Win]::IsWindowVisible($clock); calendarMinimized = [Win]::IsIconic($calendar); front = [Win]::Describe([Win]::GetForegroundWindow()); order = [Win]::Order() }
+  $other = Get-Middle $date
+  $script:results[$step] = [ordered]@{ seen = [Win]::At($middle[0], $middle[1]); dateSeen = [Win]::At($other[0], $other[1]); minimized = [Win]::IsIconic($clock); visible = [Win]::IsWindowVisible($clock); calendarMinimized = [Win]::IsIconic($calendar); front = [Win]::Describe([Win]::GetForegroundWindow()); order = [Win]::Order() }
   $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
   $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
   [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)

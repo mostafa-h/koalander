@@ -21,6 +21,8 @@ interface Props {
   onChange: (day: DayKey) => void;
 }
 
+const MEASURES = { size: 30, row: 40 };
+
 /** A small month for choosing one day. */
 export function DayPicker({ value, weekStart, calendar, onChange }: Props) {
   const today = useToday();
@@ -35,7 +37,7 @@ export function DayPicker({ value, weekStart, calendar, onChange }: Props) {
         <IconButton icon={Forward} label={language.t.laterMonth} tone="muted" onPress={() => setMonth(shiftMonth(month, 1, calendar))} />
       </View>
       <WeekdayRow weekStart={weekStart} />
-      <DayGrid calendar={calendar} days={monthGrid(month, weekStart, calendar)} month={month} selectedDay={value} today={today} rowHeight={40} onPressDay={onChange} />
+      <DayGrid calendar={calendar} days={monthGrid(month, weekStart, calendar)} month={month} selectedDay={value} today={today} measures={MEASURES} onPressDay={onChange} />
     </View>
   );
 }

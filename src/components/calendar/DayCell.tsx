@@ -15,7 +15,10 @@ interface Props {
   number: number;
   /** The full date, read aloud. */
   name: string;
+  size: number;
   height: number;
+  /** Left out when the days share the width. */
+  width?: number;
   corner: number;
   isSelected: boolean;
   isToday: boolean;
@@ -34,14 +37,19 @@ interface Props {
 }
 
 const MAX_DOTS = 3;
-/** Room under each circle for event marks. */
-export const MARK_SPACE = 10;
+/** What the marks take up below a circle. */
+const MARKS = 8;
+/** Circles smaller than this need smaller numbers. */
+const ROOMY = 30;
 
-export const DayCell = memo(function DayCell({ day, number, name, height, corner, isSelected, isToday, isPast, isOutside, isFocusable, marks, occasions, pop, turnMs, onPress, onLongPress }: Props) {
+export const DayCell = memo(function DayCell({ day, number, name, size, height, width, corner, isSelected, isToday, isPast, isOutside, isFocusable, marks, occasions, pop, turnMs, onPress, onLongPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { t, digits, listSeparator } = useLanguage();
-  const size = height - MARK_SPACE;
+  // Where the days are close together, the marks are on them, in a color that can be seen there.
+  const isInside = height - size < MARKS;
+  const onTop = isSelected ? colors.onAccent : isPast && !isOutside ? colors.onPrimary : null;
+  const inside = isInside ? onTop : null;
   const popping = useAnimatedStyle(() => ({ transform: [{ scale: pop ? popScale(pop.get() - turnMs) : 1 }] }));
   const count = marks.length === 0 ? t.noEvents : t.events(digits(marks.length), marks.length === 1);
   return (
@@ -53,7 +61,7 @@ export const DayCell = memo(function DayCell({ day, number, name, height, corner
       tabIndex={isFocusable ? 0 : -1}
       onPress={() => onPress(day)}
       onLongPress={onLongPress && (() => onLongPress(day))}
-      style={({ pressed }) => [styles.cell, { height }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.cell, width === undefined ? styles.shared : { width }, { height }, pressed && styles.pressed]}
     >
       <Animated.View style={[styles.content, popping]}>
         <View style={[styles.circle, { width: size, height: size, borderRadius: corner }, isOutside ? styles.outside : isPast ? styles.past : styles.future, isToday && styles.today, isSelected && styles.selected]}>
@@ -61,15 +69,15 @@ export const DayCell = memo(function DayCell({ day, number, name, height, corner
             variant="small"
             maxFontSizeMultiplier={1.2}
             color={isSelected ? 'onAccent' : isOutside ? 'muted' : isPast ? 'onPrimary' : 'text'}
-            style={(isToday || isSelected) && styles.strong}
+            style={[(isToday || isSelected) && styles.strong, size < ROOMY && { fontSize: size * 0.43, lineHeight: size * 0.6 }]}
           >
             {digits(number)}
           </AppText>
         </View>
-        <View style={styles.dots}>
-          {occasions !== '' && <View style={[styles.dot, styles.occasion]} />}
+        <View style={[styles.dots, isInside && [styles.inside, { bottom: size * 0.1 }]]}>
+          {occasions !== '' && <View style={[styles.dot, styles.occasion, inside !== null && { backgroundColor: inside }]} />}
           {marks.slice(0, occasions === '' ? MAX_DOTS : MAX_DOTS - 1).map((color, i) => (
-            <View key={i} style={[styles.dot, { backgroundColor: color ? colors.category[color] : colors.muted }]} />
+            <View key={i} style={[styles.dot, { backgroundColor: inside ?? (color ? colors.category[color] : colors.muted) }]} />
           ))}
         </View>
       </Animated.View>
@@ -78,7 +86,8 @@ export const DayCell = memo(function DayCell({ day, number, name, height, corner
 });
 
 const useStyles = themedStyles((c) => ({
-  cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  shared: { flex: 1 },
+  cell: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   content: { alignItems: 'center' },
   circle: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
   past: { backgroundColor: c.primary },
@@ -89,6 +98,7 @@ const useStyles = themedStyles((c) => ({
   strong: { fontFamily: font.semibold },
   pressed: { opacity: 0.5 },
   dots: { flexDirection: 'row', gap: 3, height: 5, marginTop: 3 },
+  inside: { position: 'absolute', marginTop: 0 },
   occasion: { backgroundColor: c.accentInk },
   dot: { width: 5, height: 5, borderRadius: radius.pill },
 }));

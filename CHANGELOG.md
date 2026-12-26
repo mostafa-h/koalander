@@ -9,7 +9,10 @@
 - Three ways for a day to open, each animated: a bubble that grows from its date, a layer over the calendar, or in place.
 - The days can be circles, squares, or one of three shapes in between.
 - The arrow that folds the month shows only while the chosen day has something in it, or to open a folded month again.
-- Windows, as a trial: the clock on the desktop, switched on under Clock and date in the settings.
+- The space between the days can be set from 0 to 40 pixels, or as much as the screen has room for. Where it leaves too little room, the circles get smaller.
+- Windows, as a trial: the clock and the date on the desktop, in every style, switched on under Clock and date in the settings. The date can show the day's plans.
+- Windows: a title bar in the colors of the app, with buttons of its own to minimize, maximize and close.
+- Each widget can speak English or Persian, whatever the app speaks.
 - Settings are saved at once: only what changed is written, so closing the app right after a choice no longer loses it.
 - 24 sounds for the circles of the calendar, or none, with a page to hear and choose them.
 - The app's colors can be changed: ten palettes of a neutral with one bold accent, and up to twelve of your own. All other shades follow from those two, for light and dark, and stay readable.
@@ -31,7 +34,7 @@
 - Fonts: Aladin (the clock's default), Arizonia, Imperial Script, Bitcount, Abril Fatface and Koalander, a set of digits drawn for this app, plus Persian digits. The day dial also has Inter.
 - The day dial turns by tapping a date, and returns to today by itself. Big number, two calendars and agenda can change the day with a tap on their sides, as an option.
 - An option for the day widget to reach the edge of the screen.
-- Logo and icons, drawn as SVG: a koala holding the ring of the day, with an orange dot for now.
+- Logo and icons, drawn as SVG: a koala on a tree, on orange. The other icon colors use the same drawing.
 - Day agenda with all-day, timed and multi-day events.
 - Create, edit and delete events, with undo, and a warning before losing changes.
 - Suggested start times that avoid events already planned.

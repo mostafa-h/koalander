@@ -411,6 +411,43 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await corner(0.5);
     pass('change the days from circles to squares, remembered after a restart');
 
+    step = 'space between the days';
+    /** Today's circle and the one beside it. */
+    const circles = () =>
+      app.page.getByTestId(/^day-/).evaluateAll((days) => {
+        const [a, b] = days.slice(0, 40).filter((day, i, all) => i > 0 && all[i - 1].getBoundingClientRect().y === day.getBoundingClientRect().y || all[i + 1]?.getBoundingClientRect().y === day.getBoundingClientRect().y).slice(0, 2).map((day) => day.firstElementChild.firstElementChild).map((mark) => ({ x: mark.getBoundingClientRect().x, size: mark.offsetWidth }));
+        return { size: a.size, gap: Math.round(Math.abs(b.x - a.x) - a.size) };
+      });
+    const slider = () => app.page.getByRole('slider', { name: 'Space between the days' });
+    const slide = async (keys) => {
+      await button('Settings').click();
+      await slider().focus();
+      for (const key of keys) await app.page.keyboard.press(key);
+      await closeSettings();
+    };
+    const before = await circles();
+    await slide(['Home']);
+    await waitUntil(async () => (await circles()).gap === 0);
+    const together = await circles();
+    assert.ok(together.size > before.size, 'closer days leave room for larger circles');
+    await slide(['End', 'ArrowLeft']);
+    await waitUntil(async () => (await circles()).gap === 39);
+    assert.ok((await circles()).size < before.size, 'far apart they get smaller');
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    dialog = app.page.getByRole('dialog').last();
+    await waitUntil(async () => (await circles()).gap === 39);
+    await button('Settings').click();
+    await slider().scrollIntoViewIfNeeded();
+    const track = await slider().boundingBox();
+    await app.page.mouse.click(track.x + track.width / 2, track.y + track.height / 2);
+    await app.page.waitForFunction(() => document.querySelector('[role=slider]').getAttribute('aria-valuenow') === '20');
+    await button('Spread them evenly').click();
+    await closeSettings();
+    await waitUntil(async () => (await circles()).gap === before.gap);
+    pass('choose the space between the days, remembered after a restart');
+
     // Only Android has the widgets and leads to their page; it is the same page everywhere.
     step = 'widgets';
     const openWidgets = async (tab) => {
@@ -439,7 +476,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       assert.equal(await group('Font').count(), name === 'Hands' ? 0 : 1);
     }
     await dialog.getByLabel('Color code').nth(1).fill('#08f');
-    const clockLook = [['Font', 'Bitcount'], ['Digits', 'Pink'], ['Size', 'Medium'], ['Background', 'Frost'], ['Background color', 'Black'], ['Calendar system', 'Gregorian']];
+    const clockLook = [['Font', 'Bitcount'], ['Digits', 'Pink'], ['Size', 'Medium'], ['Background', 'Frost'], ['Background color', 'Black'], ['Calendar system', 'Gregorian'], ['Language', 'English']];
     await choose(clockLook);
 
     // Each widget has a calendar of its own, and the app keeps the one it has.
@@ -450,13 +487,19 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await waitUntil(async () => (await drawn()).startsWith(dayIn('persian').padStart(2, '0')));
     await choose([['Calendar system', 'Gregorian']]);
     await waitUntil(async () => (await drawn()).startsWith(dayIn('gregory').padStart(2, '0')));
+    // And a language of its own.
+    await choose([['Language', 'فارسی']]);
+    await waitUntil(async () => /^[۰-۹]{2}/.test(await drawn()));
+    await dialog.getByRole('radio', { name: 'Persian digits' }).waitFor();
+    await choose([['Language', 'As in the app']]);
+    await waitUntil(async () => /^\d{2}/.test(await drawn()));
     for (const name of ['Big number', 'Month', 'Two calendars']) {
       await style(name).click();
       assert.equal(await dialog.getByRole('switch', { name: 'Show events and occasions' }).count(), 1);
     }
     await style('Agenda').click();
     assert.equal(await dialog.getByRole('switch', { name: 'Show events and occasions' }).count(), 0);
-    const dayLook = [['Style', 'Ring'], ['Font', 'Koalander'], ['Size', 'Large'], ['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Calendar system', 'Shamsi']];
+    const dayLook = [['Style', 'Ring'], ['Font', 'Koalander'], ['Size', 'Large'], ['Background', 'Glass'], ['Ring color', 'Orange'], ['Text color', 'Yellow'], ['Calendar system', 'Shamsi'], ['Language', 'فارسی']];
     await choose(dayLook);
     await app.page.waitForTimeout(500);
     await app.stop();
@@ -557,6 +600,19 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.keyboard.press('t');
     pass('hear every sound, silence them, and choose one for the calendar');
 
+    if (name === 'windows') {
+      step = 'title bar';
+      const width = () => app.page.evaluate(() => window.innerWidth);
+      const usual = await width();
+      await button('Maximize').click();
+      await button('Restore size').waitFor();
+      await waitUntil(async () => (await width()) > usual);
+      await button('Restore size').click();
+      await button('Maximize').waitFor();
+      await waitUntil(async () => (await width()) === usual);
+      pass('fill the screen and return from the title bar');
+    }
+
     step = 'phone layout';
     if (name === 'web') {
       const wide = app.page.viewportSize();
@@ -607,8 +663,46 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       await small.getByTestId('desktop-clock').getByText(/^Q\d{4}$/).waitFor();
       await small.waitForFunction(() => document.documentElement.dir === 'rtl');
       assert.equal(await small.getByText('Already open in another tab').count(), 0);
+      await small.goto(`${target.url}/desktop-date`);
+      const date = small.getByTestId('desktop-date');
+      const plan = (title, ends) => ({ title, isOccasion: false, time: '9:30', hour: '9', minute: '30', half: '', ends });
+      const day = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+      await app.page.evaluate((text) => localStorage.setItem('koalander-desktop-plans', text), JSON.stringify({ [day]: [plan('Long over', 1), plan('Still to come', Date.now() + 9e6)] }));
+      for (const dayStyle of ['dial', 'number', 'duo', 'agenda']) {
+        await share({ dayStyle, clockLanguage: 'en', dayLanguage: 'fa', dayCalendar: 'shamsi' });
+        const number = new Intl.DateTimeFormat('fa-u-ca-persian', { day: '2-digit' }).format(new Date());
+        await date.getByText(number, { exact: true }).first().waitFor();
+        await date.getByText('Still to come').waitFor();
+        assert.equal(await date.getByText('Long over').count(), 0);
+      }
+      for (const dayStyle of ['month', 'year']) {
+        await share({ dayStyle });
+        await date.getByText(String(today.getFullYear()), { exact: true }).waitFor();
+      }
       await small.close();
-      pass('the clock for the Windows desktop draws beside an open calendar, and follows its settings');
+      pass('the clock and the date for the Windows desktop draw beside an open calendar, each in its own language');
+
+      step = 'title bar';
+      // A window that is not there yet, to see what would be asked of it.
+      const framed = await app.context.newPage();
+      await framed.addInitScript(() => {
+        window.asked = [];
+        window.__TAURI_INTERNALS__ = { invoke: async (command) => (window.asked.push(command), command.endsWith('is_maximized') && window.isLarge) };
+      });
+      await framed.goto(target.url);
+      await framed.getByText('Already open in another tab').waitFor();
+      for (const name of ['Minimize', 'Maximize', 'Quit Koalander']) await framed.getByRole('button', { name }).click();
+      await framed.evaluate(() => {
+        window.isLarge = true;
+        window.dispatchEvent(new Event('resize'));
+      });
+      await framed.getByRole('button', { name: 'Restore size' }).waitFor();
+      const asked = await framed.evaluate(() => window.asked);
+      for (const action of ['minimize', 'toggle_maximize', 'close']) assert.ok(asked.includes(`plugin:window|${action}`), action);
+      assert.equal(await framed.getByTestId('title-bar').getAttribute('data-tauri-drag-region'), 'deep');
+      await framed.close();
+      assert.equal(await app.page.getByTestId('title-bar').count(), 0);
+      pass('a title bar in the colors of the app, only in a window of its own');
 
       step = 'second tab';
       const second = await app.context.newPage();

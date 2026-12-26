@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import type { Measures } from '@/features/calendar/measures';
 import type { CalendarEvent, Category, DayKey } from '@/types/event';
 import type { DayOccasion } from '@/types/occasion';
 import type { WeekStart } from '@/types/settings';
@@ -20,7 +21,7 @@ interface Props {
   today: DayKey;
   weekStart: WeekStart;
   calendar: CalendarSystem;
-  rowHeight: number;
+  measures: Measures;
   events: Map<DayKey, CalendarEvent[]>;
   categories: Category[];
   occasions: Map<DayKey, DayOccasion[]>;
@@ -31,7 +32,8 @@ interface Props {
 }
 
 /** Swipeable months that fold down to swipeable weeks. */
-export function MonthSection({ isCollapsed, selectedDay, isChosen, today, weekStart, calendar, rowHeight, events, categories, occasions, onSelect, onMoveTo, onShowMonth, onCreateOn }: Props) {
+export function MonthSection({ isCollapsed, selectedDay, isChosen, today, weekStart, calendar, measures, events, categories, occasions, onSelect, onMoveTo, onShowMonth, onCreateOn }: Props) {
+  const rowHeight = measures.row;
   const fullHeight = isCollapsed ? rowHeight : rowHeight * 6;
   const height = useSharedValue(fullHeight);
   useEffect(() => {
@@ -39,12 +41,12 @@ export function MonthSection({ isCollapsed, selectedDay, isChosen, today, weekSt
   }, [fullHeight, height]);
   const clip = useAnimatedStyle(() => ({ height: height.get(), overflow: 'hidden' }));
 
-  const shared = { calendar, selectedDay, isChosen, today, rowHeight, events, categories, occasions, onPressDay: onSelect, onLongPressDay: onCreateOn };
+  const shared = { calendar, selectedDay, isChosen, today, measures, events, categories, occasions, onPressDay: onSelect, onLongPressDay: onCreateOn };
   const week = weekIndexOf(selectedDay, weekStart);
 
   return (
     <View>
-      <WeekdayRow weekStart={weekStart} />
+      <WeekdayRow weekStart={weekStart} column={measures.column} />
       <Animated.View style={clip}>
         {isCollapsed ? (
           <Pager

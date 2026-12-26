@@ -38,6 +38,11 @@ export function LanguageProvider({ preference, children }: PropsWithChildren<{ p
   );
 }
 
+/** Another language for a part of the screen that arranges itself, such as a sample of a widget. */
+export function Speaking({ language, children }: PropsWithChildren<{ language: Language }>) {
+  return <LanguageContext.Provider value={language}>{children}</LanguageContext.Provider>;
+}
+
 /** A view with a fixed layout direction. Browsers take it as an attribute, phones as a style. */
 export function Directed({ isRTL, style, ...props }: ViewProps & { isRTL: boolean }) {
   const direction = isRTL ? 'rtl' : 'ltr';

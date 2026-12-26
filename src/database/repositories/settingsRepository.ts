@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { MOST_OWN, type Scheme } from '@/theme/palettes';
-import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_PLACES, DAY_SHAPES, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SOUNDS, SURFACES, type Settings } from '@/types/settings';
+import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_PLACES, DAY_SHAPES, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SOUNDS, SURFACES, WIDEST_GAP, type Settings } from '@/types/settings';
 import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
@@ -28,6 +28,8 @@ function readSchemes(text: string | undefined): Scheme[] {
     return [];
   }
 }
+
+const readGap = (text: string | undefined): number | null => (text !== undefined && /^\d{1,2}$/.test(text) && Number(text) <= WIDEST_GAP ? Number(text) : null);
 
 export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
   /** What the database holds, or will once the writes on their way are done. */
@@ -63,10 +65,13 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         agendaStyle: AGENDA_STYLES.find((style) => style === stored.get('agendaStyle')) ?? DEFAULT_SETTINGS.agendaStyle,
         dayPlace: DAY_PLACES.find((place) => place === stored.get('dayPlace')) ?? DEFAULT_SETTINGS.dayPlace,
         dayShape: DAY_SHAPES.find((shape) => shape === stored.get('dayShape')) ?? DEFAULT_SETTINGS.dayShape,
+        dayGap: readGap(stored.get('dayGap')),
         alwaysShowDay: stored.get('alwaysShowDay') === 'true',
         clockStyle: CLOCK_STYLES.find((style) => style === stored.get('clockStyle')) ?? DEFAULT_SETTINGS.clockStyle,
         clockCalendar: CALENDARS.find((id) => id === stored.get('clockCalendar')) ?? DEFAULT_SETTINGS.clockCalendar,
         dayCalendar: CALENDARS.find((id) => id === stored.get('dayCalendar')) ?? DEFAULT_SETTINGS.dayCalendar,
+        clockLanguage: LANGUAGES.find((id) => id === stored.get('clockLanguage')) ?? DEFAULT_SETTINGS.clockLanguage,
+        dayLanguage: LANGUAGES.find((id) => id === stored.get('dayLanguage')) ?? DEFAULT_SETTINGS.dayLanguage,
         dayStyle: DAY_STYLES.find((style) => style === stored.get('dayStyle')) ?? DEFAULT_SETTINGS.dayStyle,
         dayPlans: stored.get('dayPlans') === 'true',
         scheme: stored.get('scheme') ?? DEFAULT_SETTINGS.scheme,

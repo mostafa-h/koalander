@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod desktop_clock;
+mod desktop_widgets;
 
 use tauri::{Manager, WindowEvent};
 
@@ -13,7 +13,7 @@ fn main() {
                 let _ = window.set_focus();
             }
         }))
-        .invoke_handler(tauri::generate_handler![desktop_clock::show_desktop_clock])
+        .invoke_handler(tauri::generate_handler![desktop_widgets::show_desktop_widget])
         .on_window_event(|window, event| {
             // Until there is an icon beside the Windows clock, nothing could bring the calendar back.
             if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {

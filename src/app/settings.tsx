@@ -7,6 +7,7 @@ import { AppText } from '@/components/common/AppText';
 import { Button } from '@/components/common/Button';
 import { ModalFrame } from '@/components/common/ModalFrame';
 import { Segmented } from '@/components/common/Segmented';
+import { Slider } from '@/components/common/Slider';
 import { ThemedSwitch } from '@/components/common/ThemedSwitch';
 import { TileField } from '@/components/common/TileField';
 import { DayPlaceSample } from '@/components/events/DayPlaceSample';
@@ -14,11 +15,13 @@ import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
 import { CORNERS } from '@/features/appearance/dayShape';
+import { measureMonth, widestGap } from '@/features/calendar/measures';
+import { useCalendarSpace } from '@/features/calendar/useCalendarSpace';
 import { useCategories } from '@/features/categories/useCategories';
 import { nameIn } from '@/features/occasions/occasionFile';
 import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { hasDesktopClock } from '@/services/desktopClock';
+import { hasDesktop } from '@/services/desktopWidgets';
 import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -84,6 +87,7 @@ export default function SettingsScreen() {
           })}
         </View>
       </Section>
+      <GapSection />
       <Section title={t.agendaStyle}>
         <Segmented label={t.agendaStyle} options={agendaStyles} value={settings.agendaStyle} onChange={(agendaStyle) => updateSettings({ agendaStyle })} />
         <TileField label={t.dayPlace} options={DAY_PLACES.map((value) => ({ value, label: t.dayPlaces[value] }))} value={settings.dayPlace} onChange={(dayPlace) => updateSettings({ dayPlace })} sample={(place, color, accent) => <DayPlaceSample place={place} color={color} accent={accent} />} />
@@ -125,13 +129,13 @@ export default function SettingsScreen() {
         </Pressable>
       </Section>
       {/* Only Android and Windows have the widgets. */}
-      {(Platform.OS === 'android' || hasDesktopClock) && (
+      {(Platform.OS === 'android' || hasDesktop) && (
         <Section title={t.clock}>
           <Pressable accessibilityRole="link" accessibilityLabel={t.openClock} onPress={() => router.push('/clock')} style={styles.row}>
             <View style={styles.dots}>
               {[settings.clockColor, settings.clockDotColor].map((color, index) => <View key={index} style={[styles.dot, styles.edge, { backgroundColor: color }]} />)}
             </View>
-            <AppText style={styles.grow} numberOfLines={1}>{hasDesktopClock ? t.onDesktop : t.clockSummary}</AppText>
+            <AppText style={styles.grow} numberOfLines={1}>{hasDesktop ? t.desktopSummary : t.clockSummary}</AppText>
             <Forward size={18} color={colors.muted} strokeWidth={1.6} />
           </Pressable>
         </Section>
@@ -144,6 +148,33 @@ export default function SettingsScreen() {
       </Section>
       <AppText variant="small" color="muted">Koalander {digits(version)}</AppText>
     </ModalFrame>
+  );
+}
+
+/** The space between the days, with a week that shows it. */
+function GapSection() {
+  const styles = useStyles();
+  const { t, digits } = useLanguage();
+  const { settings, updateSettings } = useApp();
+  const { width, row } = useCalendarSpace();
+  const { dayGap, dayShape } = settings;
+  const usual = measureMonth(width, row, null);
+  const { size, column = width / 7 } = measureMonth(width, row, dayGap);
+  const most = widestGap(width);
+  const gap = Math.max(0, Math.min(most, dayGap ?? Math.round(width / 7 - usual.size)));
+  return (
+    <Section title={t.dayGap}>
+      <View aria-hidden importantForAccessibility="no-hide-descendants" style={styles.week}>
+        {[0, 1, 2, 3, 4, 5, 6].map((day) => <View key={day} style={{ width: size, height: size, marginHorizontal: (column - size) / 2, borderRadius: size * CORNERS[dayShape], backgroundColor: day < 3 ? styles.past.color : day === 3 ? styles.chosen.backgroundColor : styles.sample.backgroundColor }} />)}
+      </View>
+      <View style={styles.switch}>
+        <View style={styles.grow}>
+          <Slider label={t.dayGap} text={t.pixels(digits(gap))} value={gap} max={most} onChange={(next) => updateSettings({ dayGap: next })} />
+        </View>
+        <AppText variant="label" style={styles.amount}>{t.pixels(digits(gap))}</AppText>
+      </View>
+      {dayGap !== null && <Button kind="outline" label={t.spreadDays} onPress={() => updateSettings({ dayGap: null })} />}
+    </Section>
   );
 }
 
@@ -172,5 +203,8 @@ const useStyles = themedStyles((c) => ({
   shape: { minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' },
   sample: { width: SAMPLE, height: SAMPLE, backgroundColor: c.secondary },
   chosen: { backgroundColor: c.accent },
+  past: { color: c.primary },
+  week: { flexDirection: 'row', justifyContent: 'center', overflow: 'hidden' },
+  amount: { minWidth: 52, textAlign: 'center' },
   buttons: { flexDirection: 'row', gap: space.md },
 }));

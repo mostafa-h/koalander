@@ -648,14 +648,19 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
 
     if (name === 'windows') {
       step = 'title bar';
-      const width = () => app.page.evaluate(() => window.innerWidth);
-      const usual = await width();
+      const sizes = () => app.page.evaluate(() => ({ window: [innerWidth, innerHeight], screen: [screen.availWidth, screen.availHeight] }));
+      const usual = await sizes();
+      console.log('at first', JSON.stringify(usual));
+      assert.ok(usual.window.every((length, i) => length < usual.screen[i]), 'the window opens smaller than the screen');
       await button('Maximize').click();
       await button('Restore size').waitFor();
-      await waitUntil(async () => (await width()) > usual);
+      await app.page.waitForTimeout(500);
+      const full = await sizes();
+      console.log('maximized', JSON.stringify(full));
+      assert.ok(full.window.every((length, i) => Math.abs(length - full.screen[i]) <= 4), 'the window fills the screen');
       await button('Restore size').click();
       await button('Maximize').waitFor();
-      await waitUntil(async () => (await width()) === usual);
+      await waitUntil(async () => String((await sizes()).window) === String(usual.window));
       pass('fill the screen and return from the title bar');
     }
 

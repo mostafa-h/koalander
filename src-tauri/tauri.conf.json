@@ -11,7 +11,7 @@
   },
   "app": {
     "windows": [
-      { "title": "Koalander", "width": 1120, "height": 794, "minWidth": 380, "minHeight": 594, "decorations": false },
+      { "title": "Koalander", "width": 1120, "height": 794, "minWidth": 380, "minHeight": 594, "center": true, "preventOverflow": { "width": 32, "height": 32 }, "decorations": false },
       {
         "label": "clock", "create": false, "url": "desktop-clock", "title": "Koalander clock",
         "width": 230, "height": 310, "minWidth": 90, "minHeight": 90,

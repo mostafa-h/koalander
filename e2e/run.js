@@ -510,6 +510,10 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await closeSettings();
 
     step = 'sounds';
+    // The app asks the system about animations when it starts. On Windows this tool attaches later and answers in its
+    // place from then on, so only a page loaded again gives the app and this check the same answer.
+    await app.page.reload();
+    await app.page.getByRole('heading', { name: /^Today,/ }).waitFor();
     await button('Settings').click();
     await app.page.getByLabel('Choose a sound').click();
     const sounds = app.page.getByRole('dialog', { name: 'Sound', exact: true });
@@ -542,7 +546,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel('Choose a sound').getByText('Classic bubble').waitFor();
     await closeSettings();
     await button('Next month').click();
-    // Without animations, as on GitHub's Windows, the days do not pop up, so there is nothing to hear either.
+    // Without animations the days do not pop up, so there is nothing to hear either.
     if (await app.page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       await app.page.waitForTimeout(1000);
       assert.equal((await heard()).length, 49);

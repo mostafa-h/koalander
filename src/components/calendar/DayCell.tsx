@@ -16,6 +16,7 @@ interface Props {
   /** The full date, read aloud. */
   name: string;
   height: number;
+  corner: number;
   isSelected: boolean;
   isToday: boolean;
   isPast: boolean;
@@ -34,9 +35,9 @@ interface Props {
 
 const MAX_DOTS = 3;
 /** Room under each circle for event marks. */
-const MARK_SPACE = 10;
+export const MARK_SPACE = 10;
 
-export const DayCell = memo(function DayCell({ day, number, name, height, isSelected, isToday, isPast, isOutside, isFocusable, marks, occasions, pop, turnMs, onPress, onLongPress }: Props) {
+export const DayCell = memo(function DayCell({ day, number, name, height, corner, isSelected, isToday, isPast, isOutside, isFocusable, marks, occasions, pop, turnMs, onPress, onLongPress }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { t, digits, listSeparator } = useLanguage();
@@ -55,7 +56,7 @@ export const DayCell = memo(function DayCell({ day, number, name, height, isSele
       style={({ pressed }) => [styles.cell, { height }, pressed && styles.pressed]}
     >
       <Animated.View style={[styles.content, popping]}>
-        <View style={[styles.circle, { width: size, height: size }, isOutside ? styles.outside : isPast ? styles.past : styles.future, isToday && styles.today, isSelected && styles.selected]}>
+        <View style={[styles.circle, { width: size, height: size, borderRadius: corner }, isOutside ? styles.outside : isPast ? styles.past : styles.future, isToday && styles.today, isSelected && styles.selected]}>
           <AppText
             variant="small"
             maxFontSizeMultiplier={1.2}
@@ -79,7 +80,7 @@ export const DayCell = memo(function DayCell({ day, number, name, height, isSele
 const useStyles = themedStyles((c) => ({
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { alignItems: 'center' },
-  circle: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
+  circle: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'transparent' },
   past: { backgroundColor: c.primary },
   future: { backgroundColor: c.secondary },
   outside: { borderColor: c.border },

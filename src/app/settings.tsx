@@ -13,6 +13,7 @@ import { DayPlaceSample } from '@/components/events/DayPlaceSample';
 import { useDirectionIcons } from '@/components/common/useDirectionIcons';
 import { useApp } from '@/features/app/AppProvider';
 import { useBackup } from '@/features/backup/useBackup';
+import { CORNERS } from '@/features/appearance/dayShape';
 import { useCategories } from '@/features/categories/useCategories';
 import { nameIn } from '@/features/occasions/occasionFile';
 import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
@@ -21,7 +22,7 @@ import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import { DAY_PLACES, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
+import { DAY_PLACES, DAY_SHAPES, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
 
 import { version } from '../../package.json';
 
@@ -69,6 +70,18 @@ export default function SettingsScreen() {
       </Section>
       <Section title={t.weekStart}>
         <Segmented label={t.weekStart} options={weekStarts} value={settings.weekStart} onChange={(weekStart) => updateSettings({ weekStart })} />
+      </Section>
+      <Section title={t.dayShape}>
+        <View role="radiogroup" aria-label={t.dayShape} style={styles.shapes}>
+          {DAY_SHAPES.map((dayShape) => {
+            const isOn = dayShape === settings.dayShape;
+            return (
+              <Pressable key={dayShape} role="radio" aria-checked={isOn} accessibilityLabel={t.dayShapes[dayShape]} onPress={() => updateSettings({ dayShape })} style={styles.shape}>
+                <View style={[styles.sample, { borderRadius: SAMPLE * CORNERS[dayShape] }, isOn && styles.chosen]} />
+              </Pressable>
+            );
+          })}
+        </View>
       </Section>
       <Section title={t.agendaStyle}>
         <Segmented label={t.agendaStyle} options={agendaStyles} value={settings.agendaStyle} onChange={(agendaStyle) => updateSettings({ agendaStyle })} />
@@ -144,6 +157,8 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
+const SAMPLE = 40;
+
 const useStyles = themedStyles((c) => ({
   section: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH + 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border },
@@ -152,5 +167,9 @@ const useStyles = themedStyles((c) => ({
   dots: { flexDirection: 'row', gap: 4 },
   dot: { width: 9, height: 9, borderRadius: 9 },
   edge: { borderWidth: 1, borderColor: c.muted },
+  shapes: { flexDirection: 'row', justifyContent: 'space-between' },
+  shape: { minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' },
+  sample: { width: SAMPLE, height: SAMPLE, backgroundColor: c.secondary },
+  chosen: { backgroundColor: c.accent },
   buttons: { flexDirection: 'row', gap: space.md },
 }));

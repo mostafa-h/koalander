@@ -360,7 +360,56 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByRole('switch', { name: 'Always show the day' }).click();
     await closeSettings();
     await koala().waitFor({ state: 'detached' });
+    if (name === 'web') {
+      // The arrow that folds the month is there only while the day has something to make room for.
+      const wide = app.page.viewportSize();
+      await app.page.setViewportSize({ width: 390, height: 844 });
+      const fold = button('Show one week');
+      await cell(today).waitFor();
+      assert.equal(await fold.count(), 0);
+      await cell(today).click();
+      await koala().waitFor();
+      await fold.click();
+      await cell(today).click();
+      await koala().waitFor({ state: 'detached' });
+      // The way back stays.
+      await button('Show whole month').click();
+      await fold.waitFor({ state: 'detached' });
+      await app.page.setViewportSize(wide);
+    }
     pass('open a day as a bubble, a layer or in place, only when chosen or always');
+
+    step = 'shape of the days';
+    /** Waits until the corners of today are this part of its height. */
+    const corner = async (part) => {
+      for (let tries = 0; ; tries++) {
+        const [radius, height] = await cell(today).evaluate((day) => {
+          const mark = day.firstElementChild?.firstElementChild;
+          return mark?.isConnected ? [parseFloat(getComputedStyle(mark).borderTopLeftRadius), mark.offsetHeight] : [NaN, 1];
+        });
+        if (Math.abs(radius / height - part) < 0.01) return;
+        assert.ok(tries < 50, `the corners are ${radius} of ${height}, not ${part}`);
+        await app.page.waitForTimeout(100);
+      }
+    };
+    const shape = async (name) => {
+      await button('Settings').click();
+      await app.page.getByRole('radiogroup', { name: 'Shape of the days' }).getByRole('radio', { name, exact: true }).click();
+      await closeSettings();
+    };
+    await corner(0.5);
+    await shape('Round corners');
+    await corner(0.24);
+    await shape('Square');
+    await corner(0);
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    dialog = app.page.getByRole('dialog').last();
+    await corner(0);
+    await shape('Circle');
+    await corner(0.5);
+    pass('change the days from circles to squares, remembered after a restart');
 
     // Only Android has the widgets and leads to their page; it is the same page everywhere.
     step = 'widgets';

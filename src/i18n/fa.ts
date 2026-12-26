@@ -6,6 +6,8 @@ export const fa: Messages = {
   agendaStyle: 'رویدادهای روز',
   bigTimes: 'ساعت‌های درشت',
   hourCircles: 'دایره‌های ساعت',
+  dayShape: 'شکل روزها',
+  dayShapes: { circle: 'دایره', softest: 'گوشه‌های خیلی گرد', soft: 'گوشه‌های گرد', slight: 'گوشه‌های کمی گرد', square: 'مربع' },
   dayPlace: 'باز شدن روز',
   dayPlaces: { bubble: 'حباب', layer: 'لایه', plain: 'در صفحه' },
   alwaysShowDay: 'نمایش همیشگی روز',

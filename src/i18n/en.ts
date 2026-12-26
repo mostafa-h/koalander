@@ -1,4 +1,4 @@
-import type { ClockStyle, DayPlace, DayStyle, Size, Sound } from '@/types/settings';
+import type { ClockStyle, DayPlace, DayShape, DayStyle, Size, Sound } from '@/types/settings';
 
 import type { CategoryColor } from '@/types/event';
 
@@ -11,6 +11,8 @@ export const en = {
   agendaStyle: 'Events of the day',
   bigTimes: 'Big times',
   hourCircles: 'Hours as circles',
+  dayShape: 'Shape of the days',
+  dayShapes: { circle: 'Circle', softest: 'Very round corners', soft: 'Round corners', slight: 'Slightly round corners', square: 'Square' } as Record<DayShape, string>,
   dayPlace: 'How a day opens',
   dayPlaces: { bubble: 'Bubble', layer: 'Layer', plain: 'In place' } as Record<DayPlace, string>,
   alwaysShowDay: 'Always show the day',

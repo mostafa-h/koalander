@@ -7,6 +7,8 @@
 - Main screen for one hand: all buttons along the top edge, the calendar along the bottom, the chosen date on top of it and the day's events in between.
 - Events and occasions stay hidden until a date is tapped, and hide again with a second tap or the back gesture. They can also always be shown.
 - Three ways for a day to open, each animated: a bubble that grows from its date, a layer over the calendar, or in place.
+- The days can be circles, squares, or one of three shapes in between.
+- The arrow that folds the month shows only while the chosen day has something in it, or to open a folded month again.
 - 24 sounds for the circles of the calendar, or none, with a page to hear and choose them.
 - The app's colors can be changed: ten palettes of a neutral with one bold accent, and up to twelve of your own. All other shades follow from those two, for light and dark, and stay readable.
 - Thirteen app icons to choose from on Android, and for the tab in a browser.

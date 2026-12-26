@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { AppText } from '@/components/common/AppText';
 import { ModalFrame } from '@/components/common/ModalFrame';
 import { useApp } from '@/features/app/AppProvider';
+import { useCorner } from '@/features/appearance/dayShape';
 import { popScale, popsLast, rhythmOf } from '@/features/calendar/pops';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { playPops } from '@/services/popSound';
@@ -65,6 +66,8 @@ export default function SoundsScreen() {
   );
 }
 
+const DOT = 23;
+
 /** Pops up like the calendar does, in the same time. */
 function Circles({ count, isStill }: { count: number; isStill: boolean }) {
   const styles = useStyles();
@@ -85,10 +88,11 @@ function Circles({ count, isStill }: { count: number; isStill: boolean }) {
 
 function Circle({ pop, turnMs, offset }: { pop: SharedValue<number>; turnMs: number; offset: number }) {
   const styles = useStyles();
+  const corner = useCorner();
   const popping = useAnimatedStyle(() => ({ transform: [{ scale: popScale(pop.get() - turnMs) }] }));
   return (
     <View style={styles.place}>
-      <Animated.View style={[styles.circle, offset < 0 ? styles.past : offset === 0 ? styles.today : styles.future, popping]} />
+      <Animated.View style={[styles.circle, { borderRadius: corner(DOT) }, offset < 0 ? styles.past : offset === 0 ? styles.today : styles.future, popping]} />
     </View>
   );
 }
@@ -98,7 +102,7 @@ const useStyles = themedStyles((c) => ({
   // As tall as a month also while it shows a week, so that nothing below moves.
   circles: { flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start', width: 7 * 30, height: 6 * 28 + 2 * space.md, paddingVertical: space.md, alignSelf: 'center' },
   place: { width: 30, height: 28, alignItems: 'center', justifyContent: 'center' },
-  circle: { width: 23, height: 23, borderRadius: radius.pill },
+  circle: { width: DOT, height: DOT },
   past: { backgroundColor: c.primary },
   today: { backgroundColor: c.accent },
   future: { backgroundColor: c.secondary },

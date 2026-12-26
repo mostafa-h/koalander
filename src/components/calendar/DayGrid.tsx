@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
+import { useCorner } from '@/features/appearance/dayShape';
 import { rhythmOf } from '@/features/calendar/pops';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import type { CalendarEvent, Category, CategoryColor, DayKey } from '@/types/event';
@@ -8,7 +9,7 @@ import type { DayOccasion } from '@/types/occasion';
 import { isSameMonth } from '@/utils/calendar';
 import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
 
-import { DayCell } from './DayCell';
+import { DayCell, MARK_SPACE } from './DayCell';
 
 interface Props {
   calendar: CalendarSystem;
@@ -33,6 +34,7 @@ const NO_MARKS: (CategoryColor | null)[] = [];
 
 export function DayGrid({ calendar, days, month, selectedDay, isChosen = true, today, rowHeight, events, categories = [], occasions, pop, onPressDay, onLongPressDay }: Props) {
   const language = useLanguage();
+  const corner = useCorner();
   const colorOf = new Map(categories.map((c) => [c.id, c.color]));
   const marksFor = (day: DayKey) => events?.get(day)?.map((e) => (e.categoryId ? (colorOf.get(e.categoryId) ?? null) : null)) ?? NO_MARKS;
   // Tab stops once per grid; arrow keys move between days.
@@ -49,6 +51,7 @@ export function DayGrid({ calendar, days, month, selectedDay, isChosen = true, t
               number={calendar.partsOf(day).day}
               name={formatDay(day, calendar, language, { weekday: 'long' })}
               height={rowHeight}
+              corner={corner(rowHeight - MARK_SPACE)}
               isSelected={isChosen && day === selectedDay}
               isToday={day === today}
               isPast={day < today}

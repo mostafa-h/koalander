@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { useCorner } from '@/features/appearance/dayShape';
 import { dayHours } from '@/features/events/dayHours';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { Directed, useLanguage } from '@/i18n/LanguageProvider';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 import type { CalendarEvent, Category, DayKey } from '@/types/event';
 import { atMinutes } from '@/utils/time';
 import { useMinute } from '@/utils/useMinute';
@@ -18,6 +19,7 @@ const LARGEST = 24;
 /** The hours of a day as circles like those of the calendar: gone, to come, or taken by an event. The list below says the same in words. */
 export function HourStrip({ events, categories, day }: { events: CalendarEvent[]; categories: Category[]; day: DayKey }) {
   const styles = useStyles();
+  const corner = useCorner();
   const { colors } = useTheme();
   const { digits, isRTL } = useLanguage();
   const { hour24 } = usePreferences();
@@ -40,8 +42,8 @@ export function HourStrip({ events, categories, day }: { events: CalendarEvent[]
               const isNow = now >= atMinutes(day, from * 60) && now < atMinutes(day, to * 60);
               const isGone = now >= atMinutes(day, to * 60);
               return (
-                <View key={from} style={{ width: (to - from) * (size + GAP) - GAP, height: size, borderRadius: size, backgroundColor: event ? colorOf(event) : isGone ? colors.primary : colors.secondary }}>
-                  {isNow && <View style={styles.now} />}
+                <View key={from} style={{ width: (to - from) * (size + GAP) - GAP, height: size, borderRadius: corner(size), backgroundColor: event ? colorOf(event) : isGone ? colors.primary : colors.secondary }}>
+                  {isNow && <View style={[styles.now, { borderRadius: corner(size + 8) }]} />}
                 </View>
               );
             })}
@@ -62,6 +64,6 @@ export function HourStrip({ events, categories, day }: { events: CalendarEvent[]
 const useStyles = themedStyles((c) => ({
   strip: { minHeight: 52, paddingVertical: space.sm },
   hours: { flexDirection: 'row', gap: GAP },
-  now: { position: 'absolute', top: -4, bottom: -4, start: -4, end: -4, borderRadius: radius.pill, borderWidth: 2, borderColor: c.accentInk },
+  now: { position: 'absolute', top: -4, bottom: -4, start: -4, end: -4, borderWidth: 2, borderColor: c.accentInk },
   label: { width: 24, textAlign: 'center', marginTop: 5 },
 }));

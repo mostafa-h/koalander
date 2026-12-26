@@ -1,5 +1,5 @@
 # Tries out the clock and the date on a real Windows desktop and prints what happened as JSON. Used by desktop-clock.js.
-param([string]$Name)
+param([string]$Name, [switch]$OnlyList)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
@@ -45,6 +45,9 @@ public static class Win {
   public static string At(int x, int y) { return Describe(WindowAt(x, y)); }
 }
 '@
+
+# The names of the windows that can be seen.
+if ($OnlyList) { [Win]::Order(); exit }
 
 $clock = [Win]::Find('Koalander clock')
 $date = [Win]::Find('Koalander date')

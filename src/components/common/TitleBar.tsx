@@ -48,7 +48,7 @@ function TitleBar() {
       </View>
       <Control label={t.minimize} shape={MINIMIZE} onPress={() => controlWindow('minimize')} />
       <Control label={isMaximized ? t.restoreSize : t.maximize} shape={isMaximized ? RESTORE : MAXIMIZE} onPress={() => controlWindow('toggle_maximize')} />
-      <Control isClose label={t.quit} shape={CLOSE} onPress={() => controlWindow('close')} />
+      <Control isClose label={t.closeWindow} shape={CLOSE} onPress={() => controlWindow('close')} />
     </Directed>
   );
 }

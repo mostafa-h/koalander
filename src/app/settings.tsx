@@ -24,11 +24,12 @@ import { nameIn } from '@/features/occasions/occasionFile';
 import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { hasDesktop } from '@/services/desktopWidgets';
+import { isDesktopApp } from '@/services/desktopWindow';
 import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
 import { space, TOUCH } from '@/theme/tokens';
-import { DAY_PLACES, DAY_SHAPES, GRADIENTS, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
+import { DAY_PLACES, DAY_SHAPES, GRADIENTS, ON_CLOSE, type AgendaStyle, type CalendarId, type LanguageId, type ThemePreference, type WeekStart } from '@/types/settings';
 
 import { version } from '../../package.json';
 
@@ -148,6 +149,11 @@ export default function SettingsScreen() {
             <AppText style={styles.grow} numberOfLines={1}>{hasDesktop ? t.desktopSummary : t.clockSummary}</AppText>
             <Forward size={18} color={colors.muted} strokeWidth={1.6} />
           </Pressable>
+        </Section>
+      )}
+      {isDesktopApp && (
+        <Section title={t.onClose} note={t.onCloseHelp}>
+          <Segmented label={t.onClose} options={ON_CLOSE.map((value) => ({ value, label: t.onCloseChoices[value] }))} value={settings.onClose} onChange={(onClose) => updateSettings({ onClose })} />
         </Section>
       )}
       <Section title={t.backup} note={t.backupHelp}>

@@ -1,3 +1,5 @@
+import type { OnClose } from '@/types/settings';
+
 import type { WindowAction } from './desktopWindow';
 
 declare global {
@@ -10,8 +12,20 @@ export const isDesktopApp: boolean = typeof window !== 'undefined' && window.__T
 
 export const invoke = async (command: string, args?: Record<string, unknown>): Promise<unknown> => window.__TAURI_INTERNALS__?.invoke(command, args);
 
-export function controlWindow(action: WindowAction): void {
-  invoke(`plugin:window|${action}`).catch((error: unknown) => console.error('The window did not obey', error));
+/** Sent by src-tauri/src/closing.rs. */
+const CLOSE = 'koalander-close';
+
+function order(command: string, args?: Record<string, unknown>): void {
+  invoke(command, args).catch((error: unknown) => console.error('The window did not obey', error));
+}
+
+export const controlWindow = (action: WindowAction): void => order(`plugin:window|${action}`);
+export const setOnClose = (choice: OnClose, open: string, quit: string): void => order('set_on_close', { choice, open, quit });
+export const leaveWindow = (quits: boolean): void => order('leave', { quit: quits });
+
+export function followClose(ask: () => void): () => void {
+  window.addEventListener(CLOSE, ask);
+  return () => window.removeEventListener(CLOSE, ask);
 }
 
 export function followMaximized(onChange: (isMaximized: boolean) => void): () => void {

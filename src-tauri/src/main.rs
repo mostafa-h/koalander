@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod closing;
 mod desktop_widgets;
 
 use tauri::{Manager, WindowEvent};
@@ -7,17 +8,18 @@ use tauri::{Manager, WindowEvent};
 fn main() {
     tauri::Builder::default()
         // The database allows one open connection, so a second launch focuses the first window.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
-        }))
-        .invoke_handler(tauri::generate_handler![desktop_widgets::show_desktop_widget])
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| closing::show(app)))
+        .setup(|app| Ok(closing::start(app)?))
+        .invoke_handler(tauri::generate_handler![desktop_widgets::show_desktop_widget, closing::set_on_close, closing::leave])
         .on_window_event(|window, event| {
-            // Until there is an icon beside the Windows clock, nothing could bring the calendar back.
-            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
-                window.app_handle().exit(0);
+            if window.label() != "main" {
+                return;
+            }
+            match event {
+                WindowEvent::CloseRequested { api, .. } => closing::on_close(window.app_handle(), api),
+                // The widgets do not outlive the app.
+                WindowEvent::Destroyed => window.app_handle().exit(0),
+                _ => {}
             }
         })
         .run(tauri::generate_context!())

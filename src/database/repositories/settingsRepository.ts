@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { MOST_OWN, type Scheme } from '@/theme/palettes';
-import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FILLS, DAY_FONTS, DAY_PLACES, DAY_SHAPES, DAY_STYLES, DEFAULT_SETTINGS, SIZES, SOUNDS, SURFACES, WIDEST_GAP, type Settings } from '@/types/settings';
+import { AGENDA_STYLES, APP_ICONS, CLOCK_FONTS, CLOCK_STYLES, DAY_FILLS, DAY_FONTS, DAY_PLACES, DAY_SHAPES, DAY_STYLES, DEFAULT_SETTINGS, ON_CLOSE, SIZES, SOUNDS, SURFACES, WIDEST_GAP, type Settings } from '@/types/settings';
 import { readColor } from '@/utils/color';
 
 import type { SqlDriver } from '../driver';
@@ -78,6 +78,7 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         scheme: stored.get('scheme') ?? DEFAULT_SETTINGS.scheme,
         ownSchemes: readSchemes(stored.get('ownSchemes')),
         appIcon: APP_ICONS.find((id) => id === stored.get('appIcon')) ?? DEFAULT_SETTINGS.appIcon,
+        onClose: ON_CLOSE.find((choice) => choice === stored.get('onClose')) ?? DEFAULT_SETTINGS.onClose,
       };
     },
     async save(settings) {

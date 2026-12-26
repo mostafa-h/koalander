@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { EmptyState, LoadingState } from '@/components/common/States';
+import { CloseQuestion } from '@/components/common/CloseQuestion';
 import { WindowFrame } from '@/components/common/TitleBar';
 import { ToastHost } from '@/components/common/ToastHost';
 import { NewerDatabaseError } from '@/database/migrations';
@@ -26,6 +27,7 @@ import { useOccasionSync } from '@/features/occasions/useOccasionSync';
 import { LanguageProvider, useStrings } from '@/i18n/LanguageProvider';
 import { chooseIcon } from '@/services/appIcon';
 import { hasDesktop } from '@/services/desktopWidgets';
+import { isDesktopApp } from '@/services/desktopWindow';
 import { preparePops } from '@/services/popSound';
 import { findScheme } from '@/theme/palettes';
 import { ThemeProvider, useIsWide, useTheme } from '@/theme/ThemeProvider';
@@ -115,6 +117,7 @@ function Themed() {
           <ToastHost />
         </WindowFrame>
         {hasDesktop && <DesktopWidgets />}
+        {isDesktopApp && <CloseQuestion />}
       </ThemeProvider>
     </LanguageProvider>
   );

@@ -280,6 +280,12 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await button('Settings').click();
     await app.page.getByLabel('Edit occasions').click();
     let dialog = app.page.getByRole('dialog').last();
+    await button('How to make a file').click();
+    const guide = app.page.getByRole('dialog', { name: 'Occasions file' });
+    const sample = JSON.parse(await guide.getByText(/^\{\s+"format"/).textContent());
+    assert.equal(sample.format, 'koalander-occasions');
+    await guide.getByRole('button', { name: 'Close' }).click();
+    await guide.waitFor({ state: 'detached' });
     const choosing = app.page.waitForEvent('filechooser');
     await button('Import file').click();
     await (await choosing).setFiles({ name: 'days.json', mimeType: 'application/json', buffer: Buffer.from(list('Club', 'Club meeting')) });
@@ -303,7 +309,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByText('Team dinner', { exact: true }).waitFor();
     assert.equal(await app.page.getByText('Team lunch', { exact: true }).count(), 0);
     service.close();
-    pass('occasions from a file and a service, updated, and kept when the service fails');
+    pass('a guide to the file, occasions from a file and a service, updated, and kept when the service fails');
 
     step = 'how a day opens';
     const opensAs = async (place) => {

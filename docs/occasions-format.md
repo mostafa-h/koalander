@@ -16,7 +16,18 @@ One JSON format for both ways in: a file the person imports, and an address the 
 }
 ```
 
+The app explains the file to everyone under Settings → Occasions → How to make a file, where the example can be saved too. This page is the full description, also for people who build a service.
+
 A complete example is in [occasions-example.json](occasions-example.json), and a JSON Schema in [occasions.schema.json](occasions.schema.json).
+
+## Making a file
+
+1. Save [occasions-example.json](occasions-example.json), or the one the app offers.
+2. Open it in a plain text editor, such as Notepad. Word processors change the quotation marks and spoil the file.
+3. Replace the occasions with your own. Keep a comma between them, but none after the last.
+4. In the app, open Settings → Occasions → Import file.
+
+If the app says it is not an occasions list, a comma, quotation mark or bracket is usually missing, or `format`, `version` or the list's `name` is. If it names an occasion by its number, that one has a wrong name or date. Nothing is added until the whole file is right. Importing a changed file adds a second list, so remove the old one first.
 
 ## The list
 

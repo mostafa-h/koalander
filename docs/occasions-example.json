@@ -1,11 +1,24 @@
 {
   "format": "koalander-occasions",
   "version": 1,
-  "name": { "en": "Koalander examples", "fa": "نمونه‌های Koalander" },
-  "updateEveryHours": 24,
+  "name": "Family and school",
   "occasions": [
-    { "name": { "en": "Wild Koala Day", "fa": "روز کوالای وحشی" }, "date": "05-03" },
-    { "name": { "en": "First day of school in Iran", "fa": "آغاز سال تحصیلی" }, "calendar": "shamsi", "date": "07-01" },
-    { "name": { "en": "Total solar eclipse", "fa": "خورشیدگرفتگی کامل" }, "date": "2027-08-02" }
+    {
+      "name": "Mina’s birthday",
+      "date": "05-14"
+    },
+    {
+      "name": "School trip",
+      "date": "2027-04-20"
+    },
+    {
+      "name": {
+        "en": "Nowruz",
+        "fa": "نوروز"
+      },
+      "calendar": "shamsi",
+      "date": "01-01",
+      "holiday": true
+    }
   ]
 }

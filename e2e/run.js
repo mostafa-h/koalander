@@ -411,6 +411,46 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await corner(0.5);
     pass('change the days from circles to squares, remembered after a restart');
 
+    step = 'gradient of the days';
+    /** The colors of the shown month, day by day. */
+    const shades = () => app.page.getByTestId(/^day-/).evaluateAll((days) => Object.fromEntries(days.map((day) => [day.dataset.testid.slice(4), getComputedStyle(day.firstElementChild.firstElementChild).backgroundColor])));
+    /** How many colors the days of next month have, which is all to come. */
+    const nextColors = async () => {
+      const next = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+      const month = `${next.getFullYear()}-${pad(next.getMonth() + 1)}`;
+      const found = Object.entries(await shades()).filter(([day]) => day.startsWith(month)).map(([, color]) => color);
+      return [new Set(found).size, found[0]];
+    };
+    const kind = (name) => app.page.getByRole('radio', { name, exact: true });
+    const chooseFill = async (name) => {
+      await button('Settings').click();
+      await kind(name).click();
+    };
+    await waitUntil(async () => (await nextColors())[0] === 1);
+    await chooseFill('Gradient');
+    assert.equal(await kind('Gentle').getAttribute('aria-checked'), 'true');
+    assert.equal(await app.page.getByRole('radiogroup', { name: 'Kind of gradient' }).getByRole('radio').count(), 6);
+    await closeSettings();
+    await waitUntil(async () => (await nextColors())[0] > 10);
+    const gentle = (await nextColors())[1];
+    await chooseFill('Two colors');
+    // Choosing the gradient again keeps its kind.
+    await kind('Gradient').click();
+    assert.equal(await kind('Two colors').getAttribute('aria-checked'), 'true');
+    await closeSettings();
+    await waitUntil(async () => (await nextColors())[1] !== gentle);
+    const two = (await nextColors())[1];
+    await app.page.waitForTimeout(500);
+    await app.stop();
+    await launch();
+    dialog = app.page.getByRole('dialog').last();
+    await waitUntil(async () => (await nextColors())[1] === two);
+    await chooseFill('Solid');
+    assert.equal(await kind('Gentle').count(), 0);
+    await closeSettings();
+    await waitUntil(async () => (await nextColors())[0] === 1);
+    pass('color the days as a gradient, gentle at first, remembered after a restart');
+
     step = 'space between the days';
     /** Today's circle and the one beside it. */
     const circles = () =>

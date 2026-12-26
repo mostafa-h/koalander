@@ -35,7 +35,7 @@
 - Fonts: Aladin (the clock's default), Arizonia, Imperial Script, Bitcount, Abril Fatface and Koalander, a set of digits drawn for this app, plus Persian digits. The day dial also has Inter.
 - The day dial turns by tapping a date, and returns to today by itself. Big number, two calendars and agenda can change the day with a tap on their sides, as an option.
 - An option for the day widget to reach the edge of the screen.
-- Logo and icons, drawn as SVG: a koala on a tree, on orange. The other icon colors use the same drawing.
+- Logo and icons, drawn as SVG: a koala on a tree, on orange. An update always leaves one icon in the Android launcher, and the Windows installer has the koala too. The other icon colors use the same drawing.
 - Day agenda with all-day, timed and multi-day events.
 - Create, edit and delete events, with undo, and a warning before losing changes.
 - Suggested start times that avoid events already planned.

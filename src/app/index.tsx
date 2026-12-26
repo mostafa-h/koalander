@@ -57,6 +57,9 @@ export default function CalendarScreen() {
   const topBar = <TopBar showsToday={selectedDay !== today} onToday={goToToday} onMove={(months) => moveMonth(months, calendar)} onSearch={search} onCreate={() => create()} onSettings={() => router.push('/settings')} />;
   // A layer would hide the calendar for good.
   const isAlways = alwaysShowDay && (dayPlace !== 'layer' || isWide);
+  // Folding makes room for what is in the day, so an empty space has no need for it. A folded month can always be opened again.
+  const isFull = (month.days.get(selectedDay)?.length ?? 0) + (occasions.get(selectedDay)?.length ?? 0) > 0;
+  const canFold = collapsed || (dayPlace !== 'layer' && (isAlways || isChosen) && isFull);
   const column = (fromDayKey(selectedDay).getDay() - weekStart + 7.5) % 7;
   const dayPanel = (
     <DayPanel day={isAlways || isChosen ? selectedDay : null} place={dayPlace} isWide={isWide} from={(isRTL ? 7 - column : column) / 7} onClose={isAlways ? undefined : release}>
@@ -104,9 +107,13 @@ export default function CalendarScreen() {
       <View style={styles.screen}>{dayPlace !== 'layer' && dayPanel}</View>
       {/* Within reach of the thumb: the calendar along the bottom edge, and the chosen date on top of it. */}
       <View style={[styles.side, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={collapsed ? t.showMonth : t.showWeek} aria-expanded={!collapsed} onPress={toggleCollapsed} hitSlop={{ top: 6, bottom: 6 }} style={styles.fold}>
-          {collapsed ? <ChevronUp size={18} color={styles.foldIcon.color} strokeWidth={1.6} /> : <ChevronDown size={18} color={styles.foldIcon.color} strokeWidth={1.6} />}
-        </Pressable>
+        <View style={styles.foldRoom}>
+          {canFold && (
+            <Pressable accessibilityRole="button" accessibilityLabel={collapsed ? t.showMonth : t.showWeek} aria-expanded={!collapsed} onPress={toggleCollapsed} hitSlop={{ top: 6, bottom: 6 }} style={styles.fold}>
+              {collapsed ? <ChevronUp size={18} color={styles.foldIcon.color} strokeWidth={1.6} /> : <ChevronDown size={18} color={styles.foldIcon.color} strokeWidth={1.6} />}
+            </Pressable>
+          )}
+        </View>
         {calendarSection}
       </View>
       {dayPlace === 'layer' && dayPanel}
@@ -119,6 +126,7 @@ const useStyles = themedStyles((c) => ({
   wide: { flexDirection: 'row' },
   side: { paddingHorizontal: space.lg },
   calendarWide: { width: '50%', maxWidth: 540, padding: space.xxl, paddingTop: space.md, borderEndWidth: 1, borderColor: c.border },
-  fold: { height: 28, alignItems: 'center', justifyContent: 'center' },
+  foldRoom: { height: 28 },
+  fold: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   foldIcon: { color: c.muted },
 }));

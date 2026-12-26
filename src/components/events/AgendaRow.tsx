@@ -2,6 +2,7 @@ import { Sun } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { useApp } from '@/features/app/AppProvider';
+import { useCorner } from '@/features/appearance/dayShape';
 import { clockOnDay, spokenEvent, timeOnDay } from '@/features/events/describe';
 import { usePreferences } from '@/features/settings/usePreferences';
 import { Directed, useLanguage } from '@/i18n/LanguageProvider';
@@ -18,9 +19,12 @@ interface Props {
   onPress: () => void;
 }
 
+const DISC = 38;
+
 /** One event of a day, with its start time set large or in a circle, as chosen in the settings. */
 export function AgendaRow({ event, day, category, onPress }: Props) {
   const styles = useStyles();
+  const corner = useCorner();
   const { colors } = useTheme();
   const language = useLanguage();
   const { hour24 } = usePreferences();
@@ -33,7 +37,7 @@ export function AgendaRow({ event, day, category, onPress }: Props) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={spokenEvent(event, day, hour24, language, category?.name)} onPress={onPress} style={({ pressed }) => [styles.row, isBig && styles.bigRow, pressed && styles.pressed]}>
       {!isBig ? (
-        <View style={[styles.disc, { backgroundColor: color }]}>
+        <View style={[styles.disc, { backgroundColor: color, borderRadius: corner(DISC) }]}>
           {clock ? <AppText maxFontSizeMultiplier={1} color="onPrimary" style={styles.discHour}>{clock.hour}</AppText> : <Sun size={19} color={colors.onPrimary} strokeWidth={2} />}
         </View>
       ) : clock ? (
@@ -72,7 +76,7 @@ const useStyles = themedStyles((c) => ({
   hour: { fontFamily: font.heading, fontSize: 52, lineHeight: 56, letterSpacing: -2, includeFontPadding: false },
   rest: { marginStart: 4, paddingTop: 6 },
   minute: { fontFamily: font.heading, fontSize: 18, lineHeight: 20, includeFontPadding: false },
-  disc: { width: 38, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  disc: { width: DISC, height: DISC, alignItems: 'center', justifyContent: 'center' },
   discHour: { fontFamily: font.heading, fontSize: 16, lineHeight: 20, textAlign: 'center', includeFontPadding: false },
   body: { flex: 1, justifyContent: 'center' },
   title: { fontFamily: font.semibold },

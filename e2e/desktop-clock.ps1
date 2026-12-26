@@ -34,7 +34,8 @@ public static class Win {
     EnumWindows((window, data) => { if (IsWindowVisible(window) && Describe(window) == title) { found = window; return false; } return true; }, IntPtr.Zero);
     return found;
   }
-  public static string At(int x, int y) { return Describe(GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2)); }
+  public static IntPtr WindowAt(int x, int y) { return GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2); }
+  public static string At(int x, int y) { return Describe(WindowAt(x, y)); }
 }
 '@
 
@@ -61,6 +62,14 @@ function Press-ShowDesktop {
 }
 
 [void][Win]::ShowWindow($calendar, 6)
+# GitHub's machine has a window of its own in the way.
+for ($i = 0; $i -lt 5; $i++) {
+  Start-Sleep -Milliseconds 500
+  $middle = Get-Middle
+  $other = [Win]::WindowAt($middle[0], $middle[1])
+  if ($other -eq $clock -or [Win]::Describe($other) -eq 'Program Manager') { break }
+  [void][Win]::ShowWindow($other, 6)
+}
 Watch 'desktop'
 
 $before = Get-Place

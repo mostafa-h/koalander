@@ -62,6 +62,14 @@ async function tryClock(start, isFirst) {
     const answer = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'e2e/desktop-clock.ps1', '-Name', start], { encoding: 'utf8', timeout: 90000 });
     if (!isFirst) await tryClosing(app);
     return JSON.parse(answer.trim().split('\n').at(-1));
+  } catch (error) {
+    // Whether the app hangs or the wrong window was watched.
+    console.error('watched:', app.page.url(), 'windows:', seen().join(', '));
+    for (const page of app.context.pages()) {
+      const text = await Promise.race([page.evaluate(() => `${document.readyState}: ${document.body.innerText.slice(0, 300)}`).catch(String), new Promise((resolve) => setTimeout(resolve, 3000, 'no answer'))]);
+      console.error('page', page.url(), JSON.stringify(text));
+    }
+    throw error;
   } finally {
     await app.stop();
   }

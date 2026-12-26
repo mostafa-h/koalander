@@ -1,4 +1,4 @@
-import type { ClockStyle, DayPlace, DayShape, DayStyle, Gradient, Size, Sound } from '@/types/settings';
+import type { ClockStyle, DayPlace, DayShape, DayStyle, Gradient, OnClose, Size, Sound } from '@/types/settings';
 
 import type { CategoryColor } from '@/types/event';
 
@@ -24,7 +24,17 @@ export const en = {
   minimize: 'Minimize',
   maximize: 'Maximize',
   restoreSize: 'Restore size',
+  closeWindow: 'Close window',
+  openApp: 'Open Koalander',
   quit: 'Quit Koalander',
+  closeTitle: 'Close Koalander completely?',
+  closeHelp: 'It can keep running beside the Windows clock instead. The clock and date then stay on your desktop, and a click on the koala there opens the calendar again.',
+  keepRunning: 'Keep running',
+  closeCompletely: 'Close completely',
+  rememberChoice: 'Do this every time',
+  onClose: 'When you close the window',
+  onCloseHelp: 'Koalander can keep running beside the Windows clock, so that the clock and date stay on your desktop.',
+  onCloseChoices: { ask: 'Ask', stay: 'Keep running', quit: 'Close completely' } as Record<OnClose, string>,
   dayPlace: 'How a day opens',
   dayPlaces: { bubble: 'Bubble', layer: 'Layer', plain: 'In place' } as Record<DayPlace, string>,
   alwaysShowDay: 'Always show the day',
@@ -263,7 +273,7 @@ export const en = {
   onDesktop: 'Clock on the desktop',
   dateOnDesktop: 'Date on the desktop',
   desktopSummary: 'Clock and date on the desktop',
-  onDesktopHelp: 'A trial. Drag it anywhere, or pull its edges to resize it. It closes together with the calendar, so minimize that instead.',
+  onDesktopHelp: 'A trial. Drag it anywhere, or pull its edges to resize it. It stays for as long as Koalander runs.',
   clockTab: 'Clock',
   dateTab: 'Date',
   size: 'Size',

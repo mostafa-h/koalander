@@ -746,7 +746,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       });
       await framed.goto(target.url);
       await framed.getByText('Already open in another tab').waitFor();
-      for (const name of ['Minimize', 'Maximize', 'Quit Koalander']) await framed.getByRole('button', { name }).click();
+      for (const name of ['Minimize', 'Maximize', 'Close window']) await framed.getByRole('button', { name }).click();
       await framed.evaluate(() => {
         window.isLarge = true;
         window.dispatchEvent(new Event('resize'));
@@ -778,6 +778,52 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       await second.getByRole('button', { name: 'New event' }).click();
       await second.getByLabel('Title', { exact: true }).waitFor();
       pass('works offline after the first visit');
+
+      step = 'closing the window';
+      await app.context.setOffline(false);
+      await second.addInitScript(() => {
+        window.asked = [];
+        window.__TAURI_INTERNALS__ = { invoke: async (command, args) => void window.asked.push([command, args]) };
+      });
+      await second.goto(target.url);
+      await second.getByRole('heading', { name: /^Today,/ }).waitFor();
+      const calls = (command) => second.evaluate((wanted) => window.asked.filter(([name]) => name === wanted).map(([, args]) => args), command);
+      const last = async (command) => (await calls(command)).at(-1);
+      assert.deepEqual(await last('set_on_close'), { choice: 'ask', open: 'Open Koalander', quit: 'Quit Koalander' });
+      const question = second.getByRole('alertdialog');
+      const closing = async () => {
+        // What the Windows side does.
+        await second.evaluate(() => dispatchEvent(new Event('koalander-close')));
+        await question.waitFor();
+      };
+      await second.getByRole('button', { name: 'Settings' }).click();
+      const settings = second.getByRole('dialog', { name: 'Settings', exact: true });
+      await settings.waitFor();
+      await closing();
+      // Only the question goes, not the page behind it.
+      await second.keyboard.press('Escape');
+      await question.waitFor({ state: 'detached' });
+      assert.equal(await settings.count(), 1);
+      assert.equal((await calls('leave')).length, 0);
+      await closing();
+      await question.getByRole('button', { name: 'Keep running' }).click();
+      await question.waitFor({ state: 'detached' });
+      assert.deepEqual(await calls('leave'), [{ quit: false }]);
+      assert.equal((await last('set_on_close')).choice, 'ask');
+      await closing();
+      await question.getByRole('switch', { name: 'Do this every time' }).click();
+      await question.getByRole('button', { name: 'Close completely' }).click();
+      await second.waitForFunction(() => window.asked.filter(([name]) => name === 'leave').length === 2);
+      assert.deepEqual(await last('leave'), { quit: true });
+      await second.reload();
+      await second.getByRole('heading', { name: /^Today,/ }).waitFor();
+      assert.equal((await last('set_on_close')).choice, 'quit');
+      // The settings are still open.
+      const choices = second.getByRole('radiogroup', { name: 'When you close the window' });
+      assert.equal(await choices.getByRole('radio', { name: 'Close completely' }).getAttribute('aria-checked'), 'true');
+      await choices.getByRole('radio', { name: 'Ask' }).click();
+      await second.waitForFunction(() => window.asked.at(-1)[1]?.choice === 'ask');
+      pass('ask whether closing the window ends the app, and remember the answer');
     }
     await app.stop();
   } catch (error) {

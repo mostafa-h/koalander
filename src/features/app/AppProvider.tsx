@@ -17,7 +17,8 @@ export type PendingState = Exclude<AppState, { status: 'ready' }>;
 interface AppContextValue {
   repositories: Repositories;
   settings: Settings;
-  updateSettings: (change: Partial<Settings>) => void;
+  /** Resolves once the change is kept. Never fails: the person is told instead. */
+  updateSettings: (change: Partial<Settings>) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -54,7 +55,7 @@ export function AppProvider({ fallback, children }: PropsWithChildren<Props>) {
   const updateSettings = (change: Partial<Settings>) => {
     const settings = { ...state.settings, ...change };
     setState({ ...state, settings });
-    state.repositories.settings.save(settings).catch(() => showToast(resolveLanguage(settings.language).t.settingFailed));
+    return state.repositories.settings.save(settings).catch(() => showToast(resolveLanguage(settings.language).t.settingFailed));
   };
 
   return (

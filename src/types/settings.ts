@@ -37,6 +37,9 @@ export const GRADIENTS = ['gentle', 'fade', 'light', 'two', 'accent', 'reverse']
 export type Gradient = (typeof GRADIENTS)[number];
 export const DAY_FILLS = ['solid', ...GRADIENTS] as const;
 export type DayFill = (typeof DAY_FILLS)[number];
+/** What closing the window does on Windows: the app can run on beside the clock there. */
+export const ON_CLOSE = ['ask', 'stay', 'quit'] as const;
+export type OnClose = (typeof ON_CLOSE)[number];
 /** In pixels. */
 export const WIDEST_GAP = 40;
 
@@ -110,6 +113,7 @@ export interface Settings {
   scheme: string;
   ownSchemes: readonly Scheme[];
   appIcon: string;
+  onClose: OnClose;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', dayPlace: 'bubble', alwaysShowDay: false, dayShape: 'circle', dayFill: 'solid', dayGap: null, clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, clockLanguage: null, dayLanguage: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'orange' };
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', weekStart: null, calendar: null, language: null, iranianOccasions: false, internationalOccasions: false, clockFont: null, clockSize: 'largest', clockSurface: 'clear', clockBackground: null, clockColor: '#FAF9E0', clockDotColor: '#95C13D', dayFont: null, daySize: 'medium', daySurface: 'solid', dayBackground: null, dayText: null, dayRing: null, dayToEdge: false, daySwipes: false, popSound: true, sound: 'pop', agendaStyle: 'times', dayPlace: 'bubble', alwaysShowDay: false, dayShape: 'circle', dayFill: 'solid', dayGap: null, clockStyle: 'stacked', clockCalendar: null, dayCalendar: null, clockLanguage: null, dayLanguage: null, dayStyle: 'dial', dayPlans: false, scheme: DEFAULT_SCHEME, ownSchemes: [], appIcon: 'orange', onClose: 'ask' };

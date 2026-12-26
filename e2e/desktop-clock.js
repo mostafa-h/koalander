@@ -1,4 +1,4 @@
-// Tries the clock and the date on a real Windows desktop: dragging it, covering it, and "Show desktop".
+// Tries the clock and the date on a real Windows desktop: dragging it, covering it, "Show desktop", and closing the calendar.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 
@@ -8,6 +8,32 @@ const CLOCK = 'Koalander clock';
 const DATE = 'Koalander date';
 /** Where they should be seen, and where the calendar covers them. Windows need not bring the calendar back by itself. */
 const EXPECTED = { desktop: true, dragged: true, covered: false, 'show-desktop': true, back: false, 'opened-again': false, 'show-desktop-button': true, 'desktop-clicked': true };
+
+const seen = () => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'e2e/desktop-clock.ps1', '-OnlyList'], { encoding: 'utf8', timeout: 60000 }).trim().split(' | ').filter((name) => name.startsWith('Koalander'));
+const until = async (isTrue, problem) => {
+  for (let i = 0; !isTrue(); i++) {
+    if (i === 10) throw new Error(`${problem}: ${seen().join(', ')}`);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+};
+
+/** The calendar goes and comes back while its widgets stay, until the app is really closed. */
+async function tryClosing(app) {
+  const question = app.page.getByRole('alertdialog');
+  const isListed = (name) => seen().some((title) => title.replace(' (minimized)', '') === name);
+  const close = () => app.page.getByTestId('title-bar').locator('..').getByRole('button', { name: 'Close window' }).click();
+  await close();
+  await question.getByRole('button', { name: 'Keep running' }).click();
+  await until(() => !isListed('Koalander'), 'the calendar is still there');
+  if (!isListed(CLOCK) || !isListed(DATE)) throw new Error('The widgets went along with the calendar');
+  app.openAgain();
+  await until(() => isListed('Koalander'), 'the calendar did not come back');
+  await close();
+  await question.getByRole('button', { name: 'Close completely' }).click();
+  await until(() => app.hasEnded(), 'the app did not end');
+  if (seen().length > 0) throw new Error('Something of the app is still there');
+  console.log('PASS close the calendar and keep the widgets, open it again, and close everything');
+}
 
 async function tryClock(start, isFirst) {
   const target = await createTarget('windows');
@@ -34,6 +60,7 @@ async function tryClock(start, isFirst) {
     }
     await app.page.waitForTimeout(1500);
     const answer = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'e2e/desktop-clock.ps1', '-Name', start], { encoding: 'utf8', timeout: 90000 });
+    if (!isFirst) await tryClosing(app);
     return JSON.parse(answer.trim().split('\n').at(-1));
   } finally {
     await app.stop();

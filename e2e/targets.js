@@ -87,8 +87,12 @@ async function windowsTarget() {
       return {
         page,
         context,
+        hasEnded: () => app.exitCode !== null,
+        /** Starts the app a second time, as a person would who does not see it. */
+        openAgain: () => spawn(exe, [], { stdio: 'inherit' }),
         async stop() {
           await browser.close().catch(() => undefined);
+          if (app.exitCode !== null) return;
           // Ends only the process tree started above.
           execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F']);
           await new Promise((resolve) => setTimeout(resolve, 2000));

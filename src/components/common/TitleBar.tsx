@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Directed, useStrings } from '@/i18n/LanguageProvider';
@@ -11,6 +11,9 @@ import { Koala } from './States';
 
 /** Zero where the system draws its own bar. */
 export const TITLE_BAR_HEIGHT = isDesktopApp ? 34 : 0;
+
+/** The plain arrow, as on every title bar, also over the name. */
+const PLAIN = { cursor: 'default', userSelect: 'none' } as unknown as ViewStyle;
 
 const MINIMIZE = 'M0.5 5.5H10.5';
 const MAXIMIZE = 'M0.5 0.5H10.5V10.5H0.5Z';
@@ -39,7 +42,7 @@ function TitleBar() {
     // The buttons stay on the right in every language, as in other programs with a bar like this.
     <Directed isRTL={false} style={styles.bar}>
       {/* Tauri moves the window by this part, and fills the screen on a double click. */}
-      <View testID="title-bar" {...{ dataSet: { tauriDragRegion: 'deep' } }} style={styles.name}>
+      <View testID="title-bar" {...{ dataSet: { tauriDragRegion: 'deep' } }} style={[styles.name, PLAIN]}>
         <Koala size={20} />
         <AppText variant="caption" color="muted">Koalander</AppText>
       </View>
@@ -56,7 +59,7 @@ function Control({ label, shape, isClose = false, onPress }: { label: string; sh
   const [isHovered, setHovered] = useState(false);
   return (
     // Not among the tab stops, like the buttons Windows draws: the keyboard has Alt+F4 and Win with the arrows.
-    <Pressable accessibilityRole="button" accessibilityLabel={label} tabIndex={-1} onPress={onPress} onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)} style={[styles.control, isHovered && (isClose ? styles.close : styles.hovered)]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} tabIndex={-1} onPress={onPress} onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)} style={[styles.control, isHovered && (isClose ? styles.close : styles.hovered), PLAIN]}>
       <Svg width={11} height={11} viewBox="0 0 11 11" fill="none">
         <Path d={shape} stroke={isHovered && isClose ? '#FFFFFF' : colors.text} strokeWidth={1} />
       </Svg>

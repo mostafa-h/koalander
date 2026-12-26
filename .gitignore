@@ -14,3 +14,4 @@ expo-env.d.ts
 /test-results/
 maestro-debug/
 windows-test.json
+/release/

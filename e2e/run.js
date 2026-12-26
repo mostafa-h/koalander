@@ -585,6 +585,21 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     }
 
     if (name === 'web') {
+      step = 'desktop clock';
+      // The page of the small window on the Windows desktop, which must work while the calendar holds the database.
+      const small = await app.context.newPage();
+      await small.setViewportSize({ width: 230, height: 310 });
+      const share = (settings) => app.page.evaluate((text) => localStorage.setItem('koalander-desktop-settings', text), JSON.stringify(settings));
+      await share({ clockFont: 'latin' });
+      await small.goto(`${target.url}/desktop-clock`);
+      await small.getByTestId('desktop-clock').getByText(/^\d{4}$/).waitFor();
+      await share({ clockStyle: 'ring', language: 'fa' });
+      await small.getByTestId('desktop-clock').getByText(/^Q\d{4}$/).waitFor();
+      await small.waitForFunction(() => document.documentElement.dir === 'rtl');
+      assert.equal(await small.getByText('Already open in another tab').count(), 0);
+      await small.close();
+      pass('the clock for the Windows desktop draws beside an open calendar, and follows its settings');
+
       step = 'second tab';
       const second = await app.context.newPage();
       await second.goto(target.url);

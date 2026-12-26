@@ -85,8 +85,11 @@ jobs:
           node e2e/windows-config.js | Out-File -Encoding ascii windows-test.json
           npx tauri build --no-bundle --config windows-test.json
       - run: node e2e/run.js windows
+      - name: Try the clock on the desktop
+        if: ${{ !cancelled() }}
+        run: node e2e/desktop-clock.js
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with: { name: windows-test-results, path: test-results }
 
   android:

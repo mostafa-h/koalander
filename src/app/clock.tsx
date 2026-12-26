@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { ClockDigits } from '@/components/clock/ClockDigits';
@@ -15,6 +16,7 @@ import { TileField } from '@/components/common/TileField';
 import { useApp } from '@/features/app/AppProvider';
 import { CLOCK_RATIO, clockFace, dayFace, dayFontFamily, hasPages, type ClockFace, type DayFace } from '@/features/clock/clockFace';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { hasDesktopClock, isDesktopClockOn, showDesktopClock } from '@/services/desktopClock';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, type CalendarId } from '@/types/settings';
@@ -40,8 +42,14 @@ function ClockTab() {
   const { clockSurface, clockBackground, clockColor, clockDotColor, clockStyle } = settings;
   const faces: ClockFace[] = isRTL ? ['persian', ...CLOCK_FONTS] : [...CLOCK_FONTS];
   const face = clockFace(settings.clockFont, isRTL);
+  const [isOnDesktop, setOnDesktop] = useState(isDesktopClockOn);
+  const showOnDesktop = (isOn: boolean) => {
+    setOnDesktop(isOn);
+    showDesktopClock(isOn);
+  };
   return (
     <>
+      {hasDesktopClock && <SwitchRow label={t.onDesktop} help={t.onDesktopHelp} value={isOnDesktop} onChange={showOnDesktop} />}
       <TileField
         label={t.style}
         options={CLOCK_STYLES.map((value) => ({ value, label: t.clockStyles[value] }))}

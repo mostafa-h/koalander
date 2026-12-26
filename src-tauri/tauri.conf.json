@@ -10,7 +10,15 @@
     "beforeBuildCommand": "npm run build:web"
   },
   "app": {
-    "windows": [{ "title": "Koalander", "width": 1120, "height": 760, "minWidth": 380, "minHeight": 560 }],
+    "windows": [
+      { "title": "Koalander", "width": 1120, "height": 760, "minWidth": 380, "minHeight": 560 },
+      {
+        "label": "clock", "create": false, "url": "desktop-clock", "title": "Koalander clock",
+        "width": 230, "height": 310, "minWidth": 90, "minHeight": 90,
+        "transparent": true, "decorations": false, "shadow": false, "skipTaskbar": true,
+        "focus": false, "focusable": false, "maximizable": false, "minimizable": false
+      }
+    ],
     "security": {
       "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https: http://localhost:* http://127.0.0.1:*",
       "dangerousDisableAssetCspModification": ["style-src"]

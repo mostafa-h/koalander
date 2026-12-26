@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::Manager;
+mod desktop_clock;
+
+use tauri::{Manager, WindowEvent};
 
 fn main() {
     tauri::Builder::default()
@@ -11,6 +13,13 @@ fn main() {
                 let _ = window.set_focus();
             }
         }))
+        .invoke_handler(tauri::generate_handler![desktop_clock::show_desktop_clock])
+        .on_window_event(|window, event| {
+            // Until there is an icon beside the Windows clock, nothing could bring the calendar back.
+            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+        })
         .run(tauri::generate_context!())
         .expect("failed to start Koalander");
 }

@@ -62,11 +62,11 @@ function diagnoseWindows() {
   );
 }
 
-async function windowsTarget() {
+async function windowsTarget({ env } = {}) {
   const exe = path.join(root, 'src-tauri', 'target', 'release', 'koalander.exe');
   return {
     async start() {
-      const app = spawn(exe, [], { stdio: 'inherit' });
+      const app = spawn(exe, [], { stdio: 'inherit', env: { ...process.env, ...env } });
       let browser;
       for (let attempt = 0; !browser; attempt++) {
         try {
@@ -82,7 +82,8 @@ async function windowsTarget() {
         }
       }
       const context = browser.contexts()[0];
-      const page = context.pages()[0] ?? (await context.waitForEvent('page'));
+      // The clock on the desktop is a page too.
+      const page = context.pages().find((p) => !p.url().includes('desktop-clock')) ?? (await context.waitForEvent('page'));
       return {
         page,
         context,
@@ -98,4 +99,4 @@ async function windowsTarget() {
   };
 }
 
-module.exports = { createTarget: (name, options) => (name === 'windows' ? windowsTarget() : webTarget(options)) };
+module.exports = { createTarget: (name, options) => (name === 'windows' ? windowsTarget(options) : webTarget(options)) };

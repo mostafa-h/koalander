@@ -201,6 +201,8 @@ export const fa: Messages = {
   backgroundColor: 'رنگ پس‌زمینه',
   textColor: 'رنگ نوشته',
   ringColor: 'رنگ حلقه',
+  onDesktop: 'ساعت روی دسکتاپ',
+  onDesktopHelp: 'آزمایشی. آن را به هر جا بکشید، یا با کشیدن لبه‌ها اندازه‌اش را تغییر دهید. با بستن تقویم بسته می‌شود؛ به جای بستن، تقویم را کوچک کنید.',
   clockTab: 'ساعت',
   dateTab: 'تاریخ',
   size: 'اندازه',

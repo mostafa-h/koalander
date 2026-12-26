@@ -209,6 +209,8 @@ export const en = {
   backgroundColor: 'Background color',
   textColor: 'Text color',
   ringColor: 'Ring color',
+  onDesktop: 'Clock on the desktop',
+  onDesktopHelp: 'A trial. Drag it anywhere, or pull its edges to resize it. It closes together with the calendar, so minimize that instead.',
   clockTab: 'Clock',
   dateTab: 'Date',
   size: 'Size',

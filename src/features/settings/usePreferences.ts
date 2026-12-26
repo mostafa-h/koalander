@@ -1,4 +1,4 @@
-import { useApp } from '@/features/app/AppProvider';
+import { useSettings } from '@/features/app/AppProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useDeviceLocale } from '@/services/deviceLocale';
 import type { CalendarId, WeekStart } from '@/types/settings';
@@ -12,7 +12,7 @@ export interface Preferences {
 
 /** The clock, week start and calendar to use, after applying the person's own choices. A widget may have a calendar of its own. */
 export function usePreferences(own: CalendarId | null = null): Preferences {
-  const { settings } = useApp();
+  const settings = useSettings();
   const device = useDeviceLocale();
   const language = useLanguage();
   const calendar = calendarSystems[own ?? settings.calendar ?? (language.id === 'fa' ? 'shamsi' : device.calendar)];

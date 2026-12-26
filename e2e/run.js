@@ -714,6 +714,9 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       await small.getByTestId('desktop-clock').getByText(/^Q\d{4}$/).waitFor();
       await small.waitForFunction(() => document.documentElement.dir === 'rtl');
       assert.equal(await small.getByText('Already open in another tab').count(), 0);
+      /** What the mouse looks like over everything in the widget. */
+      const cursors = (widget) => widget.evaluate((card) => [...new Set([card, ...card.querySelectorAll('*')].map((part) => `${getComputedStyle(part).cursor} ${getComputedStyle(part).userSelect}`))]);
+      assert.deepEqual(await cursors(small.getByTestId('desktop-clock')), ['grab none']);
       await small.goto(`${target.url}/desktop-date`);
       const date = small.getByTestId('desktop-date');
       const plan = (title, ends) => ({ title, isOccasion: false, time: '9:30', hour: '9', minute: '30', half: '', ends });
@@ -730,6 +733,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
         await share({ dayStyle });
         await date.getByText(String(today.getFullYear()), { exact: true }).waitFor();
       }
+      assert.deepEqual(await cursors(date), ['grab none']);
       await small.close();
       pass('the clock and the date for the Windows desktop draw beside an open calendar, each in its own language');
 
@@ -751,6 +755,7 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
       const asked = await framed.evaluate(() => window.asked);
       for (const action of ['minimize', 'toggle_maximize', 'close']) assert.ok(asked.includes(`plugin:window|${action}`), action);
       assert.equal(await framed.getByTestId('title-bar').getAttribute('data-tauri-drag-region'), 'deep');
+      assert.deepEqual(await framed.getByTestId('title-bar').evaluate((bar) => [...new Set([bar, ...bar.querySelectorAll('*')].map((part) => getComputedStyle(part).cursor))]), ['default']);
       await framed.close();
       assert.equal(await app.page.getByTestId('title-bar').count(), 0);
       pass('a title bar in the colors of the app, only in a window of its own');

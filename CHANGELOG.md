@@ -10,6 +10,7 @@
 - The days can be circles, squares, or one of three shapes in between.
 - The arrow that folds the month shows only while the chosen day has something in it, or to open a folded month again.
 - Windows, as a trial: the clock on the desktop, switched on under Clock and date in the settings.
+- Settings are saved at once: only what changed is written, so closing the app right after a choice no longer loses it.
 - 24 sounds for the circles of the calendar, or none, with a page to hear and choose them.
 - The app's colors can be changed: ten palettes of a neutral with one bold accent, and up to twelve of your own. All other shades follow from those two, for light and dark, and stay readable.
 - Thirteen app icons to choose from on Android, and for the tab in a browser.

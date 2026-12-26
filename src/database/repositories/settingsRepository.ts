@@ -30,10 +30,13 @@ function readSchemes(text: string | undefined): Scheme[] {
 }
 
 export function createSettingsRepository(driver: SqlDriver): SettingsRepository {
+  /** What the database holds, or will once the writes on their way are done. */
+  let written = new Map<string, string>();
   return {
     async load() {
       const rows = await driver.all<{ key: string; value: string }>('SELECT key, value FROM settings');
       const stored = new Map(rows.map((row) => [row.key, row.value]));
+      written = new Map(stored);
       return {
         theme: THEMES.find((theme) => theme === stored.get('theme')) ?? DEFAULT_SETTINGS.theme,
         weekStart: WEEK_STARTS.find((day) => String(day) === stored.get('weekStart')) ?? DEFAULT_SETTINGS.weekStart,
@@ -71,12 +74,20 @@ export function createSettingsRepository(driver: SqlDriver): SettingsRepository 
         appIcon: APP_ICONS.find((id) => id === stored.get('appIcon')) ?? DEFAULT_SETTINGS.appIcon,
       };
     },
-    save(settings) {
-      return driver.transaction(async (tx) => {
-        for (const [key, value] of Object.entries(settings)) {
-          await tx.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)]);
-        }
-      });
+    async save(settings) {
+      const changed = Object.entries(settings)
+        .map(([key, value]) => [key, typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)] as const)
+        .filter(([key, value]) => written.get(key) !== value);
+      if (changed.length === 0) return;
+      for (const [key, value] of changed) written.set(key, value);
+      try {
+        // One statement, so that an app closed right after a choice has kept it.
+        await driver.run(`INSERT INTO settings (key, value) VALUES ${changed.map(() => '(?, ?)').join(', ')} ON CONFLICT(key) DO UPDATE SET value = excluded.value`, changed.flat());
+      } catch (error) {
+        // Written again with the next change.
+        for (const [key] of changed) written.delete(key);
+        throw error;
+      }
     },
   };
 }

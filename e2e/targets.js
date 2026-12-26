@@ -62,6 +62,16 @@ function diagnoseWindows() {
   );
 }
 
+/** The widgets on the desktop are pages too, in any order, and have no address until they begin to load. */
+async function findCalendar(context) {
+  for (let i = 0; i < 100; i++) {
+    const page = context.pages().find((p) => p.url().startsWith('http') && !p.url().includes('/desktop-'));
+    if (page) return page;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  throw new Error(`There is no calendar among: ${context.pages().map((p) => p.url()).join(', ')}`);
+}
+
 async function windowsTarget() {
   const exe = path.join(root, 'src-tauri', 'target', 'release', 'koalander.exe');
   return {
@@ -82,8 +92,7 @@ async function windowsTarget() {
         }
       }
       const context = browser.contexts()[0];
-      // The widgets on the desktop are pages too.
-      const page = context.pages().find((p) => !p.url().includes('/desktop-')) ?? (await context.waitForEvent('page'));
+      const page = await findCalendar(context);
       return {
         page,
         context,
@@ -103,4 +112,4 @@ async function windowsTarget() {
   };
 }
 
-module.exports = { createTarget: (name, options) => (name === 'windows' ? windowsTarget() : webTarget(options)) };
+module.exports = { findCalendar, createTarget: (name, options) => (name === 'windows' ? windowsTarget() : webTarget(options)) };

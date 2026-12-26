@@ -82,8 +82,8 @@ async function windowsTarget() {
         }
       }
       const context = browser.contexts()[0];
-      // The clock on the desktop is a page too.
-      const page = context.pages().find((p) => !p.url().includes('desktop-clock')) ?? (await context.waitForEvent('page'));
+      // The widgets on the desktop are pages too.
+      const page = context.pages().find((p) => !p.url().includes('/desktop-')) ?? (await context.waitForEvent('page'));
       return {
         page,
         context,

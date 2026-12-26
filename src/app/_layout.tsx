@@ -16,14 +16,16 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { EmptyState, LoadingState } from '@/components/common/States';
+import { WindowFrame } from '@/components/common/TitleBar';
 import { ToastHost } from '@/components/common/ToastHost';
 import { NewerDatabaseError } from '@/database/migrations';
 import { AppProvider, useApp, type PendingState } from '@/features/app/AppProvider';
-import { useDesktopClock } from '@/features/clock/useDesktopClock';
+import { DesktopWidgets } from '@/features/clock/DesktopWidgets';
 import { useHomeWidgets } from '@/features/clock/useHomeWidgets';
 import { useOccasionSync } from '@/features/occasions/useOccasionSync';
 import { LanguageProvider, useStrings } from '@/i18n/LanguageProvider';
 import { chooseIcon } from '@/services/appIcon';
+import { hasDesktop } from '@/services/desktopWidgets';
 import { preparePops } from '@/services/popSound';
 import { findScheme } from '@/theme/palettes';
 import { ThemeProvider, useIsWide, useTheme } from '@/theme/ThemeProvider';
@@ -53,7 +55,7 @@ const FONT_WAIT_MS = 4000;
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, clock_aladin, clock_arizonia, clock_bitcount, clock_imperial, clock_koalander, clock_latin, clock_marks, clock_persian, dial_abril, dial_aladin, dial_arizonia, dial_bitcount, dial_imperial, dial_koalander, dial_latin });
-  const isDesktopClock = usePathname() === '/desktop-clock';
+  const isDesktopWidget = usePathname().startsWith('/desktop-');
   const [waited, setWaited] = useState(false);
   // Plain system letters are better than an app that never opens.
   const ready = fontsLoaded || fontError !== null || waited;
@@ -68,7 +70,7 @@ export default function RootLayout() {
   }, [ready]);
 
   if (!ready) return null;
-  if (isDesktopClock) return <Slot />;
+  if (isDesktopWidget) return <Slot />;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -76,7 +78,9 @@ export default function RootLayout() {
           fallback={(state) => (
             <LanguageProvider preference={null}>
               <ThemeProvider preference="system">
-                <Opening state={state} />
+                <WindowFrame>
+                  <Opening state={state} />
+                </WindowFrame>
               </ThemeProvider>
             </LanguageProvider>
           )}
@@ -106,8 +110,11 @@ function Themed() {
   return (
     <LanguageProvider preference={settings.language}>
       <ThemeProvider preference={settings.theme} scheme={findScheme(settings.scheme, settings.ownSchemes)}>
-        <Navigation />
-        <ToastHost />
+        <WindowFrame>
+          <Navigation />
+          <ToastHost />
+        </WindowFrame>
+        {hasDesktop && <DesktopWidgets />}
       </ThemeProvider>
     </LanguageProvider>
   );
@@ -118,7 +125,6 @@ function Navigation() {
   const isWide = useIsWide();
   const { appIcon, popSound, sound } = useApp().settings;
   useHomeWidgets();
-  useDesktopClock();
   useOccasionSync();
   const base = isDark ? DarkTheme : DefaultTheme;
 

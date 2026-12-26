@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { useCorner } from '@/features/appearance/dayShape';
+import type { Measures } from '@/features/calendar/measures';
 import { rhythmOf } from '@/features/calendar/pops';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import type { CalendarEvent, Category, CategoryColor, DayKey } from '@/types/event';
@@ -9,7 +10,7 @@ import type { DayOccasion } from '@/types/occasion';
 import { isSameMonth } from '@/utils/calendar';
 import { formatDay, type CalendarSystem } from '@/utils/calendarSystem';
 
-import { DayCell, MARK_SPACE } from './DayCell';
+import { DayCell } from './DayCell';
 
 interface Props {
   calendar: CalendarSystem;
@@ -20,7 +21,7 @@ interface Props {
   /** Whether it is marked. */
   isChosen?: boolean;
   today: DayKey;
-  rowHeight: number;
+  measures: Measures;
   events?: Map<DayKey, CalendarEvent[]>;
   categories?: Category[];
   occasions?: Map<DayKey, DayOccasion[]>;
@@ -32,7 +33,7 @@ interface Props {
 
 const NO_MARKS: (CategoryColor | null)[] = [];
 
-export function DayGrid({ calendar, days, month, selectedDay, isChosen = true, today, rowHeight, events, categories = [], occasions, pop, onPressDay, onLongPressDay }: Props) {
+export function DayGrid({ calendar, days, month, selectedDay, isChosen = true, today, measures, events, categories = [], occasions, pop, onPressDay, onLongPressDay }: Props) {
   const language = useLanguage();
   const corner = useCorner();
   const colorOf = new Map(categories.map((c) => [c.id, c.color]));
@@ -43,15 +44,17 @@ export function DayGrid({ calendar, days, month, selectedDay, isChosen = true, t
   return (
     <View>
       {Array.from({ length: days.length / 7 }, (_, row) => (
-        <View key={row} style={{ flexDirection: 'row' }}>
+        <View key={row} style={{ flexDirection: 'row', justifyContent: 'center' }}>
           {days.slice(row * 7, row * 7 + 7).map((day, column) => (
             <DayCell
               key={day}
               day={day}
               number={calendar.partsOf(day).day}
               name={formatDay(day, calendar, language, { weekday: 'long' })}
-              height={rowHeight}
-              corner={corner(rowHeight - MARK_SPACE)}
+              size={measures.size}
+              height={measures.row}
+              width={measures.column}
+              corner={corner(measures.size)}
               isSelected={isChosen && day === selectedDay}
               isToday={day === today}
               isPast={day < today}

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { useApp } from '@/features/app/AppProvider';
 import { usePreferences } from '@/features/settings/usePreferences';
-import { useLanguage } from '@/i18n/LanguageProvider';
+import { resolveLanguage } from '@/i18n/LanguageProvider';
 import { configureWidgets, type WidgetConfig } from '@/services/homeWidgets';
 import { accentOnCard, findScheme } from '@/theme/palettes';
 
@@ -15,8 +15,10 @@ export function useHomeWidgets(): void {
   const { settings } = useApp();
   const clock = usePreferences(settings.clockCalendar);
   const { calendar, weekStart } = usePreferences(settings.dayCalendar);
-  const { id, isRTL, months, weekdays, narrowWeekdays, t } = useLanguage();
-  const plans = useWidgetPlans();
+  const clockLanguage = resolveLanguage(settings.clockLanguage ?? settings.language);
+  const language = resolveLanguage(settings.dayLanguage ?? settings.language);
+  const { id, isRTL, months, weekdays, narrowWeekdays, t } = language;
+  const plans = useWidgetPlans(language);
   const config: WidgetConfig | null = plans && {
     calendar: calendar.id,
     clockCalendar: clock.calendar.id,
@@ -25,7 +27,7 @@ export function useHomeWidgets(): void {
     months: months[calendar.id],
     weekdays,
     today: t.today,
-    clockFace: clockFace(settings.clockFont, isRTL),
+    clockFace: clockFace(settings.clockFont, clockLanguage.isRTL),
     clockSize: CLOCK_SCALE[settings.clockSize],
     clockSurface: settings.clockSurface,
     clockBackground: clockCard(settings.clockSurface, settings.clockBackground, settings.clockColor),
@@ -33,6 +35,7 @@ export function useHomeWidgets(): void {
     dotColor: settings.clockDotColor,
     clockStyle: settings.clockStyle,
     words: { narrowWeekdays, otherMonths: months[calendar.id === 'shamsi' ? 'gregorian' : 'shamsi'], weekStart, nothingPlanned: t.nothingPlanned, allDone: t.allDone, more: t.more, daysLeft: t.daysLeft },
+    clockWords: { language: clockLanguage.id, months: clockLanguage.months[clock.calendar.id], weekdays: clockLanguage.weekdays, narrowWeekdays: clockLanguage.narrowWeekdays },
     plans,
     day: {
       style: settings.dayStyle,

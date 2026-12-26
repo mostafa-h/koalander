@@ -4,7 +4,7 @@ import { useApp } from '@/features/app/AppProvider';
 import { useEventsByDay } from '@/features/events/useEvents';
 import { useOccasionsByDay } from '@/features/occasions/useOccasions';
 import { usePreferences } from '@/features/settings/usePreferences';
-import { useLanguage } from '@/i18n/LanguageProvider';
+import type { Language } from '@/i18n/language';
 import type { DayKey } from '@/types/event';
 import type { Settings } from '@/types/settings';
 import { useToday } from '@/utils/useToday';
@@ -17,13 +17,12 @@ const NONE: Record<DayKey, WidgetPlan[]> = {};
 export const showsPlans = ({ dayStyle, dayPlans }: Settings): boolean => dayStyle === 'agenda' || (dayPlans && dayStyle !== 'year');
 
 /** What the date widget may show, or null until it is known. */
-export function useWidgetPlans(): Record<DayKey, WidgetPlan[]> | null {
+export function useWidgetPlans(language: Language): Record<DayKey, WidgetPlan[]> | null {
   const { settings } = useApp();
-  const language = useLanguage();
   const { hour24 } = usePreferences();
   const { from, to } = planRange(useToday());
   const { data } = useEventsByDay(from, to);
-  const occasions = useOccasionsByDay(from, to);
+  const occasions = useOccasionsByDay(from, to, language);
   const isShown = showsPlans(settings);
   return useMemo(() => {
     if (!isShown) return NONE;

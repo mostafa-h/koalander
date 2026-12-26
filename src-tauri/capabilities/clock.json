@@ -1,1 +1,0 @@
-{ "identifier": "clock", "description": "The clock on the desktop, which can be dragged", "windows": ["clock"], "permissions": ["core:window:allow-start-dragging"] }

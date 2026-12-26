@@ -11,10 +11,16 @@
   },
   "app": {
     "windows": [
-      { "title": "Koalander", "width": 1120, "height": 760, "minWidth": 380, "minHeight": 560 },
+      { "title": "Koalander", "width": 1120, "height": 794, "minWidth": 380, "minHeight": 594, "decorations": false },
       {
         "label": "clock", "create": false, "url": "desktop-clock", "title": "Koalander clock",
         "width": 230, "height": 310, "minWidth": 90, "minHeight": 90,
+        "transparent": true, "decorations": false, "shadow": false, "skipTaskbar": true,
+        "focus": false, "focusable": false, "maximizable": false, "minimizable": false
+      },
+      {
+        "label": "date", "create": false, "url": "desktop-date", "title": "Koalander date",
+        "width": 320, "height": 300, "minWidth": 90, "minHeight": 90,
         "transparent": true, "decorations": false, "shadow": false, "skipTaskbar": true,
         "focus": false, "focusable": false, "maximizable": false, "minimizable": false
       }

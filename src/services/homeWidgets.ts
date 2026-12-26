@@ -6,6 +6,8 @@ export interface WidgetConfig {
   calendar: string;
   clockCalendar: string;
   clockWeekStart: number;
+  /** The clock may speak another language than the date, which the rest of the words belong to. */
+  clockWords: { language: string; months: readonly string[]; weekdays: readonly string[]; narrowWeekdays: readonly string[] };
   language: string;
   months: readonly string[];
   weekdays: readonly string[];

@@ -1,15 +1,15 @@
 [
-  {"id": "moss", "back": "#53634A", "ring": "#A9BC9A", "nose": "#F4653B", "now": "#F4653B"},
-  {"id": "light", "back": "#E8E5E0", "ring": "#A5A29D", "nose": "#F4653B", "now": "#F4653B"},
-  {"id": "dark", "back": "#1F1F1E", "ring": "#74726F", "nose": "#F4653B", "now": "#F4653B"},
-  {"id": "orange", "back": "#F4653B", "ring": "#FABAA7", "nose": "#F4653B", "now": "#FFFFFF"},
-  {"id": "blaze", "back": "#FF4F00", "ring": "#FFB08C", "nose": "#FF4F00", "now": "#FFFFFF"},
-  {"id": "cobalt", "back": "#2450FF", "ring": "#9CB0FF", "nose": "#2450FF", "now": "#FFFFFF"},
-  {"id": "lime", "back": "#B5E000", "ring": "#DEF18C", "nose": "#B5E000", "now": "#FFFFFF"},
-  {"id": "red", "back": "#E4002B", "ring": "#F38CA0", "nose": "#E4002B", "now": "#FFFFFF"},
-  {"id": "violet", "back": "#7A3CFF", "ring": "#C3A7FF", "nose": "#7A3CFF", "now": "#FFFFFF"},
-  {"id": "emerald", "back": "#00A36C", "ring": "#8CD6BD", "nose": "#00A36C", "now": "#FFFFFF"},
-  {"id": "pink", "back": "#FF2E7E", "ring": "#FFA1C5", "nose": "#FF2E7E", "now": "#FFFFFF"},
-  {"id": "yellow", "back": "#FFC400", "ring": "#FFE48C", "nose": "#FFC400", "now": "#FFFFFF"},
-  {"id": "sky", "back": "#00B5D8", "ring": "#8CDEED", "nose": "#00B5D8", "now": "#FFFFFF"}
+  {"id": "orange", "back": "#F4653B"},
+  {"id": "sage", "back": "#53634A"},
+  {"id": "light", "back": "#E8E5E0"},
+  {"id": "dark", "back": "#1F1F1E", "tree": "#8F8C87"},
+  {"id": "blaze", "back": "#FF4F00"},
+  {"id": "cobalt", "back": "#2450FF"},
+  {"id": "lime", "back": "#B5E000"},
+  {"id": "red", "back": "#E4002B"},
+  {"id": "violet", "back": "#7A3CFF"},
+  {"id": "emerald", "back": "#00A36C"},
+  {"id": "pink", "back": "#FF2E7E"},
+  {"id": "yellow", "back": "#FFC400"},
+  {"id": "sky", "back": "#00B5D8"}
 ]

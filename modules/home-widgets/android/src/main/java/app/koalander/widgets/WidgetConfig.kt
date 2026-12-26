@@ -51,7 +51,13 @@ class WidgetConfig(
   val clockWeekStart: Int = words.weekStart,
   /** What is planned, by day: only what the person chose to show on the home screen. */
   private val plans: Map<String, List<Plan>> = emptyMap(),
+  clockWords: ClockWords? = null,
 ) {
+  /** The names the clock shows, which may be in another language than those of the date. */
+  class ClockWords(val isPersian: Boolean, val months: List<String>, val weekdays: List<String>, val narrowWeekdays: List<String>) {
+    fun number(value: Int) = localized(value.toString(), isPersian)
+  }
+
   /** Words and names that only some styles need. */
   class Words(
     val narrowWeekdays: List<String> = listOf("S", "M", "T", "W", "T", "F", "S"),
@@ -103,7 +109,7 @@ class WidgetConfig(
   fun describeWithPlans(day: Calendar): String = (listOf(describe(day)) + plansOf(day).map { listOf(it.title, it.time).filter(String::isNotEmpty).joinToString(" ") }).joinToString(", ")
 
   fun dateOf(day: Calendar) = dateIn(day, isShamsi)
-  val clockMonths get() = if (clockIsShamsi == isShamsi) months else otherMonths
+  val clock = clockWords ?: ClockWords(isPersian, if (clockIsShamsi == isShamsi) months else otherMonths, weekdays, narrowWeekdays)
   fun clockDateOf(day: Calendar) = dateIn(day, clockIsShamsi)
   fun otherDateOf(day: Calendar) = dateIn(day, !isShamsi)
 
@@ -115,16 +121,14 @@ class WidgetConfig(
   }
 
   /** Always two digits. */
-  fun digits(day: Int) = localized(day.toString().padStart(2, '0'))
-  fun number(value: Int) = localized(value.toString())
-
-  private fun localized(text: String): String {
-    return if (isPersian) text.map { '۰' + (it - '0') }.joinToString("") else text
-  }
+  fun digits(day: Int) = localized(day.toString().padStart(2, '0'), isPersian)
+  fun number(value: Int) = localized(value.toString(), isPersian)
 
   companion object {
     private const val FILE = "home_widgets"
     private const val KEY = "config"
+
+    private fun localized(text: String, isPersian: Boolean) = if (isPersian) text.map { '۰' + (it - '0') }.joinToString("") else text
 
     fun save(context: Context, json: String) {
       parse(json)
@@ -156,6 +160,8 @@ class WidgetConfig(
         clockIsShamsi = config.optString("clockCalendar", config.getString("calendar")) == "shamsi",
         clockWeekStart = config.optInt("clockWeekStart"),
         plans = config.optJSONObject("plans")?.let { all -> all.keys().asSequence().associateWith { day -> all.getJSONArray(day).let { list -> List(list.length()) { Plan.parse(list.getJSONObject(it)) } } } } ?: emptyMap(),
+        // Left out by versions of the app before each widget had a language.
+        clockWords = config.optJSONObject("clockWords")?.let { ClockWords(it.getString("language") == "fa", it.getJSONArray("months").strings(12), it.getJSONArray("weekdays").strings(7), it.getJSONArray("narrowWeekdays").strings(7)) },
       )
     }
 

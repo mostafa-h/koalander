@@ -15,11 +15,11 @@ import { ThemedSwitch } from '@/components/common/ThemedSwitch';
 import { TileField } from '@/components/common/TileField';
 import { useApp } from '@/features/app/AppProvider';
 import { CLOCK_RATIO, clockFace, dayFace, dayFontFamily, hasPages, type ClockFace, type DayFace } from '@/features/clock/clockFace';
-import { useLanguage } from '@/i18n/LanguageProvider';
-import { hasDesktopClock, isDesktopClockOn, showDesktopClock } from '@/services/desktopClock';
+import { resolveLanguage, Speaking, useLanguage } from '@/i18n/LanguageProvider';
+import { hasDesktop, isOnDesktop, showOnDesktop, type DesktopWidget } from '@/services/desktopWidgets';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, type CalendarId } from '@/types/settings';
+import { CLOCK_FONTS, CLOCK_STYLES, DAY_FONTS, DAY_STYLES, type CalendarId, type LanguageId } from '@/types/settings';
 import { useToday } from '@/utils/useToday';
 
 /** The look of the home screen widgets. Each widget opens this at its own tab (see Widgets.kt), so the address says which. */
@@ -37,19 +37,16 @@ export default function ClockScreen() {
 }
 
 function ClockTab() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
   const { settings, updateSettings } = useApp();
+  const language = resolveLanguage(settings.clockLanguage ?? settings.language);
+  const { isRTL } = language;
   const { clockSurface, clockBackground, clockColor, clockDotColor, clockStyle } = settings;
   const faces: ClockFace[] = isRTL ? ['persian', ...CLOCK_FONTS] : [...CLOCK_FONTS];
   const face = clockFace(settings.clockFont, isRTL);
-  const [isOnDesktop, setOnDesktop] = useState(isDesktopClockOn);
-  const showOnDesktop = (isOn: boolean) => {
-    setOnDesktop(isOn);
-    showDesktopClock(isOn);
-  };
   return (
     <>
-      {hasDesktopClock && <SwitchRow label={t.onDesktop} help={t.onDesktopHelp} value={isOnDesktop} onChange={showOnDesktop} />}
+      {hasDesktop && <DesktopSwitch widget="clock" label={t.onDesktop} />}
       <TileField
         label={t.style}
         options={CLOCK_STYLES.map((value) => ({ value, label: t.clockStyles[value] }))}
@@ -57,9 +54,10 @@ function ClockTab() {
         onChange={(style) => updateSettings({ clockStyle: style })}
         sample={(style, color, dotColor) => {
           const look = { digits: '1025', font: face, height: Math.min(80, 88 / CLOCK_RATIO[style]), color, dotColor };
-          return style === 'stacked' ? <ClockDigits {...look} /> : <TimeFace style={style} {...look} />;
+          return style === 'stacked' ? <ClockDigits {...look} /> : <Speaking language={language}><TimeFace style={style} {...look} /></Speaking>;
         }}
       />
+      <LanguageField value={settings.clockLanguage} onChange={(clockLanguage) => updateSettings({ clockLanguage })} />
       {/* The first style shows no date. */}
       {clockStyle !== 'stacked' && <CalendarField value={settings.clockCalendar} onChange={(clockCalendar) => updateSettings({ clockCalendar })} />}
       {/* Hands have no digits. */}
@@ -73,8 +71,10 @@ function ClockTab() {
 }
 
 function DayTab() {
-  const { t, isRTL, digits } = useLanguage();
+  const { t } = useLanguage();
   const { settings, updateSettings } = useApp();
+  const language = resolveLanguage(settings.dayLanguage ?? settings.language);
+  const { isRTL, digits } = language;
   const { colors } = useTheme();
   const { dayStyle } = settings;
   const faces: DayFace[] = isRTL ? ['persian', ...DAY_FONTS] : [...DAY_FONTS];
@@ -82,13 +82,15 @@ function DayTab() {
   const isDial = dayStyle === 'dial';
   return (
     <>
+      {hasDesktop && <DesktopSwitch widget="date" label={t.dateOnDesktop} />}
       <TileField
         label={t.style}
         options={DAY_STYLES.map((value) => ({ value, label: t.dayStyles[value] }))}
         value={dayStyle}
         onChange={(style) => updateSettings({ dayStyle: style })}
-        sample={(style, ink, accent) => <DayFaceView style={style} day={today} width={86} height={78} font={settings.dayFont} ink={ink} accent={accent} behind={colors.background} />}
+        sample={(style, ink, accent) => <Speaking language={language}><DayFaceView style={style} day={today} width={86} height={78} font={settings.dayFont} ink={ink} accent={accent} behind={colors.background} /></Speaking>}
       />
+      <LanguageField value={settings.dayLanguage} onChange={(dayLanguage) => updateSettings({ dayLanguage })} />
       <CalendarField value={settings.dayCalendar} onChange={(dayCalendar) => updateSettings({ dayCalendar })} />
       {dayStyle === 'agenda' ? (
         <AppText variant="small" color="muted">{t.agendaHelp}</AppText>
@@ -121,6 +123,26 @@ function SwitchRow({ label, help, value, onChange }: { label: string; help: stri
         <AppText variant="small" color="muted">{help}</AppText>
       </View>
       <ThemedSwitch label={label} value={value} onChange={onChange} />
+    </View>
+  );
+}
+
+function DesktopSwitch({ widget, label }: { widget: DesktopWidget; label: string }) {
+  const { t } = useLanguage();
+  const [isOn, setOn] = useState(() => isOnDesktop(widget));
+  const show = (next: boolean) => {
+    setOn(next);
+    showOnDesktop(widget, next);
+  };
+  return <SwitchRow label={label} help={t.onDesktopHelp} value={isOn} onChange={show} />;
+}
+
+function LanguageField({ value, onChange }: { value: LanguageId | null; onChange: (value: LanguageId | null) => void }) {
+  const { t } = useLanguage();
+  return (
+    <View style={{ gap: space.sm }}>
+      <AppText variant="label">{t.language}</AppText>
+      <Segmented label={t.language} options={[{ value: null, label: t.asInApp }, { value: 'en', label: 'English' }, { value: 'fa', label: 'فارسی' }]} value={value} onChange={onChange} />
     </View>
   );
 }

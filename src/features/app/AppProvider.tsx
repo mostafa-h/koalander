@@ -21,6 +21,8 @@ interface AppContextValue {
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
+/** Apart from the rest, because the clock on the Windows desktop has settings but no database. */
+export const SettingsContext = createContext<Settings | null>(null);
 
 // Started once per launch: the browser lock must not be requested twice.
 let opening: ReturnType<typeof openRepositories> | null = null;
@@ -55,7 +57,17 @@ export function AppProvider({ fallback, children }: PropsWithChildren<Props>) {
     state.repositories.settings.save(settings).catch(() => showToast(resolveLanguage(settings.language).t.settingFailed));
   };
 
-  return <AppContext.Provider value={{ repositories: state.repositories, settings: state.settings, updateSettings }}>{children}</AppContext.Provider>;
+  return (
+    <SettingsContext.Provider value={state.settings}>
+      <AppContext.Provider value={{ repositories: state.repositories, settings: state.settings, updateSettings }}>{children}</AppContext.Provider>
+    </SettingsContext.Provider>
+  );
+}
+
+export function useSettings(): Settings {
+  const value = useContext(SettingsContext);
+  if (!value) throw new Error('useSettings must be used inside AppProvider');
+  return value;
 }
 
 export function useApp(): AppContextValue {

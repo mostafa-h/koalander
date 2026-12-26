@@ -60,17 +60,17 @@ Platforms, in priority order: Android, Windows, iOS, web.
 - [ ] Try it with TalkBack, VoiceOver and Narrator on real devices
 - [ ] Final report
 
-## Windows desktop widgets (planned, not started)
+## Windows desktop widgets (step 1 in trial)
 
 The clock and the date on the Windows desktop, looking like those on Android. Each is a small window without a frame, made by the Tauri app, that stays behind other windows and out of the taskbar. The Widgets Board of Windows 11 was passed over: it allows only Microsoft's plain cards, and needs another installer.
 
 How it fits what is there:
-- **Widgets never open the database**, which allows one open connection. As on Android, the app hands over a copy: the `WidgetConfig` of `useHomeWidgets.ts`, kept in a file by the Rust side. So widgets can also draw without the calendar open.
+- **Widgets never open the database**, which allows one open connection. The calendar hands its settings over through the browser storage both windows share (`desktopClock.web.ts`), so widgets can also draw without it. Plans will take the same way.
 - **Drawn by the code of the app.** `TimeFace.tsx` and `DayFaces.tsx` draw the clock and all dates but the turning dial, which has to be added.
 - **Settings stay in "Clock and date"**, which Windows shows too, with switches for what is on this computer's desktop.
 
 Steps, each finished and approved before the next:
-1. [ ] **Trial.** One clock window, to learn on real Windows whether it stays behind other windows, is see-through, and what "Show desktop" (Win+D) does to it. Windows hides ordinary windows then, so it may have to be brought back or tied to the desktop. If neither works well, stop here and decide again.
+1. [ ] **Trial.** One clock window, to learn on real Windows whether it stays behind other windows, is see-through, and what "Show desktop" (Win+D) does to it. Windows hides ordinary windows then, so it may have to be brought back or tied to the desktop. If neither works well, stop here and decide again. Built: `desktop_clock.rs` and `src/app/desktop-clock.tsx`. `e2e/desktop-clock.js` compares three ways of keeping the clock on the desktop.
 2. [ ] **Clock and date**, with every style, font, color and calendar, solid, clear or glass. Drag to move, pull a corner to resize, lock in place. Positions are remembered, also when a screen is unplugged. A click opens that widget's page.
 3. [ ] **Always there.** An icon beside the Windows clock to open the calendar, add an event, hide the widgets or quit. Closing the calendar keeps the widgets, and says so the first time. Starting with Windows is a switch, off until chosen.
 4. [ ] **The rest.** Turning the dial and changing the day, plans on the date widget, frost if Windows can blur behind a small window, Persian, high-contrast and scaled screens, memory and battery use.

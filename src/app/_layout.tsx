@@ -7,7 +7,7 @@ import { Vazirmatn_500Medium } from '@expo-google-fonts/vazirmatn/500Medium';
 import { Vazirmatn_600SemiBold } from '@expo-google-fonts/vazirmatn/600SemiBold';
 import { Vazirmatn_700Bold } from '@expo-google-fonts/vazirmatn/700Bold';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
+import { DarkTheme, DefaultTheme, SplashScreen, Slot, Stack, ThemeProvider as NavigationTheme, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
@@ -19,6 +19,7 @@ import { EmptyState, LoadingState } from '@/components/common/States';
 import { ToastHost } from '@/components/common/ToastHost';
 import { NewerDatabaseError } from '@/database/migrations';
 import { AppProvider, useApp, type PendingState } from '@/features/app/AppProvider';
+import { useDesktopClock } from '@/features/clock/useDesktopClock';
 import { useHomeWidgets } from '@/features/clock/useHomeWidgets';
 import { useOccasionSync } from '@/features/occasions/useOccasionSync';
 import { LanguageProvider, useStrings } from '@/i18n/LanguageProvider';
@@ -52,6 +53,7 @@ const FONT_WAIT_MS = 4000;
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, InterTight_700Bold, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_600SemiBold, Vazirmatn_700Bold, clock_aladin, clock_arizonia, clock_bitcount, clock_imperial, clock_koalander, clock_latin, clock_marks, clock_persian, dial_abril, dial_aladin, dial_arizonia, dial_bitcount, dial_imperial, dial_koalander, dial_latin });
+  const isDesktopClock = usePathname() === '/desktop-clock';
   const [waited, setWaited] = useState(false);
   // Plain system letters are better than an app that never opens.
   const ready = fontsLoaded || fontError !== null || waited;
@@ -66,6 +68,7 @@ export default function RootLayout() {
   }, [ready]);
 
   if (!ready) return null;
+  if (isDesktopClock) return <Slot />;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -115,6 +118,7 @@ function Navigation() {
   const isWide = useIsWide();
   const { appIcon, popSound, sound } = useApp().settings;
   useHomeWidgets();
+  useDesktopClock();
   useOccasionSync();
   const base = isDark ? DarkTheme : DefaultTheme;
 

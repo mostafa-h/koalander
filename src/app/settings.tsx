@@ -18,6 +18,7 @@ import { useCategories } from '@/features/categories/useCategories';
 import { nameIn } from '@/features/occasions/occasionFile';
 import { useOccasionSources, useOwnOccasions } from '@/features/occasions/useOccasions';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { hasDesktopClock } from '@/services/desktopClock';
 import { canChangeIcon } from '@/services/appIcon';
 import { hasPopSound } from '@/services/popSound';
 import { themedStyles, useTheme } from '@/theme/ThemeProvider';
@@ -123,14 +124,14 @@ export default function SettingsScreen() {
           <Forward size={18} color={colors.muted} strokeWidth={1.6} />
         </Pressable>
       </Section>
-      {/* Only Android has the widgets. */}
-      {Platform.OS === 'android' && (
+      {/* Only Android and Windows have the widgets. */}
+      {(Platform.OS === 'android' || hasDesktopClock) && (
         <Section title={t.clock}>
           <Pressable accessibilityRole="link" accessibilityLabel={t.openClock} onPress={() => router.push('/clock')} style={styles.row}>
             <View style={styles.dots}>
               {[settings.clockColor, settings.clockDotColor].map((color, index) => <View key={index} style={[styles.dot, styles.edge, { backgroundColor: color }]} />)}
             </View>
-            <AppText style={styles.grow} numberOfLines={1}>{t.clockSummary}</AppText>
+            <AppText style={styles.grow} numberOfLines={1}>{hasDesktopClock ? t.onDesktop : t.clockSummary}</AppText>
             <Forward size={18} color={colors.muted} strokeWidth={1.6} />
           </Pressable>
         </Section>

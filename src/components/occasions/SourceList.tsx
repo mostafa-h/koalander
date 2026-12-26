@@ -1,4 +1,5 @@
-import { FileUp, Globe, RefreshCw, Trash2 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { BookOpen, FileUp, Globe, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -27,6 +28,7 @@ import { TextField } from '../common/TextField';
 /** Occasions from files and services: adding, showing, updating and removing them. */
 export function SourceList() {
   const styles = useStyles();
+  const router = useRouter();
   const language = useLanguage();
   const { t, digits } = language;
   const { hour24, calendar } = usePreferences();
@@ -129,6 +131,7 @@ export function SourceList() {
         <View style={styles.buttons}>
           <Button kind="outline" icon={FileUp} label={t.importOccasions} busy={busy === 'file'} disabled={busy !== null} onPress={importFile} />
           <Button kind="outline" icon={Globe} label={t.connectService} disabled={busy !== null} onPress={() => setAddress('')} />
+          <Button kind="plain" icon={BookOpen} label={t.fileGuide.open} onPress={() => router.push('/occasion-guide')} />
         </View>
       ) : (
         <View style={styles.panel}>

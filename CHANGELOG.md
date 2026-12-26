@@ -28,7 +28,7 @@
 - English and Persian, switchable at any time, with right-to-left layout and Persian digits.
 - Gregorian and Shamsi (Jalali) calendars, switchable at any time.
 - Occasions: your own yearly days in either calendar, plus optional Iranian and international sets.
-- Occasions from a file or a service, in a documented JSON format; services update themselves.
+- Occasions from a file or a service, in a documented JSON format; services update themselves. A guide in the app explains the file and offers an example to save.
 - Two home screen widgets on Android, a clock and a date, that can be resized. Tapping one opens the page with its settings.
 - Each widget can use the Gregorian or the Shamsi calendar, whatever the app uses.
 - A tab for each widget, with its own font, size, colors and background: a color, glass, frost or transparent.

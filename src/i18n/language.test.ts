@@ -11,7 +11,11 @@ const texts = (value: unknown): string[] => {
 
 describe('Persian', () => {
   it('has no untranslated words or Latin digits', () => {
-    expect(texts(persian.t).filter((text) => /[A-Za-z0-9]/.test(text.replaceAll('Koalander', '').replaceAll('https://', '')))).toEqual([]);
+    const foreign = (words: unknown, allowed: RegExp) => texts(words).filter((text) => /[A-Za-z0-9]/.test(text.replace(allowed, '')));
+    const { fileGuide, ...others } = persian.t;
+    expect(foreign(others, /Koalander|https:\/\//g)).toEqual([]);
+    // What is typed into the file has to be shown as it is typed.
+    expect(foreign(fileGuide, /Koalander|JSON|\.json|Notepad|Word|"(koalander-occasions|gregorian|shamsi)"|مقدار true|همیشه 1|05 و نه 5/g)).toEqual([]);
   });
 
   it('uses the letters of the Persian keyboard, not the Arabic one', () => {

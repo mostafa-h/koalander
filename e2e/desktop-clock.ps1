@@ -20,6 +20,7 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
@@ -33,6 +34,12 @@ public static class Win {
     IntPtr found = IntPtr.Zero;
     EnumWindows((window, data) => { if (IsWindowVisible(window) && Describe(window) == title) { found = window; return false; } return true; }, IntPtr.Zero);
     return found;
+  }
+  /// The windows from front to back.
+  public static string Order() {
+    var all = new StringBuilder();
+    EnumWindows((window, data) => { if (IsWindowVisible(window)) all.Append(Describe(window)).Append(IsIconic(window) ? " (minimized)" : "").Append(" | "); return true; }, IntPtr.Zero);
+    return all.ToString();
   }
   public static IntPtr WindowAt(int x, int y) { return GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2); }
   public static string At(int x, int y) { return Describe(WindowAt(x, y)); }
@@ -51,7 +58,7 @@ function Get-Middle { $rect = Get-Place; @([int](($rect.Left + $rect.Right) / 2)
 function Watch([string]$step) {
   Start-Sleep -Milliseconds 1500
   $middle = Get-Middle
-  $script:results[$step] = [ordered]@{ seen = [Win]::At($middle[0], $middle[1]); minimized = [Win]::IsIconic($clock); visible = [Win]::IsWindowVisible($clock) }
+  $script:results[$step] = [ordered]@{ seen = [Win]::At($middle[0], $middle[1]); minimized = [Win]::IsIconic($clock); visible = [Win]::IsWindowVisible($clock); calendarMinimized = [Win]::IsIconic($calendar); front = [Win]::Describe([Win]::GetForegroundWindow()); order = [Win]::Order() }
   $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
   $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
   [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
@@ -90,6 +97,10 @@ Press-ShowDesktop
 Watch 'show-desktop'
 Press-ShowDesktop
 Watch 'back'
+# As a person would from the taskbar.
+if ([Win]::IsIconic($calendar)) { [void][Win]::ShowWindow($calendar, 9) }
+[void][Win]::SetForegroundWindow($calendar)
+Watch 'opened-again'
 (New-Object -ComObject Shell.Application).ToggleDesktop()
 Watch 'show-desktop-button'
 # An empty spot of the desktop, away from the icons.

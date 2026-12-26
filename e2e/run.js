@@ -542,8 +542,14 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
     await app.page.getByLabel('Choose a sound').getByText('Classic bubble').waitFor();
     await closeSettings();
     await button('Next month').click();
-    await waitUntil(async () => (await heard()).length === 50);
-    assert.equal((await heard())[49].from, (await heard())[48].from);
+    // Without animations, as on GitHub's Windows, the days do not pop up, so there is nothing to hear either.
+    if (await app.page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      await app.page.waitForTimeout(1000);
+      assert.equal((await heard()).length, 49);
+    } else {
+      await waitUntil(async () => (await heard()).length === 50);
+      assert.equal((await heard())[49].from, (await heard())[48].from);
+    }
     await app.page.keyboard.press('t');
     pass('hear every sound, silence them, and choose one for the calendar');
 

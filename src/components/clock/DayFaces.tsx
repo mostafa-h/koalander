@@ -158,9 +158,8 @@ function month({ day, language, calendar, weekStart, plansOf, strong, plain }: S
 
 /** A day as in the app's calendar: gone, today, or to come. */
 export function circledDay(d: Drawing, x: number, y: number, radius: number, size: number, offset: number, text: string, strong: string, plain: string) {
-  const middle = { align: 'center', room: radius * 2.4 } as const;
   d.disc(x, y, radius, offset === 0 ? 'accent' : 'ink', offset === 0 ? 1 : offset < 0 ? FULL : FAINT);
-  d.text(text, x, y, size, offset === 0 ? strong : plain, { ...middle, color: offset === 0 ? 'top' : offset < 0 ? 'behind' : 'ink', opacity: offset > 0 ? FULL : 1 });
+  d.number(text, x, y, size, offset === 0 ? strong : plain, offset === 0 ? 'top' : offset < 0 ? 'behind' : 'ink', offset > 0 ? FULL : 1);
 }
 
 /** Fills its space: a taller widget shows more. */

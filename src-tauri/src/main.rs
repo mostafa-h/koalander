@@ -13,6 +13,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![desktop_widgets::show_desktop_widget, closing::set_on_close, closing::leave])
         .on_window_event(|window, event| {
             if window.label() != "main" {
+                if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
+                    desktop_widgets::remember(window);
+                }
                 return;
             }
             match event {

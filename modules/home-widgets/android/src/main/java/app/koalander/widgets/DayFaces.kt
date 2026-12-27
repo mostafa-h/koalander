@@ -82,13 +82,15 @@ class DayFaces(private val context: Context, private val config: WidgetConfig, p
   }
 
   /** A day as in the app's calendar: gone, chosen, or to come. */
-  private fun Sketch.circle(at: Calendar, x: Float, y: Float, radius: Float, size: Float, number: Int) {
+  private fun Sketch.circle(at: Calendar, x: Float, middle: Float, radius: Float, size: Float, number: Int) {
+    // Persian digits are not as high as others.
+    val y = if (config.isPersian) middle - size * LOWER else middle
     val text = config.number(number)
     val order = Plan.key(at).compareTo(Plan.key(day))
     when {
-      order == 0 -> { accent.disc(x, y, radius, 255); top.text(text, x, y, size, fonts.strong, align = Sketch.Align.CENTER) }
-      order < 0 -> { ink.disc(x, y, radius); ink.text(text, x, y, size, fonts.plain, align = Sketch.Align.CENTER, cut = true) }
-      else -> { ink.disc(x, y, radius, Sketch.FAINT); ink.text(text, x, y, size, fonts.plain, align = Sketch.Align.CENTER) }
+      order == 0 -> { accent.disc(x, middle, radius, 255); top.text(text, x, y, size, fonts.strong, align = Sketch.Align.CENTER) }
+      order < 0 -> { ink.disc(x, middle, radius); ink.text(text, x, y, size, fonts.plain, align = Sketch.Align.CENTER, cut = true) }
+      else -> { ink.disc(x, middle, radius, Sketch.FAINT); ink.text(text, x, y, size, fonts.plain, align = Sketch.Align.CENTER) }
     }
   }
 
@@ -147,6 +149,8 @@ class DayFaces(private val context: Context, private val config: WidgetConfig, p
     /** As in widget_day_plain.xml. */
     const val PADDING_DP = 12f
     private const val LINE = 38f
+    /** How much lower the middle of a Persian digit is than Sketch.MIDDLE, for its size. */
+    private const val LOWER = .034f
     private const val CELL = 52f
     private const val ROW = 54f
   }

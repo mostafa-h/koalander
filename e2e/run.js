@@ -734,6 +734,21 @@ const DAY = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-15`;
         await date.getByText(String(today.getFullYear()), { exact: true }).waitFor();
       }
       assert.deepEqual(await cursors(date), ['grab none']);
+      // Clear glass has white text, so the numbers on the days gone by have to be dark.
+      await app.page.evaluate(() => {
+        const key = 'koalander-desktop-settings';
+        localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), dayStyle: 'year', daySurface: 'clear', dayBackground: null, dayText: null }));
+      });
+      await date.locator('path').first().waitFor({ state: 'attached' });
+      await app.page.evaluate(() => {
+        const key = 'koalander-desktop-settings';
+        localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), dayStyle: 'month' }));
+      });
+      await date.locator('circle').nth(27).waitFor({ state: 'attached' });
+      const inks = await date.evaluate((card) => [...new Set([...card.querySelectorAll('svg text')].map((part) => getComputedStyle(part).fill))]);
+      // On the first day of a month none has gone by.
+      const dark = 'rgb(26, 26, 26)';
+      assert.ok(inks.includes('rgb(255, 255, 255)') && (new Date().getDate() === 1 || inks.includes(dark)), inks.join(' '));
       await small.close();
       pass('the clock and the date for the Windows desktop draw beside an open calendar, each in its own language');
 

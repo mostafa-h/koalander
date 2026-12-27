@@ -11,7 +11,13 @@ umask 077
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
 key="$folder/key"
-printf %s "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$key" || { echo "::error::ANDROID_KEYSTORE_BASE64 is not the text of a key file."; exit 1; }
+# Copying from a terminal can add spaces and line endings, which mean nothing here.
+text=$(printf %s "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]')
+strange=$(printf %s "$text" | tr -d 'A-Za-z0-9+/=' | wc -m)
+if [ "$strange" -gt 0 ] || ! printf %s "$text" | base64 -d > "$key" 2> /dev/null; then
+  echo "::error::ANDROID_KEYSTORE_BASE64 is not the whole text of a key file and nothing else: $strange characters do not belong there. Copy it again."
+  exit 1
+fi
 keytool -list -keystore "$key" -alias koalander -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null 2>&1 || { echo "::error::The key does not open: the password is wrong, the text is not whole, or the key is not named koalander."; exit 1; }
 echo "The key opens."
 [ "${1:-}" = check ] && exit 0

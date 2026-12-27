@@ -13,6 +13,10 @@ on:
         type: choice
         options: ['1', '5', '10']
         default: '1'
+      publish:
+        description: Put the Windows and Android files on the Releases page if everything passes
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -147,6 +151,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-test-results, path: maestro-debug, include-hidden-files: true }
+
+  release:
+    needs: [checks, web, windows, android, ios]
+    # Jobs for other platforms are skipped, which is fine, but none may fail.
+    if: ${{ !cancelled() && inputs.publish && !contains(needs.*.result, 'failure') && (needs.windows.result == 'success' || needs.android.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: koalander-*, path: release, merge-multiple: true }
+      - run: sh scripts/publish-release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   ios:
     if: inputs.platform == 'ios' || inputs.platform == 'all'

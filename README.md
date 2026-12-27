@@ -22,7 +22,7 @@ The end-to-end web checks also need `npx playwright install chromium` once.
 
 GitHub never builds by itself. To build and test there, open Actions → CI → Run workflow and choose a platform.
 The Windows installer and Android APK then appear under Artifacts on the finished run, named by version and commit, such as `koalander-0.1.0-a759521-windows.exe`. `node scripts/name-release.js windows` (or `android`) does the same for a build of your own.
-To publish, choose `release`: it builds and tests both, and puts both on the Releases page. Nothing is published unless every test passes.
+To publish, choose the branch `main` and `release`: it builds and tests both, and puts both on the Releases page. Nothing is published unless every test passes.
 The version stands in `package.json`, `app.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, which have to agree.
 
 ### Signing and size

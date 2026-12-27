@@ -93,7 +93,9 @@ $middle = Get-Middle
 [void][Win]::SetCursorPos($middle[0], $middle[1])
 Start-Sleep -Milliseconds 200
 [Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
-for ($i = 1; $i -le 15; $i++) { Start-Sleep -Milliseconds 40; [void][Win]::SetCursorPos($middle[0] - 10 * $i, $middle[1] + 6 * $i) }
+# The second start drags it back, or it would end up below a window that GitHub's machine has in the middle.
+$way = if ($Name -eq 'second') { -1 } else { 1 }
+for ($i = 1; $i -le 15; $i++) { Start-Sleep -Milliseconds 40; [void][Win]::SetCursorPos($middle[0] - 10 * $way * $i, $middle[1] + 6 * $way * $i) }
 [Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
 Watch 'dragged'
 $after = Get-Place

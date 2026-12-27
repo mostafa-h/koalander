@@ -4,19 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       platform:
-        description: What to build and test
+        description: What to build and test. "release" does Windows and Android, and puts both on the Releases page
         type: choice
-        options: [web, windows, android, ios, all]
+        options: [web, windows, android, ios, all, release]
         default: web
       rounds:
         description: How many times to repeat the Android tests
         type: choice
         options: ['1', '5', '10']
         default: '1'
-      publish:
-        description: Put the Windows and Android files on the Releases page if everything passes
-        type: boolean
-        default: false
 permissions:
   contents: read
 env:
@@ -57,7 +53,7 @@ jobs:
         with: { name: web-test-results, path: test-results }
 
   windows:
-    if: inputs.platform == 'windows' || inputs.platform == 'all'
+    if: contains(fromJSON('["windows", "all", "release"]'), inputs.platform)
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -99,7 +95,7 @@ jobs:
         with: { name: windows-test-results, path: test-results }
 
   android:
-    if: inputs.platform == 'android' || inputs.platform == 'all'
+    if: contains(fromJSON('["android", "all", "release"]'), inputs.platform)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -117,8 +113,10 @@ jobs:
         with: { cache-read-only: false }
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      - run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64,arm64-v8a
+      # Compressed inside, for a smaller download. x86_64 is for the emulator below.
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64,arm64-v8a -Pexpo.useLegacyPackaging=true
         working-directory: android
+      - run: sh scripts/slim-android.sh
       - name: Sign with the app's own key
         run: sh scripts/sign-android.sh
         env:
@@ -153,9 +151,9 @@ jobs:
         with: { name: android-test-results, path: maestro-debug, include-hidden-files: true }
 
   release:
-    needs: [checks, web, windows, android, ios]
-    # Jobs for other platforms are skipped, which is fine, but none may fail.
-    if: ${{ !cancelled() && inputs.publish && !contains(needs.*.result, 'failure') && (needs.windows.result == 'success' || needs.android.result == 'success') }}
+    # Only when both were built and every test passed.
+    needs: [checks, windows, android]
+    if: inputs.platform == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -22,13 +22,15 @@ The end-to-end web checks also need `npx playwright install chromium` once.
 
 GitHub never builds by itself. To build and test there, open Actions → CI → Run workflow and choose a platform.
 The Windows installer and Android APK then appear under Artifacts on the finished run, named by version and commit, such as `koalander-0.1.0-a759521-windows.exe`. `node scripts/name-release.js windows` (or `android`) does the same for a build of your own.
-To put them on the Releases page too, tick "Put the Windows and Android files on the Releases page" before starting the run, with `windows`, `android` or `all`. Nothing is published unless every test of that run passes.
+To publish, choose `release`: it builds and tests both, and puts both on the Releases page. Nothing is published unless every test passes.
 The version stands in `package.json`, `app.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, which have to agree.
 
-### Signing
+### Signing and size
 
 The Windows installer is not signed. GitHub signs the APK with the app's own key (`scripts/sign-android.sh`), from two repository secrets: `ANDROID_KEYSTORE_BASE64`, the key file as base64, and `ANDROID_KEYSTORE_PASSWORD`. The key is named `koalander`. Never commit it, and keep copies: without it, no update can be installed over the app.
 An APK built on your own computer has the public test key and is for testing only. Android does not install one over the other.
+
+The published APK is for phones with ARM processors. `scripts/slim-android.sh` makes it from the tested one by leaving out the code for the emulator, and the build compresses what is inside.
 
 ## Check it
 

@@ -22,7 +22,11 @@ The end-to-end web checks also need `npx playwright install chromium` once.
 
 GitHub never builds by itself. To build and test there, open Actions → CI → Run workflow and choose a platform.
 The Windows installer and Android APK then appear under Artifacts on the finished run, named by version and commit, such as `koalander-0.1.0-a759521-windows.exe`. `node scripts/name-release.js windows` (or `android`) does the same for a build of your own. The version stands in `package.json`, `app.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, which have to agree.
-The APK is signed with a debug key, so it is for testing only.
+
+### Signing
+
+The Windows installer is not signed. GitHub signs the APK with the app's own key (`scripts/sign-android.sh`), from two repository secrets: `ANDROID_KEYSTORE_BASE64`, the key file as base64, and `ANDROID_KEYSTORE_PASSWORD`. The key is named `koalander`. Never commit it, and keep copies: without it, no update can be installed over the app.
+An APK built on your own computer has the public test key and is for testing only. Android does not install one over the other.
 
 ## Check it
 
@@ -62,5 +66,10 @@ Rules worth knowing:
 - Migrations are only ever added, never edited.
 - The browser database allows one open connection, so a second tab waits its turn (`databaseLock.web.ts`).
 - Hosting the web app needs no special headers, but unknown paths must serve `index.html`.
+
+## License
+
+The code is free to use, copy and change under the [MIT license](LICENSE). The fonts belong to their makers and are under the [SIL Open Font License](docs/font-licenses.txt).
+The koala logo and the name Koalander are not part of either: please give a version of your own another name and icon.
 
 Progress is in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md); changes are in [CHANGELOG.md](CHANGELOG.md).

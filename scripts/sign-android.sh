@@ -1,0 +1,28 @@
+#!/bin/sh
+# Signs the APK that was just built with the app's own key instead of the public test key.
+# Use: sh scripts/sign-android.sh [check]   `check` only tells whether the key opens, before a long build.
+# Needs ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD, which GitHub keeps as secrets.
+set -eu
+if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] || [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
+  echo "::error::The secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are missing. See \"Signing\" in README.md."
+  exit 1
+fi
+umask 077
+folder=$(mktemp -d)
+trap 'rm -rf "$folder"' EXIT
+key="$folder/key"
+printf %s "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$key" || { echo "::error::ANDROID_KEYSTORE_BASE64 is not the text of a key file."; exit 1; }
+keytool -list -keystore "$key" -alias koalander -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null 2>&1 || { echo "::error::The key does not open: the password is wrong, the text is not whole, or the key is not named koalander."; exit 1; }
+echo "The key opens."
+[ "${1:-}" = check ] && exit 0
+
+apk=android/app/build/outputs/apk/release/app-release.apk
+signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+"$signer" sign --ks "$key" --ks-key-alias koalander --ks-pass env:ANDROID_KEYSTORE_PASSWORD "$apk"
+rm -f "$apk.idsig"
+signed=$("$signer" verify --print-certs "$apk")
+echo "$signed" | grep 'SHA-256'
+if echo "$signed" | grep -q 'CN=Android Debug'; then
+  echo "::error::The app still has the test key."
+  exit 1
+fi

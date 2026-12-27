@@ -12,6 +12,8 @@
 - The days can be solid or a gradient over the month, in six kinds: stronger toward today and fading after it, in one color or two, or the other way around.
 - The space between the days can be set from 0 to 40 pixels, or as much as the screen has room for. Where it leaves too little room, the circles get smaller.
 - Windows, as a trial: the clock and the date on the desktop, in every style, switched on under Clock and date in the settings. The date can show the day's plans. The mouse turns into a hand over them, because they can be dragged.
+- Android: signed with the app's own key instead of the public test key. This once, the app has to be removed and installed again: export a backup first.
+- The code is under the MIT license.
 - Windows: the clock and the date open where they were left, in the size they had, unless that screen is gone.
 - The month and the week on see-through widgets: numbers of the days gone by can be read, stand in the middle of their circles, and the circles have smoother edges.
 - Windows: closing the window asks whether Koalander should run on beside the Windows clock, where it keeps the widgets on the desktop and can be opened again, or close completely. The answer can be remembered, and changed in the settings.

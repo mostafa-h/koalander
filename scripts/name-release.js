@@ -11,9 +11,11 @@ const { version: phones } = require('../app.json').expo;
 const rust = /^version = "(.+)"/m.exec(fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8'))?.[1];
 if (new Set([version, windows, phones, rust]).size > 1) throw new Error(`The versions differ: package.json ${version}, tauri.conf.json ${windows}, app.json ${phones}, Cargo.toml ${rust}`);
 
+const apks = 'android/app/build/outputs/apk/release';
 const BUILT = {
   windows: `src-tauri/target/release/bundle/nsis/Koalander_${version}_x64-setup.exe`,
-  android: 'android/app/build/outputs/apk/release/app-release.apk',
+  // The one from slim-android.sh, if that was run.
+  android: `${apks}/${fs.existsSync(path.join(root, apks, 'app-phone.apk')) ? 'app-phone' : 'app-release'}.apk`,
 };
 const system = process.argv[2];
 if (!Object.hasOwn(BUILT, system)) throw new Error(`Say which: ${Object.keys(BUILT).join(' or ')}`);

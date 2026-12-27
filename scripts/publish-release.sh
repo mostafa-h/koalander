@@ -1,12 +1,14 @@
 #!/bin/sh
 # Puts the files in release/ on the repository's Releases page. Used by the "release" job in ci.yml.
-# Every commit has a release of its own, so Windows and Android can come from two runs of the same commit.
+# Every commit has a release of its own. A second run of the same commit replaces its files.
 set -eu
 version=$(node -p "require('./package.json').version")
 commit=$(git rev-parse --short=7 HEAD)
 tag="v$version-$commit"
 set -- release/koalander-"$version-$commit"-*
-[ -f "$1" ] || { echo "::error::There is nothing to publish in release/ for $tag."; exit 1; }
+for system in windows.exe android.apk; do
+  [ -f "release/koalander-$version-$commit-$system" ] || { echo "::error::release/ has no $system for $tag."; exit 1; }
+done
 
 if gh release view "$tag" > /dev/null 2>&1; then
   gh release upload "$tag" "$@" --clobber

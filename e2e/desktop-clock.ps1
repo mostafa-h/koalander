@@ -17,6 +17,7 @@ public static class Win {
   [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint kind);
   [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr window, uint kind);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
@@ -59,6 +60,8 @@ $results = [ordered]@{ owner = [Win]::Describe([Win]::GetWindow($clock, 4)) }
 
 function Get-Place($window = $clock) { $rect = New-Object Win+Rect; [void][Win]::GetWindowRect($window, [ref]$rect); $rect }
 function Get-Middle($window = $clock) { $rect = Get-Place $window; @([int](($rect.Left + $rect.Right) / 2), [int](($rect.Top + $rect.Bottom) / 2)) }
+function Get-Places { @(foreach ($window in $clock, $date) { $rect = Get-Place $window; "$($rect.Left) $($rect.Top) $($rect.Right - $rect.Left) $($rect.Bottom - $rect.Top)" }) }
+$results['start'] = Get-Places
 # What a person would see where the clock is.
 function Watch([string]$step) {
   Start-Sleep -Milliseconds 1500
@@ -115,4 +118,9 @@ $area = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 [Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
 [Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
 Watch 'desktop-clicked'
+# Another place and size, to be found again at the next start.
+$rect = Get-Place $date
+[void][Win]::MoveWindow($date, $rect.Left - 20, $rect.Top + 10, $rect.Right - $rect.Left - 20, $rect.Bottom - $rect.Top - 30, $true)
+Start-Sleep -Milliseconds 2000
+$results['end'] = Get-Places
 $results | ConvertTo-Json -Depth 4 -Compress

@@ -77,12 +77,16 @@ async function tryClock(start, isFirst) {
 
 (async () => {
   fs.mkdirSync('test-results', { recursive: true });
-  // Switched on by hand, and then there by itself at the next start.
+  // Switched on by hand, and then there by itself at the next start, where it was left.
+  let left;
   for (const start of ['first', 'second']) {
     const result = await tryClock(start, start === 'first');
     console.log(`${start}: ${JSON.stringify(result, null, 2)}`);
     const problems = Object.entries(EXPECTED).filter(([step, isSeen]) => ((result[step].seen === CLOCK) !== isSeen || (result[step].dateSeen === DATE) !== isSeen) && !(step === 'back' && result.back.calendarMinimized)).map(([step]) => step);
     if (!(Math.abs(result.moved[0]) > 50)) problems.push('dragging');
+    if (left && String(result.start) !== String(left)) problems.push(`places, ${result.start} instead of ${left}`);
+    if (left === undefined && String(result.start) === String(result.end)) problems.push('moving');
+    left = result.end;
     if (problems.length > 0) throw new Error(`The widgets are wrong at: ${problems.join(', ')}`);
     console.log(`PASS the clock and the date on the desktop, ${start} start`);
   }
